@@ -1,5 +1,5 @@
 {
-  "about": "printedWords(entry, kind, field, text, values) -> what the slot prints for one home (HA-3758, KA 1300). (a) checkWords(entry, field, text); if it is not ok, the default is used (why \"refused\", dropped []). (b) For each fill in tokens.words.fills order whose token is in the sanitised text and whose value is a value by fillWords' rule (sanitised, not empty, within its cap, matching its pattern): if the value holds a code point the slot's font lacks, it is dropped with reason \"cannot_print\"; else if any of its space-separated words has units * minPt > rect.w * unitsPerEm, it is dropped with reason \"too_wide\"; else it is used. A dropped fill is missing for fillWords, which re-reads the sentence without it. (c) text = fillWords(sanitised text, the used values). If it is empty, the default is used (why \"empty\"); if fitText says it does not fit, the default is used (why \"does_not_fit\"); else {text, pt, lines, words: \"as_sent\", why: null, dropped}. The default is fillWords(entry.defaults[kind][field], {}) - every fill missing - with its fitText pt and lines, words \"default_used\", and the dropped list found so far; the validator proves it is not empty and fits. HA-3772 (2): after (c)'s fill, if the filled text folded by tokens.words.lenderFold holds a tokens.words.lenderPhrases entry, the default is used (why \"lender_words\"); the order is empty, lender_words, does_not_fit. The legal words (field \"legal\", RO-5/RE-37) use tokens.words.legalFills; sanitised-empty words print nothing: {text: \"\", pt: null, lines: [], words: \"as_sent\", why: null, dropped: []}; there is no lender_words step; and the default is tokens.words.legalDefault filled by (b)-(c) with the same values (dropped is that pass's list), or, if that is empty or does not fit, with every fill missing (the validator proves that one fits). Expectations computed by an independent Python reference.",
+  "about": "printedWords(entry, kind, field, text, values) -> what the slot prints for one home (HA-3758, KA 1300). (a) checkWords(entry, field, text); if it is not ok, the default is used (why \"refused\", dropped []). (b) For each fill in tokens.words.fills order whose token is in the sanitised text and whose value is a value by fillWords' rule (sanitised, not empty, within its cap, matching its pattern): if the value holds a code point the slot's font lacks, it is dropped with reason \"cannot_print\"; else if any of its space-separated words has units * minPt > rect.w * unitsPerEm, it is dropped with reason \"too_wide\"; else it is used. A dropped fill is missing for fillWords, which re-reads the sentence without it. (c) text = fillWords(sanitised text, the used values). If it is empty, the default is used (why \"empty\"); if fitText says it does not fit, the default is used (why \"does_not_fit\"); else {text, pt, lines, words: \"as_sent\", why: null, dropped}. The default is fillWords(entry.defaults[kind][field], {}) - every fill missing - with its fitText pt and lines, words \"default_used\", and the dropped list found so far; the validator proves it is not empty and fits. HA-3772 (2): after (c)'s fill, if the filled text folded by tokens.words.lenderFold holds a tokens.words.lenderPhrases entry, the default is used (why \"lender_words\"); the order is empty, lender_words, does_not_fit. The legal words (field \"legal\", RO-5/RE-37) use tokens.words.legalFills; sanitised-empty words print nothing: {text: \"\", pt: null, lines: [], words: \"as_sent\", why: null, dropped: []}; there is no lender_words step; and the default is tokens.words.legalDefault filled by (b)-(c) with the same values (dropped is that pass's list), or, if that is empty or does not fit, with every fill missing (the validator proves that one fits). HA-3774: fillWords' drop tidy (vectors/fill.json) applies at every fill, so words whose only sentence drops with its fill are empty (why \"empty\"). Expectations computed by an independent Python reference.",
   "cases": [
     {
       "entry": "A",
@@ -603,11 +603,11 @@
           }
         ],
         "lines": [
-          "real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal",
-          "Housing Opportunity. Values are estimates."
+          "Real estate agent with Sample Ridge Realty. License #12345678-SA00.",
+          "Equal Housing Opportunity. Values are estimates."
         ],
         "pt": 7,
-        "text": "real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
+        "text": "Real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
         "why": null,
         "words": "as_sent"
       },
@@ -617,6 +617,147 @@
       "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
       "values": {
         "agentName": "東京",
+        "brokerage": "Sample Ridge Realty",
+        "licenseNumber": "12345678-SA00"
+      },
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Jane Smith, real estate agent. Equal Housing Opportunity. Values are",
+          "estimates."
+        ],
+        "pt": 7,
+        "text": "Jane Smith, real estate agent. Equal Housing Opportunity. Values are estimates.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "A HA-3774: 'License #{number}.' alone, no number: empty, the default with the agent's name",
+      "text": "License #{number}.",
+      "values": {
+        "agentName": "Jane Smith"
+      },
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [
+          {
+            "key": "licenseNumber",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "Jane Smith, real estate agent. Equal Housing Opportunity. Values are",
+          "estimates."
+        ],
+        "pt": 7,
+        "text": "Jane Smith, real estate agent. Equal Housing Opportunity. Values are estimates.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "A HA-3774: 'License #{number}.' alone, a number the font lacks: dropped, empty, the default",
+      "text": "License #{number}.",
+      "values": {
+        "agentName": "Jane Smith",
+        "licenseNumber": "東京"
+      },
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Jane Smith, real estate agent. Equal Housing Opportunity. Values are",
+          "estimates."
+        ],
+        "pt": 7,
+        "text": "Jane Smith, real estate agent. Equal Housing Opportunity. Values are estimates.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "A HA-3774: 'License #{number}.' alone, a number over its cap: empty, the default",
+      "text": "License #{number}.",
+      "values": {
+        "agentName": "Jane Smith",
+        "licenseNumber": "111111111111111111111111111111111"
+      },
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "License #123."
+        ],
+        "pt": 7,
+        "text": "License #123.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "A HA-3774: 'License #{number}.' alone, a number: as sent",
+      "text": "License #{number}.",
+      "values": {
+        "agentName": "Jane Smith",
+        "licenseNumber": "123"
+      },
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "."
+        ],
+        "pt": 7,
+        "text": ".",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "A HA-3774: a typed period prints as sent",
+      "text": ".",
+      "values": {
+        "agentName": "Testagent Sample",
+        "brokerage": "Sample Ridge Realty",
+        "licenseNumber": "12345678-SA00"
+      },
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Real estate agent with Sample Ridge Realty. License #12345678-SA00.",
+          "Equal Housing Opportunity. Values are estimates."
+        ],
+        "pt": 7,
+        "text": "Real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "A HA-3774: the default with no agent name starts 'Real estate agent'",
+      "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+      "values": {
         "brokerage": "Sample Ridge Realty",
         "licenseNumber": "12345678-SA00"
       },
@@ -1218,11 +1359,11 @@
           }
         ],
         "lines": [
-          "real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal",
-          "Housing Opportunity. Values are estimates."
+          "Real estate agent with Sample Ridge Realty. License #12345678-SA00.",
+          "Equal Housing Opportunity. Values are estimates."
         ],
         "pt": 7,
-        "text": "real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
+        "text": "Real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
         "why": null,
         "words": "as_sent"
       },
@@ -1232,6 +1373,147 @@
       "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
       "values": {
         "agentName": "東京",
+        "brokerage": "Sample Ridge Realty",
+        "licenseNumber": "12345678-SA00"
+      },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Jane Smith, real estate agent. Equal Housing Opportunity. Values are",
+          "estimates."
+        ],
+        "pt": 7,
+        "text": "Jane Smith, real estate agent. Equal Housing Opportunity. Values are estimates.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "B HA-3774: 'License #{number}.' alone, no number: empty, the default with the agent's name",
+      "text": "License #{number}.",
+      "values": {
+        "agentName": "Jane Smith"
+      },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [
+          {
+            "key": "licenseNumber",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "Jane Smith, real estate agent. Equal Housing Opportunity. Values are",
+          "estimates."
+        ],
+        "pt": 7,
+        "text": "Jane Smith, real estate agent. Equal Housing Opportunity. Values are estimates.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "B HA-3774: 'License #{number}.' alone, a number the font lacks: dropped, empty, the default",
+      "text": "License #{number}.",
+      "values": {
+        "agentName": "Jane Smith",
+        "licenseNumber": "東京"
+      },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Jane Smith, real estate agent. Equal Housing Opportunity. Values are",
+          "estimates."
+        ],
+        "pt": 7,
+        "text": "Jane Smith, real estate agent. Equal Housing Opportunity. Values are estimates.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "B HA-3774: 'License #{number}.' alone, a number over its cap: empty, the default",
+      "text": "License #{number}.",
+      "values": {
+        "agentName": "Jane Smith",
+        "licenseNumber": "111111111111111111111111111111111"
+      },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "License #123."
+        ],
+        "pt": 7,
+        "text": "License #123.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "B HA-3774: 'License #{number}.' alone, a number: as sent",
+      "text": "License #{number}.",
+      "values": {
+        "agentName": "Jane Smith",
+        "licenseNumber": "123"
+      },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "."
+        ],
+        "pt": 7,
+        "text": ".",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "B HA-3774: a typed period prints as sent",
+      "text": ".",
+      "values": {
+        "agentName": "Testagent Sample",
+        "brokerage": "Sample Ridge Realty",
+        "licenseNumber": "12345678-SA00"
+      },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Real estate agent with Sample Ridge Realty. License #12345678-SA00.",
+          "Equal Housing Opportunity. Values are estimates."
+        ],
+        "pt": 7,
+        "text": "Real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "B HA-3774: the default with no agent name starts 'Real estate agent'",
+      "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+      "values": {
         "brokerage": "Sample Ridge Realty",
         "licenseNumber": "12345678-SA00"
       },
@@ -1840,11 +2122,11 @@
           }
         ],
         "lines": [
-          "real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal",
-          "Housing Opportunity. Values are estimates."
+          "Real estate agent with Sample Ridge Realty. License #12345678-SA00.",
+          "Equal Housing Opportunity. Values are estimates."
         ],
         "pt": 7,
-        "text": "real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
+        "text": "Real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
         "why": null,
         "words": "as_sent"
       },
@@ -1854,6 +2136,147 @@
       "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
       "values": {
         "agentName": "東京",
+        "brokerage": "Sample Ridge Realty",
+        "licenseNumber": "12345678-SA00"
+      },
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Jane Smith, real estate agent. Equal Housing Opportunity. Values are",
+          "estimates."
+        ],
+        "pt": 7,
+        "text": "Jane Smith, real estate agent. Equal Housing Opportunity. Values are estimates.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "C HA-3774: 'License #{number}.' alone, no number: empty, the default with the agent's name",
+      "text": "License #{number}.",
+      "values": {
+        "agentName": "Jane Smith"
+      },
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [
+          {
+            "key": "licenseNumber",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "Jane Smith, real estate agent. Equal Housing Opportunity. Values are",
+          "estimates."
+        ],
+        "pt": 7,
+        "text": "Jane Smith, real estate agent. Equal Housing Opportunity. Values are estimates.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "C HA-3774: 'License #{number}.' alone, a number the font lacks: dropped, empty, the default",
+      "text": "License #{number}.",
+      "values": {
+        "agentName": "Jane Smith",
+        "licenseNumber": "東京"
+      },
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Jane Smith, real estate agent. Equal Housing Opportunity. Values are",
+          "estimates."
+        ],
+        "pt": 7,
+        "text": "Jane Smith, real estate agent. Equal Housing Opportunity. Values are estimates.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "C HA-3774: 'License #{number}.' alone, a number over its cap: empty, the default",
+      "text": "License #{number}.",
+      "values": {
+        "agentName": "Jane Smith",
+        "licenseNumber": "111111111111111111111111111111111"
+      },
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "License #123."
+        ],
+        "pt": 7,
+        "text": "License #123.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "C HA-3774: 'License #{number}.' alone, a number: as sent",
+      "text": "License #{number}.",
+      "values": {
+        "agentName": "Jane Smith",
+        "licenseNumber": "123"
+      },
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "."
+        ],
+        "pt": 7,
+        "text": ".",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "C HA-3774: a typed period prints as sent",
+      "text": ".",
+      "values": {
+        "agentName": "Testagent Sample",
+        "brokerage": "Sample Ridge Realty",
+        "licenseNumber": "12345678-SA00"
+      },
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Real estate agent with Sample Ridge Realty. License #12345678-SA00.",
+          "Equal Housing Opportunity. Values are estimates."
+        ],
+        "pt": 7,
+        "text": "Real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "C HA-3774: the default with no agent name starts 'Real estate agent'",
+      "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+      "values": {
         "brokerage": "Sample Ridge Realty",
         "licenseNumber": "12345678-SA00"
       },
@@ -2462,11 +2885,11 @@
           }
         ],
         "lines": [
-          "real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal",
-          "Housing Opportunity. Values are estimates."
+          "Real estate agent with Sample Ridge Realty. License #12345678-SA00.",
+          "Equal Housing Opportunity. Values are estimates."
         ],
         "pt": 7,
-        "text": "real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
+        "text": "Real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
         "why": null,
         "words": "as_sent"
       },
@@ -2476,6 +2899,147 @@
       "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
       "values": {
         "agentName": "東京",
+        "brokerage": "Sample Ridge Realty",
+        "licenseNumber": "12345678-SA00"
+      },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Jane Smith, real estate agent. Equal Housing Opportunity. Values are",
+          "estimates."
+        ],
+        "pt": 7,
+        "text": "Jane Smith, real estate agent. Equal Housing Opportunity. Values are estimates.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "D HA-3774: 'License #{number}.' alone, no number: empty, the default with the agent's name",
+      "text": "License #{number}.",
+      "values": {
+        "agentName": "Jane Smith"
+      },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [
+          {
+            "key": "licenseNumber",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "Jane Smith, real estate agent. Equal Housing Opportunity. Values are",
+          "estimates."
+        ],
+        "pt": 7,
+        "text": "Jane Smith, real estate agent. Equal Housing Opportunity. Values are estimates.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "D HA-3774: 'License #{number}.' alone, a number the font lacks: dropped, empty, the default",
+      "text": "License #{number}.",
+      "values": {
+        "agentName": "Jane Smith",
+        "licenseNumber": "東京"
+      },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Jane Smith, real estate agent. Equal Housing Opportunity. Values are",
+          "estimates."
+        ],
+        "pt": 7,
+        "text": "Jane Smith, real estate agent. Equal Housing Opportunity. Values are estimates.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "D HA-3774: 'License #{number}.' alone, a number over its cap: empty, the default",
+      "text": "License #{number}.",
+      "values": {
+        "agentName": "Jane Smith",
+        "licenseNumber": "111111111111111111111111111111111"
+      },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "License #123."
+        ],
+        "pt": 7,
+        "text": "License #123.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "D HA-3774: 'License #{number}.' alone, a number: as sent",
+      "text": "License #{number}.",
+      "values": {
+        "agentName": "Jane Smith",
+        "licenseNumber": "123"
+      },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "."
+        ],
+        "pt": 7,
+        "text": ".",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "D HA-3774: a typed period prints as sent",
+      "text": ".",
+      "values": {
+        "agentName": "Testagent Sample",
+        "brokerage": "Sample Ridge Realty",
+        "licenseNumber": "12345678-SA00"
+      },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Real estate agent with Sample Ridge Realty. License #12345678-SA00.",
+          "Equal Housing Opportunity. Values are estimates."
+        ],
+        "pt": 7,
+        "text": "Real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "D HA-3774: the default with no agent name starts 'Real estate agent'",
+      "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+      "values": {
         "brokerage": "Sample Ridge Realty",
         "licenseNumber": "12345678-SA00"
       },

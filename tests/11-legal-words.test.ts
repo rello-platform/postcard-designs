@@ -20,6 +20,7 @@ import {
   validateEntry,
 } from "../src/index.js";
 import type { DesignEntry, FillValues, Layer } from "../src/types.js";
+import { fillWordsWith } from "../src/words.js";
 import { codes, disk, entryFromDisk, layerOf, readJson } from "./helpers.js";
 
 const DEFAULT = "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.";
@@ -39,7 +40,7 @@ describe("RO-5 / RE-37: the agent's legal words", () => {
     expect(loadCatalogue().tokens.words.legalDefault).toBe(DEFAULT);
   });
 
-  it("(1) a fill with no value drops its part: no brokerage → 'real estate agent.'; no number → that sentence gone", () => {
+  it("(1) a fill with no value drops its part: no brokerage → 'real estate agent.'; no number → that sentence gone; no name → 'Real estate agent' (HA-3774)", () => {
     expect(fillWords(DEFAULT, AGENT, "legal")).toBe(
       "Testagent Sample, real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
     );
@@ -49,7 +50,7 @@ describe("RO-5 / RE-37: the agent's legal words", () => {
     expect(fillWords(DEFAULT, { ...AGENT, licenseNumber: "" }, "legal")).toBe(
       "Testagent Sample, real estate agent with Sample Ridge Realty. Equal Housing Opportunity. Values are estimates.",
     );
-    expect(fillWords(DEFAULT, {}, "legal")).toBe("real estate agent. Equal Housing Opportunity. Values are estimates.");
+    expect(fillWords(DEFAULT, {}, "legal")).toBe("Real estate agent. Equal Housing Opportunity. Values are estimates.");
   });
 
   it("(1) fill.json has the legal default under all 8 subsets of its three fills", () => {
@@ -144,7 +145,7 @@ describe("RO-5 / RE-37: the agent's legal words", () => {
     const withFills = fitText(layerOf(e, "legal"), fillWords(DEFAULT, AGENT, "legal"));
     expect(withFills.fits).toBe(false);
     const p = printedWords(e, "farm", "legal", "Testagent \u6771 Realty", AGENT);
-    expect([p.text, p.words, p.why]).toEqual(["real estate agent. Equal Housing Opportunity. Values are estimates.", "default_used", "refused"]);
+    expect([p.text, p.words, p.why]).toEqual(["Real estate agent. Equal Housing Opportunity. Values are estimates.", "default_used", "refused"]);
   });
 
   it("final.json carries the legal cases, from the Python reference", () => {
@@ -211,5 +212,69 @@ describe("RO-5 / RE-37 (3): the Equal Housing mark is an on/off, and the layout 
     const e = entryFromDisk("D");
     (e.back.layers.find((l) => l.type === "mark") as { colour: string }).colour = "#F4F1EA";
     expect(codes(validateEntry(e, tokens, fonts))).toContain("contrast");
+  });
+});
+
+// AUDIT 120 P3 HA-3774 (KA 1328): an agent's legal words of only "License #{number}." printed "." with no number. A fill's
+// phrases drop longest first, so the whole sentence goes with its fill; by construction a drop never leaves a sentence that
+// is only punctuation; and a word a drop left at a sentence start is capitalised. Nothing a drop did not touch changes.
+describe("HA-3774: a sentence drops whole with its fill; no orphan punctuation; a capital where a drop left a sentence start", () => {
+  const SENTENCE = "License #{number}.";
+  const NAME_ONLY_DEFAULT = "Jane Smith, real estate agent. Equal Housing Opportunity. Values are estimates.";
+
+  it("the licence sentence is a phrase of its own in the locked tokens", () => {
+    const lic = loadCatalogue().tokens.words.legalFills.find((f) => f.key === "licenseNumber")!;
+    expect(lic.phrases).toContain(SENTENCE);
+  });
+
+  it("'License #{number}.' alone with no number, an unusable one (a glyph the font lacks) or one over its cap: the default with the agent's name, on A-D", () => {
+    for (const id of ["A", "B", "C", "D"]) {
+      for (const licenseNumber of [undefined, "\u6771\u4eac", "1".repeat(33)]) {
+        const p = printedWords(byId(id), "farm", "legal", SENTENCE, { agentName: "Jane Smith", ...(licenseNumber === undefined ? {} : { licenseNumber }) });
+        expect([p.text, p.words, p.why], `${id} ${String(licenseNumber)}`).toEqual([NAME_ONLY_DEFAULT, "default_used", "empty"]);
+        expect(p.lines.join(" ")).not.toMatch(/^\.|#\./);
+      }
+      const ok = printedWords(byId(id), "sphere", "legal", SENTENCE, { agentName: "Jane Smith", licenseNumber: "123" });
+      expect([ok.text, ok.words, ok.why]).toEqual(["License #123.", "as_sent", null]);
+    }
+  });
+
+  it("phrases are matched longest first whatever their order in the list (a shorter part never leaves the rest)", () => {
+    const words = loadCatalogue().tokens.words;
+    const fill = { key: "licenseNumber" as const, token: "{number}", maxChars: 32, phrases: ["#{number}", "License #{number}."] };
+    expect(fillWordsWith("License #{number}. Values are estimates.", {}, words, [fill])).toBe("Values are estimates.");
+    expect(fillWordsWith("License #{number}.", { licenseNumber: "7" }, words, [fill])).toBe("License #7.");
+  });
+
+  it("a drop never leaves a sentence that is only punctuation: alone, between sentences, after an abbreviation, of brackets", () => {
+    expect(fillWords("{agent name}.", {}, "legal")).toBe("");
+    expect(fillWords("License #{number}!", {}, "legal")).toBe("");
+    expect(fillWords("({agent name}).", {}, "legal")).toBe("");
+    expect(fillWords("Hi. {agent name}. Bye.", {}, "legal")).toBe("Hi. Bye.");
+    expect(fillWords("Lic. {number}.", {}, "legal")).toBe("Lic.");
+  });
+
+  it("what no drop touched stays: a typed period prints, a typed '!' beside a drop stays, cleared words stay empty", () => {
+    for (const id of ["A", "B", "C", "D"]) {
+      const dot = printedWords(byId(id), "farm", "legal", ".", AGENT);
+      expect([dot.text, dot.words, dot.why]).toEqual([".", "as_sent", null]);
+      const cleared = printedWords(byId(id), "farm", "legal", "", AGENT);
+      expect([cleared.text, cleared.pt, cleared.lines]).toEqual(["", null, []]);
+    }
+    expect(fillWords("Hi {agent name}. ! Bye.", {}, "legal")).toBe("Hi.! Bye.");
+  });
+
+  it("a word a drop left at a sentence start is capitalised; the agent's own casing elsewhere is not", () => {
+    expect(fillWords(DEFAULT, { brokerage: "Sample Ridge Realty" }, "legal")).toBe("Real estate agent with Sample Ridge Realty. Equal Housing Opportunity. Values are estimates.");
+    expect(fillWords("{agent name} sells homes.", {}, "legal")).toBe("Sells homes.");
+    expect(fillWords("Hi. {agent name}, an agent.", {}, "legal")).toBe("Hi. An agent.");
+    expect(fillWords("call {agent name} today.", {}, "legal")).toBe("call today.");
+    expect(fillWords("real estate agent, {brokerage}.", {}, "legal")).toBe("real estate agent.");
+    expect(fillWords("hi {first name}, your page.", {})).toBe("hi, your page.");
+    expect(fillWords("{first name}, your page is ready.", {})).toBe("Your page is ready.");
+  });
+
+  it("HA-3772 still reads the words with each subset dropped: NM{first name}LS is refused", () => {
+    expect(codes(checkWords(byId("A"), "note", "Call NM{first name}LS today.").problems)).toContain("lender_words");
   });
 });

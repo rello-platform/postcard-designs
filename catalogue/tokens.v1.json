@@ -80,6 +80,7 @@
         "phrases": [
           "License #{number}. ",
           " License #{number}.",
+          "License #{number}.",
           "License #{number}"
         ],
         "token": "{number}"

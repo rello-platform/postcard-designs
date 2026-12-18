@@ -183,23 +183,75 @@ export function fillWordsWith(text: string, values: FillValues, words: Tokens["w
   return applyFills(clean, missing, present);
 }
 
+/** A drop's place while the fill rule runs: sanitising removes U+0000, so typed words never hold one. */
+const DROP = "\u0000";
+const TERMINATORS = ".!?";
+const JOINERS = ",;:.!?";
+const isPunctuation = (ch: string) => /^\p{P}$/u.test(ch);
+const isLetter = (ch: string) => /^\p{L}$/u.test(ch);
+
 /**
- * The fill rule on sanitised words: each fill in `missing`, in order, drops out (its phrases, then its token with a comma or
- * space that joined it); each token in `present` is replaced by its value in one pass; any other token stays as typed. Then
- * the tidy.
+ * HA-3774 (KA 1328), the drop tidy: the text is cut into sentences, each ending after a run of . ! ? followed by a space, a
+ * drop mark or the end. A sentence that holds a drop mark and nothing but marks, spaces and punctuation (Unicode P) is
+ * removed whole, so a drop never leaves an orphan "." or ". ". A sentence whose leading run of marks, spaces and , ; : . ! ?
+ * holds a mark loses that run, and its first character, if a letter, is upper-cased (the drop left it at a sentence start).
+ * A sentence no drop touched is never changed: a typed "." stays, and so does the agent's own casing. Code points, as the
+ * Python reference reads them (vectors/fill.json states it).
+ */
+function tidyDrops(s: string): string {
+  if (!s.includes(DROP)) return s;
+  const cps = [...s];
+  const n = cps.length;
+  const segs: string[][] = [];
+  let start = 0;
+  for (let i = 0; i < n; ) {
+    if (TERMINATORS.includes(cps[i]!)) {
+      let j = i;
+      while (j < n && TERMINATORS.includes(cps[j]!)) j += 1;
+      if (j === n || cps[j] === " " || cps[j] === DROP) {
+        segs.push(cps.slice(start, j));
+        start = j;
+      }
+      i = j;
+      continue;
+    }
+    i += 1;
+  }
+  if (start < n) segs.push(cps.slice(start));
+  let out = "";
+  for (const seg of segs) {
+    if (seg.includes(DROP) && seg.every((c) => c === DROP || c === " " || isPunctuation(c))) continue;
+    let k = 0;
+    while (k < seg.length && (seg[k] === DROP || seg[k] === " " || JOINERS.includes(seg[k]!))) k += 1;
+    if (seg.slice(0, k).includes(DROP)) {
+      const rest = seg.slice(k);
+      if (rest.length > 0 && isLetter(rest[0]!)) rest[0] = rest[0]!.toUpperCase();
+      out += (out === "" ? "" : " ") + rest.join("");
+    } else out += seg.join("");
+  }
+  return out.split(DROP).join("");
+}
+
+/**
+ * The fill rule on sanitised words: each fill in `missing`, in order, drops out (its phrases longest first, then its token
+ * with a comma or space that joined it), each leaving a drop mark; each token in `present` is replaced by its value in one
+ * pass; any other token stays as typed. Then the drop tidy (no orphan punctuation, a capital where a drop left a sentence's
+ * first word), then the tidy.
  */
 function applyFills(clean: string, missing: Fill[], present: Map<string, string>): string {
   let out = clean;
   for (const f of missing) {
-    for (const phrase of f.phrases ?? []) out = out.split(phrase).join("");
+    // HA-3774: a fill's phrases longest first (code points; equal lengths in list order), so a whole sentence goes before a part.
+    const phrases = [...(f.phrases ?? [])].sort((a, b) => [...b].length - [...a].length);
+    for (const phrase of phrases) out = out.split(phrase).join(DROP);
     const k = f.token;
-    out = out.split(", " + k).join("").split(" " + k).join("").split(k + " ").join("").split(k).join("");
+    out = out.split(", " + k).join(DROP).split(" " + k).join(DROP).split(k + " ").join(DROP).split(k).join(DROP);
   }
   if (present.size > 0) {
     const alternatives = [...present.keys()].map((k) => k.replace(/[{}]/g, "\\$&")).join("|");
     out = out.replace(new RegExp(alternatives, "g"), (k) => present.get(k)!);
   }
-  return out
+  return tidyDrops(out)
     .replace(/ +([,.!?;:])/g, "$1")
     .replace(/, *,/g, ",")
     .replace(/ {2,}/g, " ")
