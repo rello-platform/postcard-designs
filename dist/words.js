@@ -155,13 +155,50 @@ const TERMINATORS = ".!?";
 const JOINERS = ",;:";
 const isPunctuation = (ch) => /^\p{P}$/u.test(ch);
 /**
- * AUDIT 120 P4 (KA 1349): the sentences of the sanitised words, cut before anything drops. A sentence ends after a run of
- * . ! ? and any closing characters of tokens.words.dropPairs right after it, where a space or the end follows; the space
- * before a sentence is its separator. Code points, as the Python reference reads them.
+ * AUDIT 120 P5 (KA 1349's ruling on §7): the bracket and quote pairs of tokens.words.dropPairs that the open/close rules
+ * match in the sanitised words (one paragraph: sanitising makes every whitespace a space), as [open, close] code-point
+ * indexes. Each pair keeps its own stack. A closing character closes the latest open one of its pair; a straight quote
+ * (both characters the same, also an apostrophe) closes only before the end, a space or punctuation, and opens only at the
+ * start, after a space or after an opening character; one that may do both and has a character other than a space after
+ * it leans on what follows, so it opens ('()!' is a quote around "()!", never the close of an earlier stray quote). A
+ * character that closes nothing and may open, opens. An opening character that never closes (a typed stray "(", an
+ * apostrophe) is in no pair.
  */
-function sentencesOf(s, closers) {
+function matchedPairs(cps, pairs) {
+    const openers = new Set(pairs.filter(([o, c]) => o !== c).map(([o]) => o));
+    const stacks = pairs.map(() => []);
+    const out = [];
+    for (let i = 0; i < cps.length; i++) {
+        const ch = cps[i];
+        const prev = cps[i - 1];
+        const next = cps[i + 1];
+        const p = pairs.findIndex(([, c]) => c === ch);
+        const q = pairs.findIndex(([o]) => o === ch);
+        const mayOpen = q >= 0 && (pairs[q][0] !== pairs[q][1] || prev === undefined || prev === " " || openers.has(prev));
+        let mayClose = p >= 0 && (pairs[p][0] !== pairs[p][1] || next === undefined || next === " " || isPunctuation(next));
+        if (mayOpen && mayClose && p === q && next !== undefined && next !== " ")
+            mayClose = false; // leans on what follows: opens
+        if (mayClose && stacks[p].length > 0) {
+            out.push([stacks[p].pop(), i]);
+            continue;
+        }
+        if (mayOpen)
+            stacks[q].push(i);
+    }
+    return out;
+}
+/**
+ * AUDIT 120 P4-P5 (KA 1349): the sentences of the sanitised words, cut before anything drops. A sentence ends after a run of
+ * . ! ? and any closing characters of tokens.words.dropPairs right after it, where a space or the end follows, and only at
+ * pair depth 0: a . ! ? inside a pair that `matchedPairs` matches (opened before the end and closed at or after it) does
+ * not end a sentence; a pair that never closes suppresses nothing. The space before a sentence is its separator. Code
+ * points, as the Python reference reads them.
+ */
+function sentencesOf(s, pairs) {
+    const closers = new Set(pairs.map(([, c]) => c));
     const cps = [...s];
     const n = cps.length;
+    const spans = matchedPairs(cps, pairs);
     const parts = [];
     let start = 0;
     let i = 0;
@@ -176,7 +213,7 @@ function sentencesOf(s, closers) {
         let k = j;
         while (k < n && closers.has(cps[k]))
             k += 1;
-        if (k === n || cps[k] === " ") {
+        if ((k === n || cps[k] === " ") && !spans.some(([o, c]) => o < k && k <= c)) {
             parts.push(cps.slice(start, k).join(""));
             start = k;
             i = k;
@@ -320,7 +357,7 @@ function dropInSentence(body, missing, present, pairs) {
  */
 function applyFills(clean, missing, present, pairs) {
     const kept = [];
-    for (const { sep, body } of sentencesOf(clean, new Set(pairs.map(([, c]) => c)))) {
+    for (const { sep, body } of sentencesOf(clean, pairs)) {
         const text = dropInSentence(body, missing, present, pairs);
         if (text)
             kept.push({ sep, text });

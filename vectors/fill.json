@@ -757,6 +757,50 @@
       "out": "Call, real estate agent.",
       "text": "Call {agent name}, real estate agent.",
       "values": {}
+    },
+    {
+      "name": "AUDIT 120 P5: a '.' inside a quote pair ends no sentence: '\"Lic. {first name}\" today.', no first name",
+      "out": "\"Lic.\" today.",
+      "text": "\"Lic. {first name}\" today.",
+      "values": {}
+    },
+    {
+      "name": "AUDIT 120 P5 control: the same with a first name prints as typed",
+      "out": "\"Lic. Testfirst\" today.",
+      "text": "\"Lic. {first name}\" today.",
+      "values": {
+        "firstName": "Testfirst"
+      }
+    },
+    {
+      "name": "AUDIT 120 P5: a '.' inside a bracket pair ends no sentence: '(Call. {first name}) Bye.', no first name",
+      "out": "(Call.) Bye.",
+      "text": "(Call. {first name}) Bye.",
+      "values": {}
+    },
+    {
+      "name": "AUDIT 120 P5: seed 3's shape, no fills",
+      "out": "what's... [eXp Hi] \"Lic.\", \"\"s... \"eXp\"!?",
+      "text": "what's... [eXp Hi] \"Lic. {first name}\", \"{street}\"s... \"eXp\"!?",
+      "values": {}
+    },
+    {
+      "name": "AUDIT 120 P5: seed 2026's shape, no fills",
+      "out": "what's élan, [home]s! ?, [O'Neil “”]!? [], \"St.\", (—) \"?\"s? (iPhone) eXp \"Realty\"...",
+      "text": "what's élan, [home]s! ?, [O'Neil “”]!? [], \"St. {street}\", (—) \"?\"s? (iPhone) eXp \"Realty\"...",
+      "values": {}
+    },
+    {
+      "name": "AUDIT 120 P5 control: a stray '(' never closes, so it suppresses nothing: 'Hi (there. {first name}.', no first name",
+      "out": "Hi (there.",
+      "text": "Hi (there. {first name}.",
+      "values": {}
+    },
+    {
+      "name": "AUDIT 120 P5 control: an apostrophe suppresses nothing: 'It's done. {first name}.', no first name",
+      "out": "It's done.",
+      "text": "It's done. {first name}.",
+      "values": {}
     }
   ]
 }

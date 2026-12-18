@@ -73,13 +73,52 @@ describe("AUDIT 120 P4: the auditor's rows print clean on A-D, and their control
   });
 });
 
+// ---- AUDIT 120 P5 (KA 1349's ruling on §7, 1316g): a . ! ? inside a bracket or quote pair that opened in the same
+// sentence and closes later does not end the sentence; only a boundary at pair depth 0 does. A pair that never closes (a
+// stray "(", an apostrophe) suppresses nothing. The bytes below are the Python reference's (ref_port.py), the same here.
+describe("AUDIT 120 P5: a sentence ends only at pair depth 0; an unmatched opener suppresses nothing", () => {
+  const NOTE = { firstName: "\u00e9lan", street: "1482 E Sample Ridge Dr", zip: "84121" };
+  const rows: Array<[string, string, FillValues, string]> = [
+    // a4-1358's exploration, seed 3 (masks 0 and 4 printed '"Lic. "' at f6b926c: the quote's '.' cut the sentence in two)
+    ["seed 3, no fills", 'what\'s... [eXp Hi] "Lic. {first name}", "{street}"s... "eXp"!?', {}, 'what\'s... [eXp Hi] "Lic.", ""s... "eXp"!?'],
+    ["seed 3, the zip only", 'what\'s... [eXp Hi] "Lic. {first name}", "{street}"s... "eXp"!?', { zip: "84121" }, 'what\'s... [eXp Hi] "Lic.", ""s... "eXp"!?'],
+    ["seed 3, all fills (control: as typed)", 'what\'s... [eXp Hi] "Lic. {first name}", "{street}"s... "eXp"!?', NOTE, 'what\'s... [eXp Hi] "Lic. \u00e9lan", "1482 E Sample Ridge Dr"s... "eXp"!?'],
+    // seed 2026
+    ["seed 2026, no fills", 'what\'s \u00e9lan, [home]s! ?, [O\'Neil \u201c\u201d]!? [], "St. {street}", (\u2014) "?"s? (iPhone) eXp "Realty"...', {}, 'what\'s \u00e9lan, [home]s! ?, [O\'Neil \u201c\u201d]!? [], "St.", (\u2014) "?"s? (iPhone) eXp "Realty"...'],
+    ["seed 2026, first name and zip", 'what\'s \u00e9lan, [home]s! ?, [O\'Neil \u201c\u201d]!? [], "St. {street}", (\u2014) "?"s? (iPhone) eXp "Realty"...', { firstName: "\u00e9lan", zip: "84121" }, 'what\'s \u00e9lan, [home]s! ?, [O\'Neil \u201c\u201d]!? [], "St.", (\u2014) "?"s? (iPhone) eXp "Realty"...'],
+    ["seed 2026, all fills (control: as typed)", 'what\'s \u00e9lan, [home]s! ?, [O\'Neil \u201c\u201d]!? [], "St. {street}", (\u2014) "?"s? (iPhone) eXp "Realty"...', NOTE, 'what\'s \u00e9lan, [home]s! ?, [O\'Neil \u201c\u201d]!? [], "St. 1482 E Sample Ridge Dr", (\u2014) "?"s? (iPhone) eXp "Realty"...'],
+    // the KA's row: the quote's '.' is inside the pair; the name drops with the one space before it; "Lic." is typed and stays
+    ["the KA's row, no name", '"Lic. {first name}" today.', {}, '"Lic." today.'],
+    ["the KA's row with a name (control: as typed)", '"Lic. {first name}" today.', { firstName: "Testfirst" }, '"Lic. Testfirst" today.'],
+    ["a bracket: its '.' is inside the pair", "(Call. {first name}) Bye.", {}, "(Call.) Bye."],
+    ["a bracket with a name (control)", "(Call. {first name}) Bye.", { firstName: "Testfirst" }, "(Call. Testfirst) Bye."],
+    // unmatched openers suppress nothing: the sentence after them still ends where it ends, and drops whole
+    ["a stray '(' never closes: the next sentence still drops whole", "Hi (there. {first name}.", {}, "Hi (there."],
+    ["a quote at the start that never closes suppresses nothing", "'Tis done. {first name}.", {}, "'Tis done."],
+    ["an apostrophe suppresses nothing", "It's done. {first name}.", {}, "It's done."],
+    ["the same with a name (control)", "Hi (there. {first name}.", { firstName: "Testfirst" }, "Hi (there. Testfirst."],
+    // depth 0 after the closer: the sentence end after a closing quote still ends it (AUDIT 120 P4's row)
+    ["a closing quote after the end still ends the sentence", "Hi \u201c{first name}.\u201d Call me.", {}, "Hi. Call me."],
+  ];
+  for (const [name, text, values, want] of rows) it(name, () => expect(fillWords(text, values)).toBe(want));
+
+  it("printedWords prints the KA's row the same on A-D (farm and sphere)", () => {
+    for (const id of IDS) {
+      for (const kind of ["farm", "sphere"] as const) {
+        const p = printedWords(byId(id), kind, "note", '"Lic. {first name}" today.', {});
+        expect([p.text, p.words, p.why], `${id} ${kind}`).toEqual(['"Lic." today.', "as_sent", null]);
+      }
+    }
+  });
+});
+
 // ---- Ruling 4: the generated property test. The generator, its PRNG (mulberry32) and the case order are ref_port.py's.
 const SEED = 1349;
 const TEXTS = 2500;
-/** `python3 -I ref_port.py <repo> prop` (a4-1358): the Python port's 20,000 outputs, joined by "\n", hashed. */
-const OUTPUTS_SHA256 = "b4c0c4e5ccc1789d53d73ed9af5b809668432fe050f83cad7a58d87f642e529e";
+/** `python3 -I ref_port.py <repo> prop` (a4-1358; re-pinned a4-1360 for AUDIT 120 P5): the Python port's 20,000 outputs, joined by "\n", hashed. */
+const OUTPUTS_SHA256 = "60f8aae7b7840e2ccae5ae935afbe2652e67a73d3e9ebc4de4682f8bbe74d6c7";
 /** The same run's coverage, so neither port's run is vacuous (texts that typed an empty pair; cases a pair emptied, etc.). */
-const COVERAGE = { cases: 20000, changed: 11064, sentence_removed: 2372, typed_empty_pair: 1544, pair_emptied: 5452 };
+const COVERAGE = { cases: 20000, changed: 11096, sentence_removed: 2214, typed_empty_pair: 1544, pair_emptied: 5437 };
 
 const G_WORDS = ["Hi", "hi", "call", "eXp", "Realty", "\u00b5", "\u00e9lan", "\u00df", "iPhone", "home", "page", "Lic.", "St.", "what's", "O'Neil", "x-ray", "today", "agent"];
 const G_STRAY = ["!", "?", ".", "...", "\u2014", "&", ";"];
@@ -180,19 +219,55 @@ function kept(u: Unit, values: Partial<Record<FillKey, string>>, legalFills: Fil
 const esc = (s: string) => s.replace(/[\\\]^\-[]/g, "\\$&");
 const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const CLOSERS = G_PAIRS.map(([, c]) => c);
+const OPENS = G_PAIRS.filter(([o, c]) => o !== c).map(([o]) => o);
 const SPLIT = new RegExp(`[.!?]+[${CLOSERS.map(esc).join("")}]*(?= |$)`, "gu");
+/**
+ * AUDIT 120 P5, the checker's own reading of the pairs a sentence end can't be inside (written apart from src/words.ts): for
+ * each pair, a character that may close it is matched to the nearest earlier character that may open it and is not matched
+ * yet; one that may open and closes nothing is an opening. May close: any closer of a two-character pair, or a straight
+ * quote before the end, a space or punctuation. May open: any opener of a two-character pair, or a straight quote at the
+ * start, after a space or after a two-character pair's opener. A straight quote that may do both and is followed by
+ * something other than a space opens.
+ */
+function pairSpans(s: string): Array<[number, number]> {
+  const spans: Array<[number, number]> = [];
+  for (const [o, c] of G_PAIRS) {
+    const opens: number[] = [];
+    const used = new Set<number>();
+    for (let i = 0; i < s.length; i++) {
+      let mayClose = s[i] === c && (o !== c || i + 1 === s.length || s[i + 1] === " " || isP(s[i + 1]!));
+      const mayOpen = s[i] === o && (o !== c || i === 0 || s[i - 1] === " " || OPENS.includes(s[i - 1]!));
+      // a straight quote that may do both, with something other than a space after it, leans on what follows: it opens
+      if (o === c && mayOpen && mayClose && i + 1 < s.length && s[i + 1] !== " ") mayClose = false;
+      if (mayClose) {
+        let k = opens.length - 1;
+        while (k >= 0 && used.has(opens[k]!)) k -= 1;
+        const at = k >= 0 ? opens[k] : undefined;
+        if (at !== undefined) {
+          used.add(at);
+          spans.push([at, i]);
+          continue;
+        }
+      }
+      if (mayOpen) opens.push(i);
+    }
+  }
+  return spans;
+}
 function propSplit(s: string): string[] {
   const segs: string[] = [];
+  const spans = pairSpans(s);
   let last = 0;
   for (const m of s.matchAll(SPLIT)) {
-    segs.push(s.slice(last, m.index + m[0].length));
-    last = m.index + m[0].length;
+    const end = m.index + m[0].length;
+    if (spans.some(([a, b]) => a < end && end <= b)) continue; // inside a matched pair: not a sentence end
+    segs.push(s.slice(last, end));
+    last = end;
   }
   if (last < s.length) segs.push(s.slice(last));
   return segs;
 }
 const onlyP = (s: string) => [...s].every((ch) => ch === " " || isP(ch));
-const OPENS = G_PAIRS.filter(([o, c]) => o !== c).map(([o]) => o);
 function emptyPairs(s: string): number {
   let n = 0;
   for (const [o, c] of G_PAIRS) {
@@ -231,7 +306,7 @@ describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts
     expect(w.dropPairs).toEqual(G_PAIRS);
   });
 
-  it("(a) all fills present = plain substitution; (b) outside the dropped spans nothing changes or moves; (c) no sentence a drop touched is only punctuation; (d) no empty pair that was not typed empty; and both ports print the same bytes", () => {
+  it("(a) all fills present = plain substitution; (b) outside the dropped spans nothing changes or moves; (c) no sentence a drop touched is only punctuation; (d) no empty pair that was not typed empty; (e) each sentence is filled on its own; and both ports print the same bytes", () => {
     const words = loadCatalogue().tokens.words;
     const r = mulberry32(SEED);
     const outs: string[] = [];
@@ -262,12 +337,10 @@ describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts
         if (!isSubseq(out, want)) bad.push("b-order");
         if (out.includes("  ") || out !== out.trim()) bad.push("b-space");
         let cur = 0;
-        const untouched: string[] = [];
         for (const seg of inSegs) {
           if (missing.some((t) => seg.includes(t))) continue;
           let u = seg;
           for (const f of fills) if (values[f.key] !== undefined) u = u.split(f.token).join(values[f.key]!);
-          untouched.push(u.trim());
           if (cur === 0 && u.startsWith(" ") && out.startsWith(u.slice(1))) {
             cur = u.length - 1;
             continue;
@@ -279,15 +352,17 @@ describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts
           }
           cur = p + u.length;
         }
-        for (const s of propSplit(out)) {
-          if (!onlyP(s)) continue;
-          const i = untouched.indexOf(s.trim());
-          if (i >= 0) untouched.splice(i, 1);
-          else {
-            bad.push("c");
-            break;
-          }
+        // (c), sentence by sentence (AUDIT 120 P5): each sentence of the typed text, cut the checker's own way (propSplit) and
+        // filled on its own, is not only punctuation where a drop touched it (removed whole is ""); and (e) the words print as
+        // those sentences' outputs joined by one space: a drop never reaches another sentence, and the checker's cut and the
+        // rule's agree. (Re-cutting the output instead would read a new end where a drop left a "." against a closing quote.)
+        const per: string[] = [];
+        for (const seg of inSegs) {
+          const o = fillWords(seg, values, field);
+          if (o !== "" && onlyP(o) && missing.some((t) => seg.includes(t))) bad.push("c");
+          if (o !== "") per.push(o);
         }
+        if (per.join(" ") !== out) bad.push("e");
         if (emptyPairs(out) > emptyPairs(text)) bad.push("d");
         if (out !== want) cov.changed += 1;
         if (out !== "" && propSplit(out).length < inSegs.length) cov.sentence_removed += 1;
