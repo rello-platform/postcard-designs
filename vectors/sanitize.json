@@ -1,5 +1,5 @@
 {
-  "about": "sanitize(text) -> out: NFC is applied last; first every code point in tokens.words.whitespace becomes a space, then every code point in tokens.words.removed is removed, then runs of spaces collapse to one and the ends are trimmed, then NFC. checkWords(entry, field, text): sanitises, then lists problems in this order: empty (alone); too_long ('<count>/<max>', countChars of the sanitised text); unknown_fill (each {...} that is not a fill, in order, once each; the detail is the sanitised token); cannot_print (each code point the slot's font lacks, in order, once each); lender_words (each tokens.words.lenderPhrases entry found, in list order).",
+  "about": "sanitize(text) -> out: NFC is applied last; first every code point in tokens.words.whitespace becomes a space, then every code point in tokens.words.removed is removed, then runs of spaces collapse to one and the ends are trimmed, then NFC. checkWords(entry, field, text): sanitises, then lists problems in this order: empty (alone); too_long ('<count>/<max>', countChars of the sanitised text); unknown_fill (each {...} that is not a fill, in order, once each; the detail is the sanitised token); cannot_print (each code point the slot's font lacks, in order, once each); lender_words (each tokens.words.lenderPhrases entry found, in list order, in the sanitised text folded by tokens.words.lenderFold). lenderFold(text): each code point c in a [lo, hi, to] range of tokens.words.lenderFold becomes to + (c - lo); every other code point is kept. A port folds by the table, not by its own case rules (H-2664): Python's re.IGNORECASE agrees on U+0130, U+0131 and U+017F but does not fold fullwidth letters.",
   "checkWords": [
     {
       "entry": "A",
@@ -423,6 +423,141 @@
           "detail": "local lender"
         }
       ]
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "Call your loan offıcer today.",
+      "name": "lender: loan offıcer (dotless i) is refused, as Report-Engine's IGNORECASE regex refuses it",
+      "ok": false,
+      "problems": [
+        {
+          "code": "lender_words",
+          "detail": "loan officer"
+        }
+      ]
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "Call your LOAN OFFİCER today.",
+      "name": "lender: loan offİcer (capital I with dot) is refused, as Report-Engine's IGNORECASE regex refuses it",
+      "ok": false,
+      "problems": [
+        {
+          "code": "lender_words",
+          "detail": "loan officer"
+        }
+      ]
+    },
+    {
+      "entry": "B",
+      "field": "note",
+      "in": "Große home, big yard.",
+      "name": "lender: a sharp s prints and passes",
+      "ok": true,
+      "out": "Große home, big yard.",
+      "problems": []
+    },
+    {
+      "entry": "C",
+      "field": "headline",
+      "in": "Straße home",
+      "name": "lender: ß is not folded to ss",
+      "ok": true,
+      "out": "Straße home",
+      "problems": []
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "Your ｌｏａｎ ｏｆｆｉｃｅｒ is here.",
+      "name": "lender: fullwidth letters cannot print, and are folded for the lender match",
+      "ok": false,
+      "problems": [
+        {
+          "code": "cannot_print",
+          "detail": "ｌ"
+        },
+        {
+          "code": "cannot_print",
+          "detail": "ｏ"
+        },
+        {
+          "code": "cannot_print",
+          "detail": "ａ"
+        },
+        {
+          "code": "cannot_print",
+          "detail": "ｎ"
+        },
+        {
+          "code": "cannot_print",
+          "detail": "ｆ"
+        },
+        {
+          "code": "cannot_print",
+          "detail": "ｉ"
+        },
+        {
+          "code": "cannot_print",
+          "detail": "ｃ"
+        },
+        {
+          "code": "cannot_print",
+          "detail": "ｅ"
+        },
+        {
+          "code": "cannot_print",
+          "detail": "ｒ"
+        },
+        {
+          "code": "lender_words",
+          "detail": "loan officer"
+        }
+      ]
+    }
+  ],
+  "lenderFold": [
+    {
+      "in": "LOAN OFFICER Nmls",
+      "name": "fold: ASCII capitals to lower case",
+      "out": "loan officer nmls"
+    },
+    {
+      "in": "loan offıcer",
+      "name": "fold: U+0131 dotless i to i (as Python's IGNORECASE matches it)",
+      "out": "loan officer"
+    },
+    {
+      "in": "LOAN OFFİCER",
+      "name": "fold: U+0130 capital I with dot to i (as Python's IGNORECASE matches it)",
+      "out": "loan officer"
+    },
+    {
+      "in": "nmlſ",
+      "name": "fold: U+017F long s to s",
+      "out": "nmls"
+    },
+    {
+      "in": "STRASSE Straße",
+      "name": "fold: U+00DF sharp s is kept (no full case-folding to ss)",
+      "out": "strasse straße"
+    },
+    {
+      "in": "ＬＯＡＮ ｏｆｆｉｃｅｒ",
+      "name": "fold: fullwidth capitals and small letters to ASCII lower case",
+      "out": "loan officer"
+    },
+    {
+      "in": "Café Ğ Λλ Дд",
+      "name": "fold: other letters are kept (é, Ğ, Greek, Cyrillic)",
+      "out": "café Ğ Λλ Дд"
+    },
+    {
+      "in": "@AZ[`az{įĲžƀ＠ＡＺ［｀ａｚ｛",
+      "name": "fold: the boundaries of each range",
+      "out": "@az[`az{įĲžƀ＠az［｀az｛"
     }
   ],
   "sanitize": [

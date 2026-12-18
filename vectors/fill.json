@@ -309,95 +309,9 @@
       "values": {}
     },
     {
-      "name": "default sphere headline (no fills): all present",
-      "out": "What is your home worth today?",
-      "text": "What is your home worth today?",
-      "values": {
-        "firstName": "Testfirst",
-        "street": "1482 E Sample Ridge Dr",
-        "zip": "84121"
-      }
-    },
-    {
-      "name": "default sphere headline (no fills): first name missing",
-      "out": "What is your home worth today?",
-      "text": "What is your home worth today?",
-      "values": {
-        "street": "1482 E Sample Ridge Dr",
-        "zip": "84121"
-      }
-    },
-    {
-      "name": "default sphere headline (no fills): street missing",
-      "out": "What is your home worth today?",
-      "text": "What is your home worth today?",
-      "values": {
-        "firstName": "Testfirst",
-        "zip": "84121"
-      }
-    },
-    {
-      "name": "default sphere headline (no fills): zip missing",
-      "out": "What is your home worth today?",
-      "text": "What is your home worth today?",
-      "values": {
-        "firstName": "Testfirst",
-        "street": "1482 E Sample Ridge Dr"
-      }
-    },
-    {
-      "name": "default sphere headline (no fills): all missing",
-      "out": "What is your home worth today?",
-      "text": "What is your home worth today?",
-      "values": {}
-    },
-    {
-      "name": "default sphere note (no fills): all present",
-      "out": "I set up a free home page for the people I know. Scan the front to see a current estimate for your home.",
-      "text": "I set up a free home page for the people I know. Scan the front to see a current estimate for your home.",
-      "values": {
-        "firstName": "Testfirst",
-        "street": "1482 E Sample Ridge Dr",
-        "zip": "84121"
-      }
-    },
-    {
-      "name": "default sphere note (no fills): first name missing",
-      "out": "I set up a free home page for the people I know. Scan the front to see a current estimate for your home.",
-      "text": "I set up a free home page for the people I know. Scan the front to see a current estimate for your home.",
-      "values": {
-        "street": "1482 E Sample Ridge Dr",
-        "zip": "84121"
-      }
-    },
-    {
-      "name": "default sphere note (no fills): street missing",
-      "out": "I set up a free home page for the people I know. Scan the front to see a current estimate for your home.",
-      "text": "I set up a free home page for the people I know. Scan the front to see a current estimate for your home.",
-      "values": {
-        "firstName": "Testfirst",
-        "zip": "84121"
-      }
-    },
-    {
-      "name": "default sphere note (no fills): zip missing",
-      "out": "I set up a free home page for the people I know. Scan the front to see a current estimate for your home.",
-      "text": "I set up a free home page for the people I know. Scan the front to see a current estimate for your home.",
-      "values": {
-        "firstName": "Testfirst",
-        "street": "1482 E Sample Ridge Dr"
-      }
-    },
-    {
-      "name": "default sphere note (no fills): all missing",
-      "out": "I set up a free home page for the people I know. Scan the front to see a current estimate for your home.",
-      "text": "I set up a free home page for the people I know. Scan the front to see a current estimate for your home.",
-      "values": {}
-    },
-    {
       "name": "default farm note: all present",
-      "out": "Hi Testfirst, your 1482 E Sample Ridge Dr home has its own free page: its value, your tax bill and the 84121 market. Scan the front to see it.",
-      "text": "Hi {first name}, your {street} home has its own free page: its value, your tax bill and the {zip} market. Scan the front to see it.",
+      "out": "Hi Testfirst, your 1482 E Sample Ridge Dr home has its own free page with what's on record for it and the 84121 market. Scan the front to see it.",
+      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it.",
       "values": {
         "firstName": "Testfirst",
         "street": "1482 E Sample Ridge Dr",
@@ -406,8 +320,8 @@
     },
     {
       "name": "default farm note: first name missing",
-      "out": "Hi, your 1482 E Sample Ridge Dr home has its own free page: its value, your tax bill and the 84121 market. Scan the front to see it.",
-      "text": "Hi {first name}, your {street} home has its own free page: its value, your tax bill and the {zip} market. Scan the front to see it.",
+      "out": "Hi, your 1482 E Sample Ridge Dr home has its own free page with what's on record for it and the 84121 market. Scan the front to see it.",
+      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it.",
       "values": {
         "street": "1482 E Sample Ridge Dr",
         "zip": "84121"
@@ -415,8 +329,8 @@
     },
     {
       "name": "default farm note: street missing",
-      "out": "Hi Testfirst, your home has its own free page: its value, your tax bill and the 84121 market. Scan the front to see it.",
-      "text": "Hi {first name}, your {street} home has its own free page: its value, your tax bill and the {zip} market. Scan the front to see it.",
+      "out": "Hi Testfirst, your home has its own free page with what's on record for it and the 84121 market. Scan the front to see it.",
+      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it.",
       "values": {
         "firstName": "Testfirst",
         "zip": "84121"
@@ -424,8 +338,8 @@
     },
     {
       "name": "default farm note: zip missing",
-      "out": "Hi Testfirst, your 1482 E Sample Ridge Dr home has its own free page: its value, your tax bill and the market. Scan the front to see it.",
-      "text": "Hi {first name}, your {street} home has its own free page: its value, your tax bill and the {zip} market. Scan the front to see it.",
+      "out": "Hi Testfirst, your 1482 E Sample Ridge Dr home has its own free page with what's on record for it and the market. Scan the front to see it.",
+      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it.",
       "values": {
         "firstName": "Testfirst",
         "street": "1482 E Sample Ridge Dr"
@@ -433,8 +347,94 @@
     },
     {
       "name": "default farm note: all missing",
-      "out": "Hi, your home has its own free page: its value, your tax bill and the market. Scan the front to see it.",
-      "text": "Hi {first name}, your {street} home has its own free page: its value, your tax bill and the {zip} market. Scan the front to see it.",
+      "out": "Hi, your home has its own free page with what's on record for it and the market. Scan the front to see it.",
+      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it.",
+      "values": {}
+    },
+    {
+      "name": "default sphere headline (no fills): all present",
+      "out": "See your home's own free page.",
+      "text": "See your home's own free page.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "default sphere headline (no fills): first name missing",
+      "out": "See your home's own free page.",
+      "text": "See your home's own free page.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "default sphere headline (no fills): street missing",
+      "out": "See your home's own free page.",
+      "text": "See your home's own free page.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "default sphere headline (no fills): zip missing",
+      "out": "See your home's own free page.",
+      "text": "See your home's own free page.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "name": "default sphere headline (no fills): all missing",
+      "out": "See your home's own free page.",
+      "text": "See your home's own free page.",
+      "values": {}
+    },
+    {
+      "name": "default sphere note (no fills): all present",
+      "out": "I set up a free home page for the people I know. Scan the front to see what's on record for yours.",
+      "text": "I set up a free home page for the people I know. Scan the front to see what's on record for yours.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "default sphere note (no fills): first name missing",
+      "out": "I set up a free home page for the people I know. Scan the front to see what's on record for yours.",
+      "text": "I set up a free home page for the people I know. Scan the front to see what's on record for yours.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "default sphere note (no fills): street missing",
+      "out": "I set up a free home page for the people I know. Scan the front to see what's on record for yours.",
+      "text": "I set up a free home page for the people I know. Scan the front to see what's on record for yours.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "default sphere note (no fills): zip missing",
+      "out": "I set up a free home page for the people I know. Scan the front to see what's on record for yours.",
+      "text": "I set up a free home page for the people I know. Scan the front to see what's on record for yours.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "name": "default sphere note (no fills): all missing",
+      "out": "I set up a free home page for the people I know. Scan the front to see what's on record for yours.",
+      "text": "I set up a free home page for the people I know. Scan the front to see what's on record for yours.",
       "values": {}
     }
   ]

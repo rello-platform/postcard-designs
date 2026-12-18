@@ -1,17 +1,18 @@
 // Spec test (8): the fill vectors (drop-out cases) and the sanitise vectors (controls, bidi, zero-width, NFC, unknown
 // token, out-of-font glyph, lender vocabulary) pass; and the fit vectors (expectations from an independent Python reference).
 import { describe, expect, it } from "vitest";
-import { checkWords, countChars, fillWords, fitText, loadCatalogue, sanitize } from "../src/index.js";
+import { checkWords, countChars, fillWords, fitText, lenderFold, loadCatalogue, sanitize } from "../src/index.js";
 import type { FillValues } from "../src/types.js";
 import { layerOf, readJson } from "./helpers.js";
 
 interface FillCase { name: string; text: string; values: FillValues; out: string }
 interface SanCase { name: string; in: string; out: string }
 interface CheckCase { name: string; entry: string; field: "headline" | "note"; in: string; ok: boolean; out?: string; problems: Array<{ code: string; detail: string }> }
-interface FitCase { name: string; entry: string; version: number; layer: string; text: string; expect: { fits: boolean; pt: number | null; lines: string[] } }
+interface FitCase { name: string; entry: string; version: number; layer: string; text: string; expect: { fits: boolean; pt: number | null; lines: string[]; reason: string | null } }
+interface FoldCase { name: string; in: string; out: string }
 
 const fill = readJson<{ cases: FillCase[] }>("vectors/fill.json").cases;
-const san = readJson<{ sanitize: SanCase[]; checkWords: CheckCase[] }>("vectors/sanitize.json");
+const san = readJson<{ sanitize: SanCase[]; checkWords: CheckCase[]; lenderFold?: FoldCase[] }>("vectors/sanitize.json");
 const fit = readJson<{ cases: FitCase[] }>("vectors/fit.json").cases;
 const byId = (id: string) => {
   const e = loadCatalogue().designs.find((d) => d.id === id && d.version === 1);
@@ -26,7 +27,18 @@ describe("(8) vectors", () => {
       expect(names).toContain(must);
     const s = [...san.sanitize, ...san.checkWords].map((c) => c.name).join("\n");
     for (const must of ["control", "bidi", "zero-width", "NFC", "unknown fill", "cannot draw", "lender"]) expect(s).toContain(must);
-    expect(fit.length).toBe(40);
+    expect(fit.length).toBe(48);
+    // HA-3758 (1): every fit vector states its reason; the out-of-font probe is there for every entry.
+    for (const c of fit) expect(c.expect, c.name).toHaveProperty("reason");
+    expect(fit.filter((c) => c.text.includes("東京") && c.expect.reason === "cannot_print").length).toBe(8);
+  });
+
+  it("HA-3758 (1): fitText never throws: a glyph the slot's font lacks is unfit, with a reason", () => {
+    for (const e of loadCatalogue().designs)
+      for (const id of ["headline", "note"]) {
+        expect(() => fitText(layerOf(e, id), "東京"), `${e.id} ${id}`).not.toThrow();
+        expect(fitText(layerOf(e, id), "Hi 東京"), `${e.id} ${id}`).toEqual({ fits: false, pt: null, lines: [], reason: "cannot_print" });
+      }
   });
 
   describe("fillWords", () => {
@@ -73,6 +85,23 @@ describe("(8) vectors", () => {
           }
         }
     expect(n).toBeGreaterThanOrEqual(4 * 4 * 5);
+  });
+
+  describe("H-2664: the lender case-fold is data (tokens.words.lenderFold), pinned by vectors", () => {
+    it("has the vectors the ruling names: ı, İ, ſ, ß and fullwidth letters", () => {
+      const ins = (san.lenderFold ?? []).map((c) => c.in).join("\n");
+      for (const ch of ["\u0131", "\u0130", "\u017f", "\u00df", "\uff2c", "\uff4f"]) expect(ins, `U+${ch.codePointAt(0)!.toString(16)}`).toContain(ch);
+      const cw = san.checkWords.map((c) => c.in).join("\n");
+      for (const ch of ["\u0131", "\u0130", "\u017f", "\u00df", "\uff4c"]) expect(cw, `checkWords U+${ch.codePointAt(0)!.toString(16)}`).toContain(ch);
+    });
+    for (const c of san.lenderFold ?? []) it(c.name, () => expect(lenderFold(c.in)).toBe(c.out));
+
+    it("the audit's probe: 'loan offıcer' and 'loan offİcer' are refused, as Report-Engine's IGNORECASE regex refuses them", () => {
+      for (const s of ["Call your loan off\u0131cer today.", "Call your loan off\u0130cer today."]) {
+        const r = checkWords(byId("A"), "note", s);
+        expect(r.problems.map((p) => [p.code, p.detail]), s).toEqual([["lender_words", "loan officer"]]);
+      }
+    });
   });
 
   it("countChars counts code points after NFC", () => {

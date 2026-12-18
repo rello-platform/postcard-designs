@@ -2,8 +2,8 @@
 // newline), and src/generated/data.ts embeds the catalogue files byte for byte. Test (9) runs checkCanonical().
 //
 //   npm run emit        rewrite the files canonical, regenerate src/generated/data.ts, and add a published.lock.json
-//                       line for any entry that has none (publishing it). An existing line is never changed: if an entry
-//                       differs from its line, this refuses and changes nothing.
+//                       line for any entry, tokens file or fonts file that has none (publishing it). An existing line is
+//                       never changed: if an entry or a file differs from its line, this refuses and changes nothing.
 //   npm run emit:check  exit 1 and name every file that differs.
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -22,6 +22,7 @@ export const canonicalFiles = [
   "vectors/fill.json",
   "vectors/sanitize.json",
   "vectors/fit.json",
+  "vectors/final.json",
 ];
 
 const GENERATED = "src/generated/data.ts";
@@ -77,13 +78,27 @@ export function checkCanonical(): string[] {
 function write(): number {
   for (const rel of canonicalFiles.filter((f) => f !== "published.lock.json")) writeFileSync(join(ROOT, rel), prettyFor(read(rel)));
   const designs = (JSON.parse(read("catalogue/designs.json")) as { designs: Array<{ id: string; version: number }> }).designs;
-  let lock: { lockVersion: number; entries: Record<string, string> };
+  let lock: { lockVersion: number; entries: Record<string, string>; files: Record<string, string> };
   try {
     lock = JSON.parse(read("published.lock.json"));
   } catch {
-    lock = { lockVersion: 1, entries: {} };
+    lock = { lockVersion: 1, entries: {}, files: {} };
   }
+  lock.files ??= {};
   const refused: string[] = [];
+  const tokens = JSON.parse(read("catalogue/tokens.v1.json")) as { cardTokens: number };
+  const fonts = JSON.parse(read("catalogue/fonts.v1.json")) as { fontsVersion: number };
+  if (tokens.cardTokens !== 1 || fonts.fontsVersion !== 1) {
+    console.error("[emit] refused: catalogue/tokens.v1.json must hold cardTokens 1 and catalogue/fonts.v1.json fontsVersion 1; a new version is a new file");
+    return 1;
+  }
+  for (const [rel, v] of [["catalogue/tokens.v1.json", tokens], ["catalogue/fonts.v1.json", fonts]] as const) {
+    const sha = sha256Hex(canonicalJson(v));
+    if (!(rel in lock.files)) {
+      lock.files[rel] = sha;
+      console.warn(`[emit] published ${rel} ${sha}`);
+    } else if (lock.files[rel] !== sha) refused.push(rel);
+  }
   for (const d of designs) {
     const k = `${d.id}@${d.version}`;
     const sha = sha256Hex(canonicalJson(d));
@@ -93,7 +108,7 @@ function write(): number {
     } else if (lock.entries[k] !== sha) refused.push(k);
   }
   if (refused.length > 0) {
-    console.error(`[emit] refused: ${refused.join(", ")} differ from their published lock lines. A published entry never changes; add a new version.`);
+    console.error(`[emit] refused: ${refused.join(", ")} differ from their published lock lines. A published entry or file never changes; add a new version.`);
     return 1;
   }
   writeFileSync(join(ROOT, "published.lock.json"), prettyJson(lock));

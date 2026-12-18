@@ -8,6 +8,7 @@
     "colour": "#000000",
     "maxAlpha": 0.55
   },
+  "fontsVersion": 1,
   "geometry": {
     "bleed": 8.64,
     "safeInset": 9,
@@ -58,13 +59,45 @@
         "token": "{zip}"
       }
     ],
+    "lenderFold": [
+      [
+        65,
+        90,
+        97
+      ],
+      [
+        304,
+        304,
+        105
+      ],
+      [
+        305,
+        305,
+        105
+      ],
+      [
+        383,
+        383,
+        115
+      ],
+      [
+        65313,
+        65338,
+        97
+      ],
+      [
+        65345,
+        65370,
+        97
+      ]
+    ],
     "lenderPhrases": [
       "nmls",
       "commitment to lend",
       "local lender",
       "loan officer"
     ],
-    "lenderSource": "Report-Engine app/templates/farm_mailers.py:136-139 @ ba93a25ab, LENDER_VOCABULARY (nmls|commitment\\s+to\\s+lend|local\\s+lender|loan\\s+officer, IGNORECASE). Matched here on sanitised text, where every whitespace run is one space.",
+    "lenderSource": "Report-Engine app/templates/farm_mailers.py:136-139 @ ba93a25ab, LENDER_VOCABULARY (nmls|commitment\\s+to\\s+lend|local\\s+lender|loan\\s+officer, IGNORECASE). Matched here on sanitised text, where every whitespace run is one space, folded by lenderFold: each [lo, hi, to] maps a code point c in lo..hi to to + (c - lo), and every other code point is kept. The table holds A-Z, the four non-ASCII letters Python's IGNORECASE matches to ASCII letters except the Kelvin sign (NFC has already made it K): U+0130 and U+0131 to i, U+017F to s; and the fullwidth Latin letters. Nothing else is folded: U+00DF stays itself. A port folds by this table, not by its own case rules (H-2664, KA 1300).",
     "removed": [
       [
         0,

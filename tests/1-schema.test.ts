@@ -43,6 +43,15 @@ describe("(1) schema", () => {
     expect(schemaProblems(e).map((x) => x.message).join(" ")).toMatch(/defaults/);
   });
 
+  it("refuses an entry that does not name its cardTokens version (H-2665)", () => {
+    const e = entryFromDisk("C") as unknown as Record<string, unknown>;
+    delete e.cardTokens;
+    expect(schemaProblems(e).map((x) => x.message).join(" ")).toMatch(/cardTokens/);
+    const f = entryFromDisk("C") as unknown as Record<string, unknown>;
+    f.cardTokens = "1";
+    expect(schemaProblems(f).map((x) => x.message).join(" ")).toMatch(/cardTokens/);
+  });
+
   it("refuses defaults missing the sphere note", () => {
     const e = entryFromDisk("C");
     delete (e.defaults.sphere as { note?: string }).note;

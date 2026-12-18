@@ -1,5 +1,6 @@
-// loadCatalogue(): the package's data, parsed and checked once. Every rule in validate.ts runs here, and every entry is
-// checked against published.lock.json, so a consumer can never load a catalogue that breaks one. Callers get copies.
+// loadCatalogue(): the package's data, parsed and checked once. Every rule in validate.ts runs here, and every entry, the
+// tokens and the fonts are checked against published.lock.json, so a consumer can never load a catalogue that breaks one.
+// Callers get copies.
 import { DESIGNS_JSON, FONTS_JSON, LOCK_JSON, TOKENS_JSON } from "./generated/data.js";
 import { lockProblems, validateEntry } from "./validate.js";
 export class CatalogueError extends Error {
@@ -18,7 +19,7 @@ function load() {
     const fonts = JSON.parse(FONTS_JSON);
     const designs = JSON.parse(DESIGNS_JSON).designs;
     const lock = JSON.parse(LOCK_JSON);
-    const problems = [...designs.flatMap((d) => validateEntry(d, tokens, fonts)), ...lockProblems(designs, lock)];
+    const problems = [...designs.flatMap((d) => validateEntry(d, tokens, fonts)), ...lockProblems(designs, lock, { tokens, fonts })];
     if (problems.length > 0)
         throw new CatalogueError(problems);
     loaded = { tokens, fonts, designs, lock };

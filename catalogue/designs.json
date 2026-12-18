@@ -100,6 +100,7 @@
           }
         ]
       },
+      "cardTokens": 1,
       "colourSets": [
         {
           "accent": "#0F3325",
@@ -112,11 +113,11 @@
       "defaults": {
         "farm": {
           "headline": "Your home has its own page.",
-          "note": "Hi {first name}, your {street} home has its own free page: its value, your tax bill and the {zip} market. Scan the front to see it."
+          "note": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it."
         },
         "sphere": {
-          "headline": "What is your home worth today?",
-          "note": "I set up a free home page for the people I know. Scan the front to see a current estimate for your home."
+          "headline": "See your home's own free page.",
+          "note": "I set up a free home page for the people I know. Scan the front to see what's on record for yours."
         }
       },
       "description": "The photo fills the card. Your headline sits over it, top left.",
@@ -182,8 +183,8 @@
               "pt": 9,
               "rect": {
                 "h": 12,
-                "w": 100,
-                "x": 521,
+                "w": 88,
+                "x": 527,
                 "y": 127
               },
               "text": "Scan me"
@@ -199,10 +200,10 @@
               "colour": "#FFFFFF",
               "radius": 9,
               "rect": {
-                "h": 112,
-                "w": 100,
-                "x": 521,
-                "y": 27
+                "h": 115,
+                "w": 106,
+                "x": 518,
+                "y": 24
               }
             },
             "type": "qr"
@@ -336,6 +337,7 @@
           }
         ]
       },
+      "cardTokens": 1,
       "colourSets": [
         {
           "accent": "#0F3325",
@@ -348,11 +350,11 @@
       "defaults": {
         "farm": {
           "headline": "Your home has its own page.",
-          "note": "Hi {first name}, your {street} home has its own free page: its value, your tax bill and the {zip} market. Scan the front to see it."
+          "note": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it."
         },
         "sphere": {
-          "headline": "What is your home worth today?",
-          "note": "I set up a free home page for the people I know. Scan the front to see a current estimate for your home."
+          "headline": "See your home's own free page.",
+          "note": "I set up a free home page for the people I know. Scan the front to see what's on record for yours."
         }
       },
       "description": "The photo across the top, your headline on a deep green panel below.",
@@ -406,8 +408,8 @@
               "pt": 9,
               "rect": {
                 "h": 12,
-                "w": 100,
-                "x": 521,
+                "w": 88,
+                "x": 527,
                 "y": 379
               },
               "text": "Scan me"
@@ -423,10 +425,10 @@
               "colour": "#FFFFFF",
               "radius": 9,
               "rect": {
-                "h": 112,
-                "w": 100,
-                "x": 521,
-                "y": 279
+                "h": 115,
+                "w": 106,
+                "x": 518,
+                "y": 276
               }
             },
             "type": "qr"
@@ -560,6 +562,7 @@
           }
         ]
       },
+      "cardTokens": 1,
       "colourSets": [
         {
           "accent": "#7A3E1D",
@@ -572,11 +575,11 @@
       "defaults": {
         "farm": {
           "headline": "Your home has its own page.",
-          "note": "Hi {first name}, your {street} home has its own free page: its value, your tax bill and the {zip} market. Scan the front to see it."
+          "note": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it."
         },
         "sphere": {
-          "headline": "What is your home worth today?",
-          "note": "I set up a free home page for the people I know. Scan the front to see a current estimate for your home."
+          "headline": "See your home's own free page.",
+          "note": "I set up a free home page for the people I know. Scan the front to see what's on record for yours."
         }
       },
       "description": "The photo on the left half, your headline and the code on the right.",
@@ -642,8 +645,8 @@
               "pt": 9,
               "rect": {
                 "h": 12,
-                "w": 100,
-                "x": 521,
+                "w": 88,
+                "x": 527,
                 "y": 396
               },
               "text": "Scan me"
@@ -659,10 +662,10 @@
               "colour": "#FFFFFF",
               "radius": 9,
               "rect": {
-                "h": 112,
-                "w": 100,
-                "x": 521,
-                "y": 296
+                "h": 115,
+                "w": 106,
+                "x": 518,
+                "y": 293
               }
             },
             "type": "qr"
@@ -778,6 +781,7 @@
           }
         ]
       },
+      "cardTokens": 1,
       "colourSets": [
         {
           "accent": "#B5651D",
@@ -804,11 +808,11 @@
       "defaults": {
         "farm": {
           "headline": "Your home has its own page.",
-          "note": "Hi {first name}, your {street} home has its own free page: its value, your tax bill and the {zip} market. Scan the front to see it."
+          "note": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it."
         },
         "sphere": {
-          "headline": "What is your home worth today?",
-          "note": "I set up a free home page for the people I know. Scan the front to see a current estimate for your home."
+          "headline": "See your home's own free page.",
+          "note": "I set up a free home page for the people I know. Scan the front to see what's on record for yours."
         }
       },
       "description": "No photo. A strong colour and a big headline. Pick one of three colours.",
@@ -864,8 +868,8 @@
               "pt": 9,
               "rect": {
                 "h": 12,
-                "w": 100,
-                "x": 521,
+                "w": 88,
+                "x": 527,
                 "y": 127
               },
               "text": "Scan me"
@@ -881,10 +885,10 @@
               "colour": "#FFFFFF",
               "radius": 9,
               "rect": {
-                "h": 112,
-                "w": 100,
-                "x": 521,
-                "y": 27
+                "h": 115,
+                "w": 106,
+                "x": 518,
+                "y": 24
               }
             },
             "type": "qr"

@@ -34,6 +34,9 @@ for (const d of c.designs) if (m.entrySha256(d) !== lock[d.id + "@" + d.version]
 if (m.entry("D", 1).photoSlot.mode !== "none") throw new Error("entry()");
 if (m.fillWords("Hi {first name}, your page.", {}) !== "Hi, your page.") throw new Error("fillWords");
 if (!m.checkWords(m.entry("A", 1), "headline", "Your home has its own page.").ok) throw new Error("checkWords");
+if (m.printedWords(m.entry("A", 1), "farm", "headline", "{street}", {}).words !== "default_used") throw new Error("printedWords");
+if (m.lenderFold("LOAN OFF\u0130CER") !== "loan officer") throw new Error("lenderFold");
+if (m.fitText(m.layoutPoints(m.entry("D", 1)).front.find((l) => l.id === "headline"), "\u6771").reason !== "cannot_print") throw new Error("fitText");
 `;
 
 const dir = mkdtempSync(join(tmpdir(), "postcard-designs-consumer-"));

@@ -4,12 +4,12 @@ import { entry as entryOf, internals } from "./catalogue.js";
 import { fitTextWith } from "./fit.js";
 import { layoutWith } from "./layout.js";
 import { sha256Hex } from "./sha256.js";
-import { checkWordsWith, fillWordsWith, sanitizeWith } from "./words.js";
+import { checkWordsWith, fillWordsWith, lenderFoldWith, printedWordsWith, sanitizeWith } from "./words.js";
 export { CatalogueError, loadCatalogue } from "./catalogue.js";
 export { canonicalJson, prettyJson } from "./canonical.js";
 export { sha256Hex } from "./sha256.js";
 export { countChars } from "./words.js";
-export { contrastRatio, lockHistoryProblems, lockProblems, validateEntry } from "./validate.js";
+export { contrastRatio, insideRounded, lockHistoryProblems, lockProblems, publishedFiles, validateEntry } from "./validate.js";
 /** One published entry, or null when this catalogue has no (id, version). */
 export function entry(id, version) {
     return entryOf(id, version);
@@ -31,7 +31,19 @@ export function checkWords(e, field, text) {
 export function fillWords(text, values) {
     return fillWordsWith(text, values, internals().tokens.words);
 }
-/** The largest size from maxPt down to minPt (0.5 pt steps) at which the words fit the layer, and its lines. */
+/** The lender words' case-fold (tokens.words.lenderFold): what checkWords matches lenderPhrases against, after sanitising. */
+export function lenderFold(text) {
+    return lenderFoldWith(text, internals().tokens.words.lenderFold);
+}
+/**
+ * What a slot prints for one home (§4.3 at render, HA-3758): the agent's words with the fills that can print, or the entry's
+ * default for the mailing's kind with every fill missing. Never refuses a card; `words` is Report-Engine's render fact.
+ */
+export function printedWords(e, kind, field, text, values) {
+    const { tokens, fonts } = internals();
+    return printedWordsWith(e, kind, field, text, values, tokens, fonts);
+}
+/** The largest size from maxPt down to minPt (0.5 pt steps) at which the words fit the layer, and its lines. Never throws on words: a glyph the font lacks is { fits: false, reason: "cannot_print" }. */
 export function fitText(layer, text) {
     if (layer.type !== "text" && layer.type !== "sender")
         throw new Error(`fitText: a ${layer.type} layer holds no words`);

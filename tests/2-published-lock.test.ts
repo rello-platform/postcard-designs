@@ -1,15 +1,23 @@
 // Spec test (2): changing any published entry (one byte of its canonical JSON) fails against published.lock.json;
 // removing one fails. Also: a lock line is never changed or dropped after a v* tag carries it.
-import { execFileSync } from "node:child_process";
-import { describe, expect, it } from "vitest";
-import { canonicalJson, entrySha256, lockHistoryProblems, lockProblems, sha256Hex } from "../src/index.js";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { canonicalJson, entrySha256, lockHistoryProblems, lockProblems, prettyJson, sha256Hex, validateEntry } from "../src/index.js";
 import type { PublishedLock } from "../src/types.js";
 import { codes, disk, entryFromDisk, ROOT } from "./helpers.js";
+
+const filesOf = () => {
+  const { tokens, fonts } = disk();
+  return { tokens, fonts };
+};
 
 describe("(2) published.lock.json", () => {
   it("every entry on disk has a lock line with its sha256, and every lock line has its entry", () => {
     const { designs, lock } = disk();
-    expect(lockProblems(designs, lock)).toEqual([]);
+    expect(lockProblems(designs, lock, filesOf())).toEqual([]);
     expect(Object.keys(lock.entries).sort()).toEqual(designs.map((d) => `${d.id}@${d.version}`).sort());
     for (const d of designs) expect(lock.entries[`${d.id}@${d.version}`]).toBe(sha256Hex(canonicalJson(d)));
   });
@@ -18,7 +26,7 @@ describe("(2) published.lock.json", () => {
     const { designs, lock } = disk();
     const a = designs.find((d) => d.id === "A")!;
     a.description = a.description.replace("photo", "phota");
-    const p = lockProblems(designs, lock);
+    const p = lockProblems(designs, lock, filesOf());
     expect(codes(p)).toEqual(["lock_mismatch"]);
     expect(p[0]!.where).toBe("A@1");
   });
@@ -28,25 +36,30 @@ describe("(2) published.lock.json", () => {
     const d = designs.find((x) => x.id === "D")!;
     const hl = d.front.layers.find((l) => l.id === "headline") as { maxPt: number };
     hl.maxPt = 46;
-    expect(codes(lockProblems(designs, lock))).toEqual(["lock_mismatch"]);
+    expect(codes(lockProblems(designs, lock, filesOf()))).toEqual(["lock_mismatch"]);
   });
 
   it("a removed entry is refused", () => {
     const { designs, lock } = disk();
-    expect(codes(lockProblems(designs.filter((d) => d.id !== "C"), lock))).toEqual(["lock_entry_missing"]);
+    expect(codes(lockProblems(designs.filter((d) => d.id !== "C"), lock, filesOf()))).toEqual(["lock_entry_missing"]);
   });
 
   it("an entry with no lock line is refused (publishing = adding its line)", () => {
     const { designs, lock } = disk();
     const extra = { ...entryFromDisk("D"), version: 2 };
-    expect(codes(lockProblems([...designs, extra], lock))).toEqual(["lock_unpublished"]);
+    expect(codes(lockProblems([...designs, extra], lock, filesOf()))).toEqual(["lock_unpublished"]);
   });
 
   it("the history rule: a line changed or dropped since an older lock is refused; an added line is fine", () => {
-    const older: PublishedLock = { lockVersion: 1, entries: { "A@1": "a".repeat(64), "B@1": "b".repeat(64) } };
-    expect(lockHistoryProblems(older, { lockVersion: 1, entries: { ...older.entries, "C@1": "c".repeat(64) } }, "v9")).toEqual([]);
-    expect(codes(lockHistoryProblems(older, { lockVersion: 1, entries: { "A@1": "a".repeat(64) } }, "v9"))).toEqual(["lock_history_dropped"]);
-    expect(codes(lockHistoryProblems(older, { lockVersion: 1, entries: { ...older.entries, "B@1": "d".repeat(64) } }, "v9"))).toEqual(["lock_history_changed"]);
+    const files = { "catalogue/fonts.v1.json": "f".repeat(64), "catalogue/tokens.v1.json": "e".repeat(64) };
+    const older: PublishedLock = { lockVersion: 1, entries: { "A@1": "a".repeat(64), "B@1": "b".repeat(64) }, files };
+    expect(lockHistoryProblems(older, { ...older, entries: { ...older.entries, "C@1": "c".repeat(64) } }, "v9")).toEqual([]);
+    expect(codes(lockHistoryProblems(older, { ...older, entries: { "A@1": "a".repeat(64) } }, "v9"))).toEqual(["lock_history_dropped"]);
+    expect(codes(lockHistoryProblems(older, { ...older, entries: { ...older.entries, "B@1": "d".repeat(64) } }, "v9"))).toEqual(["lock_history_changed"]);
+    // H-2665: the files' lines are history too.
+    expect(codes(lockHistoryProblems(older, { ...older, files: { ...files, "catalogue/tokens.v1.json": "d".repeat(64) } }, "v9"))).toEqual(["lock_history_changed"]);
+    expect(codes(lockHistoryProblems(older, { ...older, files: { "catalogue/fonts.v1.json": files["catalogue/fonts.v1.json"] } }, "v9"))).toEqual(["lock_history_dropped"]);
+    expect(lockHistoryProblems(older, { ...older, files: { ...files, "catalogue/tokens.v2.json": "c".repeat(64) } }, "v9")).toEqual([]);
   });
 
   it("every lock at every v* tag in this repo is kept, line for line, by the current lock", () => {
@@ -60,8 +73,171 @@ describe("(2) published.lock.json", () => {
     if (tags.length === 0) console.warn("[published-lock] no v* tag yet: the history rule has nothing older to compare");
   });
 
+  it("H-2665: the lock pins tokens.v1.json and fonts.v1.json by the sha256 of their canonical JSON (as entries are)", () => {
+    const { tokens, fonts, lock } = disk();
+    expect(lock.files).toEqual({
+      "catalogue/fonts.v1.json": sha256Hex(canonicalJson(fonts)),
+      "catalogue/tokens.v1.json": sha256Hex(canonicalJson(tokens)),
+    });
+  });
+
+  it("H-2665: a changed token is refused, under unchanged entry hashes", () => {
+    const { designs, lock, tokens, fonts } = disk();
+    tokens.qr.quietZoneModules = 3;
+    const p = lockProblems(designs, lock, { tokens, fonts });
+    expect(codes(p)).toEqual(["lock_file_mismatch"]);
+    expect(p[0]!.where).toBe("catalogue/tokens.v1.json");
+  });
+
+  it("H-2665: a changed font metric is refused", () => {
+    const { designs, lock, tokens, fonts } = disk();
+    fonts.fonts.text.advances["87"] = fonts.fonts.text.advances["87"]! + 1;
+    const p = lockProblems(designs, lock, { tokens, fonts });
+    expect(codes(p)).toEqual(["lock_file_mismatch"]);
+    expect(p[0]!.where).toBe("catalogue/fonts.v1.json");
+  });
+
+  it("H-2665: a tokens or fonts file with no lock line, or a line with no file, is refused", () => {
+    const { designs, lock, tokens, fonts } = disk();
+    const noTokens = { ...lock, files: { "catalogue/fonts.v1.json": lock.files["catalogue/fonts.v1.json"]! } };
+    expect(codes(lockProblems(designs, noTokens, { tokens, fonts }))).toEqual(["lock_file_unpublished"]);
+    const v2 = { ...tokens, cardTokens: 2 };
+    expect(codes(lockProblems(designs, lock, { tokens: v2, fonts }))).toEqual(["lock_file_missing", "lock_file_unpublished"]);
+  });
+
+  it("H-2665: every entry names its cardTokens version, the one the lock pins; tokens name the fonts version they draw with", () => {
+    const { designs, tokens, fonts, lock } = disk();
+    for (const d of designs) {
+      expect(d.cardTokens, `${d.id}@${d.version}`).toBe(tokens.cardTokens);
+      expect(lock.files[`catalogue/tokens.v${d.cardTokens}.json`], `${d.id}@${d.version}`).toMatch(/^[0-9a-f]{64}$/);
+    }
+    expect(tokens.fontsVersion).toBe(fonts.fontsVersion);
+    expect(lock.files[`catalogue/fonts.v${tokens.fontsVersion}.json`]).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("H-2665: an entry naming a cardTokens version this catalogue does not hold is refused", () => {
+    const { tokens, fonts } = disk();
+    const d = entryFromDisk("D");
+    d.cardTokens = 2;
+    expect(codes(validateEntry(d, tokens, fonts))).toContain("card_tokens_unknown");
+  });
+
   it("entrySha256 is the sha256 of the canonical JSON", () => {
     const a = entryFromDisk("A");
     expect(entrySha256(a)).toBe(sha256Hex(canonicalJson(a)));
+  });
+});
+
+// Q1 (KA 1300): after the first v* tag, the pre-push hook compares the lock to the latest tag's lock (and every older tag's)
+// with lockHistoryProblems: scripts/lock-history.ts. Tested against synthetic tags in a throwaway repo under the OS temp
+// folder. Every git and script call here runs with the GIT_* variables removed: inside a hook git sets GIT_DIR, and a test
+// that inherits it would commit and tag in this clone instead of the throwaway repo.
+describe("Q1: scripts/lock-history.ts against a synthetic tag", () => {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")));
+  const tmps: string[] = [];
+  afterAll(() => {
+    for (const d of tmps) rmSync(d, { recursive: true, force: true });
+  });
+  const git = (cwd: string, ...args: string[]) =>
+    execFileSync("git", ["-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", "-c", "tag.gpgSign=false", "-c", "user.name=lock-history-test", "-c", "user.email=lock-history-test@example.invalid", ...args], { cwd, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  const LOCK = readFileSync(join(ROOT, "published.lock.json"), "utf8");
+  const repo = () => {
+    const d = mkdtempSync(join(tmpdir(), "postcard-designs-lock-history-"));
+    tmps.push(d);
+    git(d, "init", "-q", "-b", "main");
+    return d;
+  };
+  const commit = (d: string, lockText: string | null, msg: string) => {
+    if (lockText === null) unlinkSync(join(d, "published.lock.json"));
+    else writeFileSync(join(d, "published.lock.json"), lockText);
+    writeFileSync(join(d, "note.txt"), msg);
+    git(d, "add", "-A");
+    git(d, "commit", "-q", "-m", msg);
+  };
+  const run = (cwd: string) => {
+    const r = spawnSync(join(ROOT, "node_modules", ".bin", "tsx"), [join(ROOT, "scripts", "lock-history.ts")], { cwd, env, encoding: "utf8" });
+    return { status: r.status, out: `${r.stdout}${r.stderr}` };
+  };
+  const edit = (f: (l: PublishedLock) => void) => {
+    const l = JSON.parse(LOCK) as PublishedLock;
+    f(l);
+    return prettyJson(l);
+  };
+
+  it("the pre-push hook runs it", () => {
+    expect(readFileSync(join(ROOT, ".husky", "pre-push"), "utf8")).toMatch(/^npx tsx scripts\/lock-history\.ts$/m);
+  });
+
+  it("no v* tag yet: passes and says there is nothing older", () => {
+    const d = repo();
+    commit(d, LOCK, "one");
+    const r = run(d);
+    expect(r.status, r.out).toBe(0);
+    expect(r.out).toMatch(/no v\* tag yet/);
+  });
+
+  it("an unchanged lock and an added line pass; a changed or dropped line, entry or file, fails naming the tag", () => {
+    const d = repo();
+    commit(d, LOCK, "release");
+    git(d, "tag", "v0.1.0");
+    let r = run(d);
+    expect(r.status, r.out).toBe(0);
+    expect(r.out).toMatch(/latest v0\.1\.0/);
+    commit(d, edit((l) => { l.entries["A@2"] = "a".repeat(64); }), "added");
+    expect(run(d).status).toBe(0);
+    commit(d, edit((l) => { l.entries["A@1"] = "0".repeat(64); }), "changed");
+    r = run(d);
+    expect(r.status, r.out).toBe(1);
+    expect(r.out).toMatch(/lock_history_changed A@1.*v0\.1\.0/);
+    commit(d, edit((l) => { delete l.entries["B@1"]; }), "dropped");
+    r = run(d);
+    expect(r.status, r.out).toBe(1);
+    expect(r.out).toMatch(/lock_history_dropped B@1/);
+    commit(d, edit((l) => { l.files["catalogue/tokens.v1.json"] = "0".repeat(64); }), "tokens");
+    r = run(d);
+    expect(r.status, r.out).toBe(1);
+    expect(r.out).toMatch(/lock_history_changed catalogue\/tokens\.v1\.json/);
+  });
+
+  it("the latest tag is chosen by version (v0.10.0 after v0.9.0), and older tags are kept too", () => {
+    const d = repo();
+    commit(d, LOCK, "v0.9.0");
+    git(d, "tag", "v0.9.0");
+    const withB2 = edit((l) => { l.entries["B@2"] = "b".repeat(64); });
+    commit(d, withB2, "v0.10.0");
+    git(d, "tag", "v0.10.0");
+    let r = run(d);
+    expect(r.status, r.out).toBe(0);
+    expect(r.out).toMatch(/latest v0\.10\.0/);
+    commit(d, LOCK, "drop B@2");
+    r = run(d);
+    expect(r.status, r.out).toBe(1);
+    expect(r.out).toMatch(/lock_history_dropped B@2.*v0\.10\.0/);
+  });
+
+  it("a tag whose tree has no lock, or a lock that does not parse, fails (unreadable is not 'nothing to keep')", () => {
+    for (const bad of [null, "not json\n"]) {
+      const d = repo();
+      commit(d, LOCK, "first");
+      commit(d, bad, "bad lock");
+      git(d, "tag", "v0.1.0");
+      commit(d, LOCK, "fixed");
+      const r = run(d);
+      expect(r.status, `${String(bad)}: ${r.out}`).toBe(1);
+      expect(r.out).toMatch(/cannot read.*v0\.1\.0/);
+    }
+  });
+
+  it("a shallow clone cannot verify the history, and fails", () => {
+    const src = repo();
+    commit(src, LOCK, "one");
+    git(src, "tag", "v0.1.0");
+    commit(src, LOCK, "two");
+    const d = mkdtempSync(join(tmpdir(), "postcard-designs-lock-history-"));
+    tmps.push(d);
+    git(tmpdir(), "clone", "-q", "--depth", "1", `file://${src}`, d);
+    const r = run(d);
+    expect(r.status, r.out).toBe(1);
+    expect(r.out).toMatch(/CANNOT VERIFY: this clone is shallow/);
   });
 });

@@ -19,12 +19,12 @@ The repo is public, so a `github:` install needs no token. `dist/` is committed,
 
 | Path | What |
 |---|---|
-| `catalogue/tokens.v1.json` | `cardTokens: 1`. Geometry in points on Stannp's 9 x 6 in trim (648 x 432 pt, 8.64 pt bleed, 9 pt safe inset). The 6 pt type floor. The fade (black, 0.55 at its dark edge). Contrast 4.5:1 on white card stock. The QR rules (0.9 in, 4 quiet modules, white). The message side's no-art zone (Stannp's address and indicia box). The word rules' character ranges, lender phrases and fills. |
-| `catalogue/designs.json` | The entries, append-only: **A Summit, B Porch, C Canyon, D Bold**, each at version 1. |
+| `catalogue/tokens.v1.json` | `cardTokens: 1`, drawn with `fontsVersion: 1`. Geometry in points on Stannp's 9 x 6 in trim (648 x 432 pt, 8.64 pt bleed, 9 pt safe inset). The 6 pt type floor. The fade (black, 0.55 at its dark edge). Contrast 4.5:1 on white card stock. The QR rules (0.9 in, 4 quiet modules, white). The message side's no-art zone (Stannp's address and indicia box). The word rules' character ranges, lender phrases, the lender case-fold table and fills. |
+| `catalogue/designs.json` | The entries, append-only: **A Summit, B Porch, C Canyon, D Bold**, each at version 1, each naming the tokens it is drawn with (`cardTokens: 1`). |
 | `catalogue/fonts.v1.json` | Per face: the source file and its sha256 (the same files Report-Engine pins), the woff2 sha256, the licence, and every printable code point's advance width. |
-| `published.lock.json` | The sha256 of each published `(id, version)`'s canonical JSON. |
+| `published.lock.json` | The sha256 of each published `(id, version)`'s canonical JSON, and of each published tokens and fonts file's (`files`). |
 | `fonts/` | DM Serif Display Regular, Public Sans Regular and Bold (woff2, for Rello's preview), with their SIL OFL licences. |
-| `vectors/fill.json`, `vectors/sanitize.json`, `vectors/fit.json` | The rules as cases with expected answers. A port passes them all. |
+| `vectors/fill.json`, `vectors/sanitize.json`, `vectors/fit.json`, `vectors/final.json` | The rules as cases with expected answers, computed by an independent Python reference. A port passes them all. |
 | `src/` | The TypeScript (it runs in Node, a bundler or a browser: no `node:` import, no global but `JSON`). |
 
 ## The API
@@ -33,15 +33,20 @@ The repo is public, so a `github:` install needs no token. `dist/` is committed,
 import {
   loadCatalogue, entry, entrySha256,          // the data, checked: every rule below, and every entry against the lock
   checkWords, sanitize, fillWords, countChars, // the agent's words (§4.3)
+  lenderFold,                                  // the lender words' case-fold (tokens.words.lenderFold)
+  printedWords,                                // what a slot prints for one home: the final fallback (HA-3758)
   fitText, layoutPoints,                       // sizes and rects for drawing
-  validateEntry, lockProblems, contrastRatio,  // the rules themselves
+  validateEntry, lockProblems, lockHistoryProblems, contrastRatio, insideRounded, // the rules themselves
 } from "@rello-platform/postcard-designs";
 
 const a = entry("A", 1);                         // null when this catalogue has no such (id, version)
 const pin = { designId: "A", designVersion: 1, entrySha256: entrySha256(a!) };
 const r = checkWords(a!, "headline", text);      // { ok, text (sanitised), problems: [{ code, detail, message }] }
 const filled = fillWords(r.text, { firstName: "Testfirst", street: "1482 E Sample Ridge Dr", zip: "84121" });
-const fit = fitText(layoutPoints(a!).front.find((l) => l.id === "headline")!, filled); // { fits, pt, lines }
+const fit = fitText(layoutPoints(a!).front.find((l) => l.id === "headline")!, filled); // { fits, pt, lines, reason }
+// At render, one call does the whole rule, and never refuses a card:
+const out = printedWords(a!, "farm", "headline", savedHeadline, { firstName, street, zip });
+// { text, pt, lines, words: "as_sent" | "default_used", why, dropped: [{ key, reason }] }
 ```
 
 `loadCatalogue()` throws `CatalogueError` if any rule fails. The package's own tests make that impossible for a released
@@ -76,20 +81,32 @@ What every entry must meet (`validateEntry`, run by `loadCatalogue`):
 2. **Fades.** Words over a photo sit over a fade, drawn after the photo, that covers the words.
 3. **Size.** No printed text below 6 pt, the credit, legal lines and QR caption included. Sizes sit on a 0.5 pt grid.
 4. **The QR code.** It is square and at least 0.9 in. Its quiet zone is 4 of the largest modules (the side over 21).
-   It sits on white, inside the safe inset, and nothing is drawn over it.
+   It sits on white, inside the safe inset, and nothing is drawn over it. The quiet square (the code grown by the quiet
+   zone) and the caption lie inside the tile's **rounded** white shape, corner arcs included (HA-3757); a radius is at
+   most half the tile's short side. v1's tiles keep the mockup's 9 pt corners with a 17 pt margin round the 72 pt code
+   (the corner needs 13.71 + 9 x (1 - 1/sqrt 2) = 16.35 pt).
 5. **Placement.** Every non-bleed layer is inside the safe inset. Every bleed layer is on the trim. Nothing on the message
    side touches Stannp's address and indicia box.
 6. **Contrast.** Each colour set's ink against its background is at least 4.5:1. So is every text colour against each
    solid colour it can land on: a fill, a photo's fallback colour (the photo may be left out), or the white card stock.
-7. **Default words.** Each entry's default words pass the word rules and fit their slots.
+7. **Default words.** Each entry's default words pass the word rules and, with every fill missing, are not empty and
+   fit their slots: they are what the final fallback prints. **No default promises a fact a home may lack** (HA-3756): no
+   value, worth, estimate or tax bill, because some homes (the audit's DC homes) have neither; a test checks every
+   default with every set of fills for a home with no value and no tax bill.
+8. **Tokens.** Each entry names its `cardTokens` version, and it is the one the catalogue holds.
 
 **v1 rulings (KA 1300, 2026-12-18):**
 - **D-4:** the photo credit prints as one 6 pt line on the message side.
 - **D-5:** A-C have `photoSlot.mode: "required"`; D has `"none"`. With no photo key, only D can be chosen.
 - **D-6:** a mailing with no design prints today's card. There is no neighbourhood-drawing fallback. The default words
-  are today's, reworded so every fill drops out whole (KA 1300, 12:56Z): the farm note says "your {street} home", not
+  are reworded so every fill drops out whole (KA 1300, 12:56Z): the farm note says "your {street} home", not
   "your home at {street}", so a missing street reads "your home". `vectors/fill.json` asserts each default with all
   fills present, each missing alone, and all missing.
+- **HA-3756 (KA 1300, AUDIT 120):** no default promises a fact the home may not have. The defaults are a true
+  invitation. Farm: "Your home has its own page." / "Hi {first name}, your {street} home has its own free page with
+  what's on record for it and the {zip} market. Scan the front to see it." Sphere: "See your home's own free page." /
+  "I set up a free home page for the people I know. Scan the front to see what's on record for yours." An agent can
+  still write their own words; only the defaults changed.
 
 ### Words
 
@@ -107,7 +124,10 @@ data:
 - too many characters;
 - an unknown `{...}`;
 - a character the slot's font cannot print (named);
-- lender words (Report-Engine's `LENDER_VOCABULARY`, matched on the sanitised text with ASCII letters lower-cased).
+- lender words (Report-Engine's `LENDER_VOCABULARY`), matched on the sanitised text folded by `tokens.words.lenderFold`
+  (H-2664): A-Z, U+0130 and U+0131 to `i`, U+017F to `s` (the letters Python's `IGNORECASE` also matches), and the
+  fullwidth Latin letters, to lower-case ASCII. Nothing else is folded (`ß` stays `ß`). A port folds by the table, not by
+  its own case rules; `vectors/sanitize.json` (`lenderFold` and the `lender:` checkWords cases) is the contract.
 
 Nothing else is checked (D-7).
 
@@ -116,17 +136,35 @@ out, with its joining space and a comma that only served it. This is the mockup'
 the very start is removed. `vectors/fill.json` states the rule in full.
 
 **Fitting.** Sizes step down 0.5 pt from `maxPt` to `minPt`, with greedy line breaks. Width is the sum of advance widths
-with no kerning (ReportLab doesn't kern). `vectors/fit.json` states it in full; its expectations were computed by an
+with no kerning (ReportLab doesn't kern). `fitText` never throws on words: a glyph the font lacks is
+`{ fits: false, reason: "cannot_print" }`. `vectors/fit.json` states it in full; its expectations were computed by an
 independent Python reference.
+
+**The final fallback (HA-3758, KA 1300).** At render nothing refuses a card for its words. `printedWords` gives what a
+slot prints for one home:
+1. words `checkWords` refuses (a drifted rule) print the default;
+2. a fill whose value can't print in the slot's font, or holds a word wider than the slot at `minPt`, is dropped as if
+   missing, and the fill rule re-reads the sentence;
+3. words that are empty after the fills (a field that is only a token) or fit at no size print the entry's default for
+   the mailing's kind **with every fill missing**, which the validator proves is not empty and fits.
+
+The answer carries Report-Engine's render fact (`words: "as_sent" | "default_used"`), why the default was used, and the
+fills dropped. `vectors/final.json` states it in full, with the audit's probes (a 48-W street, `東京`, `{street}` alone)
+for every entry.
 
 ## Versioning: published entries are immutable
 
-1. **A published `(id, version)` never changes and is never removed.**
+1. **A published `(id, version)` never changes and is never removed.** Nor does a published tokens or fonts file
+   (`catalogue/tokens.v<n>.json`, `catalogue/fonts.v<n>.json`, H-2665): each has its line in the lock's `files`, the
+   sha256 of its canonical JSON. A change to a token or a font metric is a new version file, and the entries drawn with
+   it are new entry versions naming it (`cardTokens`).
    - A change is a new entry with the next version.
    - An old version may be set `selectable: false` only in a release that adds its successor. That hides it from the picker
      and changes nothing else.
-   - `published.lock.json` enforces this. Test (2) fails if an entry differs from its lock line or a line has no entry.
-     It also fails if a lock line at any `v*` tag was changed or dropped since.
+   - `published.lock.json` enforces this. Test (2) fails if an entry or file differs from its lock line or a line has
+     no entry or file. It also fails if a lock line at any `v*` tag was changed or dropped since, and so does the
+     pre-push hook (`scripts/lock-history.ts`: every `v*` tag's lock, latest first; a shallow clone or an unreadable
+     tag lock is refused).
 2. **An approved mailing pins `{designId, designVersion, entrySha256}`.** Every card of that approval is drawn from
    exactly that entry.
 3. **Package version:** a release that adds entries or versions is a minor bump. A breaking API change is a major bump.
@@ -151,12 +189,13 @@ This is the same pattern as `app/brand/brand.meta.json`, which comes from `@rell
 1. Fetch the tag: `git fetch --tags` in a clone of this repo, then `git rev-parse vX.Y.Z^{commit}` for the tag commit.
 2. Copy these files byte for byte from the tag into Report-Engine's vendored folder:
    `catalogue/tokens.v1.json`, `catalogue/designs.json`, `catalogue/fonts.v1.json`, `published.lock.json` and
-   `vectors/*.json`.
+   `vectors/*.json` (fill, sanitize, fit, final).
 3. Write the manifest: `{ tag, tagCommit, files: { <path>: <sha256> } }`.
 4. Report-Engine's freshness test re-hashes the vendored files against the manifest. It also checks that each TTF it pins
    has the `sourceSha256` in `fonts.v1.json`, so the preview's woff2 and the print's TTF are the same font.
-5. Run Report-Engine's port tests against the vectors (fill, sanitise, fit, and each entry's sha256 by
-   `json.dumps(entry, sort_keys=True, separators=(",", ":"), ensure_ascii=False)`), then deploy.
+5. Run Report-Engine's port tests against the vectors (fill, sanitise and fold, checkWords, fit, final, and each
+   entry's and each `files` line's sha256 by `json.dumps(v, sort_keys=True, separators=(",", ":"), ensure_ascii=False)`),
+   then deploy.
 
 ## Fonts
 
@@ -187,8 +226,8 @@ npm run emit           # after editing any JSON: re-emit canonically, regenerate
 ```
 
 - **Adding a design or a version:** append the entry to `catalogue/designs.json`, run `npm run emit`, then `npm test`.
-- **The pre-push hook** runs tsc, the compile, a check that `dist/` matches it, eslint and `npm test`. It never takes
-  `--no-verify`.
+- **The pre-push hook** runs tsc, the compile, a check that `dist/` matches it, eslint, `npm test` and the lock history.
+  It never takes `--no-verify`.
 - **No GitHub Actions workflow** exists here and none may be added.
 - **Test data is synthetic only:** "Testfirst" and "Sample Ridge Dr", never a real person, photographer or customer.
 

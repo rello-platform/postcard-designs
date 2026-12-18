@@ -1,0 +1,1373 @@
+{
+  "about": "printedWords(entry, kind, field, text, values) -> what the slot prints for one home (HA-3758, KA 1300). (a) checkWords(entry, field, text); if it is not ok, the default is used (why \"refused\", dropped []). (b) For each fill in tokens.words.fills order whose token is in the sanitised text and whose value is a value by fillWords' rule (sanitised, not empty, within its cap, matching its pattern): if the value holds a code point the slot's font lacks, it is dropped with reason \"cannot_print\"; else if any of its space-separated words has units * minPt > rect.w * unitsPerEm, it is dropped with reason \"too_wide\"; else it is used. A dropped fill is missing for fillWords, which re-reads the sentence without it. (c) text = fillWords(sanitised text, the used values). If it is empty, the default is used (why \"empty\"); if fitText says it does not fit, the default is used (why \"does_not_fit\"); else {text, pt, lines, words: \"as_sent\", why: null, dropped}. The default is fillWords(entry.defaults[kind][field], {}) - every fill missing - with its fitText pt and lines, words \"default_used\", and the dropped list found so far; the validator proves it is not empty and fits. Expectations computed by an independent Python reference.",
+  "cases": [
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "too_wide"
+          }
+        ],
+        "lines": [
+          "Hi Testfirst, your home has its own free",
+          "page with what's on record for it and the",
+          "84121 market. Scan the front to see it."
+        ],
+        "pt": 15,
+        "text": "Hi Testfirst, your home has its own free page with what's on record for it and the 84121 market. Scan the front to see it.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "A farm default note, 48 W's as the street: too wide at minPt, dropped, the rest as sent",
+      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "Hi Testfirst, your home has its own free",
+          "page with what's on record for it and the",
+          "84121 market. Scan the front to see it."
+        ],
+        "pt": 15,
+        "text": "Hi Testfirst, your home has its own free page with what's on record for it and the 84121 market. Scan the front to see it.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "A farm default note, 東京 as the street: cannot print, dropped, the rest as sent",
+      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "東京",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi Testfirstabcdefghijklmno, your 14820",
+          "W Sample Ridge Mountain View Dr Unit",
+          "12000 home has its own free page with",
+          "what's on record for it and the 84121",
+          "market. Scan the front to see it."
+        ],
+        "pt": 15,
+        "text": "Hi Testfirstabcdefghijklmno, your 14820 W Sample Ridge Mountain View Dr Unit 12000 home has its own free page with what's on record for it and the 84121 market. Scan the front to see it.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "A farm default note, every fill a value: as sent",
+      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home has its",
+          "own page."
+        ],
+        "pt": 45,
+        "text": "Your home has its own page.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "headline",
+      "kind": "farm",
+      "name": "A farm default headline, 48 W's as the street (no {street} in the words): nothing dropped",
+      "text": "Your home has its own page.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home has its",
+          "own page."
+        ],
+        "pt": 45,
+        "text": "Your home has its own page.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "farm",
+      "name": "A {street} alone, no street: empty, the default headline",
+      "text": "{street}",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "See your home's own",
+          "free page."
+        ],
+        "pt": 45,
+        "text": "See your home's own free page.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "A {street} alone, 東京: dropped, empty, the default headline",
+      "text": "{street}",
+      "values": {
+        "street": "東京"
+      },
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "too_wide"
+          }
+        ],
+        "lines": [
+          "Your home has its",
+          "own page."
+        ],
+        "pt": 45,
+        "text": "Your home has its own page.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "farm",
+      "name": "A {street} alone, 48 W's: too wide, dropped, empty, the default headline",
+      "text": "{street}",
+      "values": {
+        "street": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+      },
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "1482 E Sample Ridge",
+          "Dr"
+        ],
+        "pt": 45,
+        "text": "1482 E Sample Ridge Dr",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "A {street} alone, a street: as sent",
+      "text": "{street}",
+      "values": {
+        "street": "1482 E Sample Ridge Dr"
+      },
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home has its",
+          "own page."
+        ],
+        "pt": 45,
+        "text": "Your home has its own page.",
+        "why": "does_not_fit",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "farm",
+      "name": "A headline of 60 W: fits at no size, the default headline",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home on 14820 W Sample",
+          "Ridge Mountain View Dr Unit",
+          "12000 has its own page."
+        ],
+        "pt": 33,
+        "text": "Your home on 14820 W Sample Ridge Mountain View Dr Unit 12000 has its own page.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "A headline with the longest street: as sent where it fits, else the sphere default (does_not_fit)",
+      "text": "Your home on {street} has its own page.",
+      "values": {
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000"
+      },
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi, your home has its own free page with",
+          "what's on record for it and the market.",
+          "Scan the front to see it."
+        ],
+        "pt": 15,
+        "text": "Hi, your home has its own free page with what's on record for it and the market. Scan the front to see it.",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "A note with lender words: refused, the default note",
+      "text": "Hi {first name}, call your loan officer.",
+      "values": {
+        "firstName": "Testfirst"
+      },
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "See your home's own",
+          "free page."
+        ],
+        "pt": 45,
+        "text": "See your home's own free page.",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "A headline with 東京 typed: refused, the default headline",
+      "text": "Your 東京 home",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [
+          {
+            "key": "firstName",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "Hi, your page is ready."
+        ],
+        "pt": 15,
+        "text": "Hi, your page is ready.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "A note with a first name the font lacks (fullwidth): dropped, 'Hi, ...'",
+      "text": "Hi {first name}, your page is ready.",
+      "values": {
+        "firstName": "Ｔｅｓｔ"
+      },
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "The market is on your page."
+        ],
+        "pt": 15,
+        "text": "The market is on your page.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "sphere",
+      "name": "A note with a four-digit zip: no value by the fill rule, not reported as dropped",
+      "text": "The {zip} market is on your page.",
+      "values": {
+        "zip": "8412"
+      },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "too_wide"
+          }
+        ],
+        "lines": [
+          "Hi Testfirst, your home has its own free",
+          "page with what's on record for it and the",
+          "84121 market. Scan the front to see it."
+        ],
+        "pt": 15,
+        "text": "Hi Testfirst, your home has its own free page with what's on record for it and the 84121 market. Scan the front to see it.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "B farm default note, 48 W's as the street: too wide at minPt, dropped, the rest as sent",
+      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "Hi Testfirst, your home has its own free",
+          "page with what's on record for it and the",
+          "84121 market. Scan the front to see it."
+        ],
+        "pt": 15,
+        "text": "Hi Testfirst, your home has its own free page with what's on record for it and the 84121 market. Scan the front to see it.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "B farm default note, 東京 as the street: cannot print, dropped, the rest as sent",
+      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "東京",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi Testfirstabcdefghijklmno, your 14820",
+          "W Sample Ridge Mountain View Dr Unit",
+          "12000 home has its own free page with",
+          "what's on record for it and the 84121",
+          "market. Scan the front to see it."
+        ],
+        "pt": 15,
+        "text": "Hi Testfirstabcdefghijklmno, your 14820 W Sample Ridge Mountain View Dr Unit 12000 home has its own free page with what's on record for it and the 84121 market. Scan the front to see it.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "B farm default note, every fill a value: as sent",
+      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home has its own page."
+        ],
+        "pt": 33,
+        "text": "Your home has its own page.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "headline",
+      "kind": "farm",
+      "name": "B farm default headline, 48 W's as the street (no {street} in the words): nothing dropped",
+      "text": "Your home has its own page.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home has its own page."
+        ],
+        "pt": 33,
+        "text": "Your home has its own page.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "farm",
+      "name": "B {street} alone, no street: empty, the default headline",
+      "text": "{street}",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "See your home's own free",
+          "page."
+        ],
+        "pt": 33,
+        "text": "See your home's own free page.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "B {street} alone, 東京: dropped, empty, the default headline",
+      "text": "{street}",
+      "values": {
+        "street": "東京"
+      },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "too_wide"
+          }
+        ],
+        "lines": [
+          "Your home has its own page."
+        ],
+        "pt": 33,
+        "text": "Your home has its own page.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "farm",
+      "name": "B {street} alone, 48 W's: too wide, dropped, empty, the default headline",
+      "text": "{street}",
+      "values": {
+        "street": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+      },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "1482 E Sample Ridge Dr"
+        ],
+        "pt": 33,
+        "text": "1482 E Sample Ridge Dr",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "B {street} alone, a street: as sent",
+      "text": "{street}",
+      "values": {
+        "street": "1482 E Sample Ridge Dr"
+      },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home has its own page."
+        ],
+        "pt": 33,
+        "text": "Your home has its own page.",
+        "why": "does_not_fit",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "farm",
+      "name": "B headline of 60 W: fits at no size, the default headline",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "See your home's own free",
+          "page."
+        ],
+        "pt": 33,
+        "text": "See your home's own free page.",
+        "why": "does_not_fit",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "B headline with the longest street: as sent where it fits, else the sphere default (does_not_fit)",
+      "text": "Your home on {street} has its own page.",
+      "values": {
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000"
+      },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi, your home has its own free page with",
+          "what's on record for it and the market.",
+          "Scan the front to see it."
+        ],
+        "pt": 15,
+        "text": "Hi, your home has its own free page with what's on record for it and the market. Scan the front to see it.",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "B note with lender words: refused, the default note",
+      "text": "Hi {first name}, call your loan officer.",
+      "values": {
+        "firstName": "Testfirst"
+      },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "See your home's own free",
+          "page."
+        ],
+        "pt": 33,
+        "text": "See your home's own free page.",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "B headline with 東京 typed: refused, the default headline",
+      "text": "Your 東京 home",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [
+          {
+            "key": "firstName",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "Hi, your page is ready."
+        ],
+        "pt": 15,
+        "text": "Hi, your page is ready.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "B note with a first name the font lacks (fullwidth): dropped, 'Hi, ...'",
+      "text": "Hi {first name}, your page is ready.",
+      "values": {
+        "firstName": "Ｔｅｓｔ"
+      },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "The market is on your page."
+        ],
+        "pt": 15,
+        "text": "The market is on your page.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "sphere",
+      "name": "B note with a four-digit zip: no value by the fill rule, not reported as dropped",
+      "text": "The {zip} market is on your page.",
+      "values": {
+        "zip": "8412"
+      },
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "too_wide"
+          }
+        ],
+        "lines": [
+          "Hi Testfirst, your home has its own free",
+          "page with what's on record for it and the",
+          "84121 market. Scan the front to see it."
+        ],
+        "pt": 15,
+        "text": "Hi Testfirst, your home has its own free page with what's on record for it and the 84121 market. Scan the front to see it.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "C farm default note, 48 W's as the street: too wide at minPt, dropped, the rest as sent",
+      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "Hi Testfirst, your home has its own free",
+          "page with what's on record for it and the",
+          "84121 market. Scan the front to see it."
+        ],
+        "pt": 15,
+        "text": "Hi Testfirst, your home has its own free page with what's on record for it and the 84121 market. Scan the front to see it.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "C farm default note, 東京 as the street: cannot print, dropped, the rest as sent",
+      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "東京",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi Testfirstabcdefghijklmno, your 14820",
+          "W Sample Ridge Mountain View Dr Unit",
+          "12000 home has its own free page with",
+          "what's on record for it and the 84121",
+          "market. Scan the front to see it."
+        ],
+        "pt": 15,
+        "text": "Hi Testfirstabcdefghijklmno, your 14820 W Sample Ridge Mountain View Dr Unit 12000 home has its own free page with what's on record for it and the 84121 market. Scan the front to see it.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "C farm default note, every fill a value: as sent",
+      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home has its",
+          "own page."
+        ],
+        "pt": 33,
+        "text": "Your home has its own page.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "headline",
+      "kind": "farm",
+      "name": "C farm default headline, 48 W's as the street (no {street} in the words): nothing dropped",
+      "text": "Your home has its own page.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home has its",
+          "own page."
+        ],
+        "pt": 33,
+        "text": "Your home has its own page.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "farm",
+      "name": "C {street} alone, no street: empty, the default headline",
+      "text": "{street}",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "See your home's",
+          "own free page."
+        ],
+        "pt": 33,
+        "text": "See your home's own free page.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "C {street} alone, 東京: dropped, empty, the default headline",
+      "text": "{street}",
+      "values": {
+        "street": "東京"
+      },
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "too_wide"
+          }
+        ],
+        "lines": [
+          "Your home has its",
+          "own page."
+        ],
+        "pt": 33,
+        "text": "Your home has its own page.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "farm",
+      "name": "C {street} alone, 48 W's: too wide, dropped, empty, the default headline",
+      "text": "{street}",
+      "values": {
+        "street": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+      },
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "1482 E Sample",
+          "Ridge Dr"
+        ],
+        "pt": 33,
+        "text": "1482 E Sample Ridge Dr",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "C {street} alone, a street: as sent",
+      "text": "{street}",
+      "values": {
+        "street": "1482 E Sample Ridge Dr"
+      },
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home has its",
+          "own page."
+        ],
+        "pt": 33,
+        "text": "Your home has its own page.",
+        "why": "does_not_fit",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "farm",
+      "name": "C headline of 60 W: fits at no size, the default headline",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home on 14820 W",
+          "Sample Ridge",
+          "Mountain View Dr Unit",
+          "12000 has its own page."
+        ],
+        "pt": 27.5,
+        "text": "Your home on 14820 W Sample Ridge Mountain View Dr Unit 12000 has its own page.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "C headline with the longest street: as sent where it fits, else the sphere default (does_not_fit)",
+      "text": "Your home on {street} has its own page.",
+      "values": {
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000"
+      },
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi, your home has its own free page with",
+          "what's on record for it and the market.",
+          "Scan the front to see it."
+        ],
+        "pt": 15,
+        "text": "Hi, your home has its own free page with what's on record for it and the market. Scan the front to see it.",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "C note with lender words: refused, the default note",
+      "text": "Hi {first name}, call your loan officer.",
+      "values": {
+        "firstName": "Testfirst"
+      },
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "See your home's",
+          "own free page."
+        ],
+        "pt": 33,
+        "text": "See your home's own free page.",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "C headline with 東京 typed: refused, the default headline",
+      "text": "Your 東京 home",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [
+          {
+            "key": "firstName",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "Hi, your page is ready."
+        ],
+        "pt": 15,
+        "text": "Hi, your page is ready.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "C note with a first name the font lacks (fullwidth): dropped, 'Hi, ...'",
+      "text": "Hi {first name}, your page is ready.",
+      "values": {
+        "firstName": "Ｔｅｓｔ"
+      },
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "The market is on your page."
+        ],
+        "pt": 15,
+        "text": "The market is on your page.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "sphere",
+      "name": "C note with a four-digit zip: no value by the fill rule, not reported as dropped",
+      "text": "The {zip} market is on your page.",
+      "values": {
+        "zip": "8412"
+      },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "too_wide"
+          }
+        ],
+        "lines": [
+          "Hi Testfirst, your home has its own free",
+          "page with what's on record for it and the",
+          "84121 market. Scan the front to see it."
+        ],
+        "pt": 15,
+        "text": "Hi Testfirst, your home has its own free page with what's on record for it and the 84121 market. Scan the front to see it.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "D farm default note, 48 W's as the street: too wide at minPt, dropped, the rest as sent",
+      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "Hi Testfirst, your home has its own free",
+          "page with what's on record for it and the",
+          "84121 market. Scan the front to see it."
+        ],
+        "pt": 15,
+        "text": "Hi Testfirst, your home has its own free page with what's on record for it and the 84121 market. Scan the front to see it.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "D farm default note, 東京 as the street: cannot print, dropped, the rest as sent",
+      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "東京",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi Testfirstabcdefghijklmno, your 14820",
+          "W Sample Ridge Mountain View Dr Unit",
+          "12000 home has its own free page with",
+          "what's on record for it and the 84121",
+          "market. Scan the front to see it."
+        ],
+        "pt": 15,
+        "text": "Hi Testfirstabcdefghijklmno, your 14820 W Sample Ridge Mountain View Dr Unit 12000 home has its own free page with what's on record for it and the 84121 market. Scan the front to see it.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "D farm default note, every fill a value: as sent",
+      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home has its",
+          "own page."
+        ],
+        "pt": 45,
+        "text": "Your home has its own page.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "headline",
+      "kind": "farm",
+      "name": "D farm default headline, 48 W's as the street (no {street} in the words): nothing dropped",
+      "text": "Your home has its own page.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home has its",
+          "own page."
+        ],
+        "pt": 45,
+        "text": "Your home has its own page.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "farm",
+      "name": "D {street} alone, no street: empty, the default headline",
+      "text": "{street}",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "See your home's own",
+          "free page."
+        ],
+        "pt": 45,
+        "text": "See your home's own free page.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "D {street} alone, 東京: dropped, empty, the default headline",
+      "text": "{street}",
+      "values": {
+        "street": "東京"
+      },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "too_wide"
+          }
+        ],
+        "lines": [
+          "Your home has its",
+          "own page."
+        ],
+        "pt": 45,
+        "text": "Your home has its own page.",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "farm",
+      "name": "D {street} alone, 48 W's: too wide, dropped, empty, the default headline",
+      "text": "{street}",
+      "values": {
+        "street": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+      },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "1482 E Sample Ridge",
+          "Dr"
+        ],
+        "pt": 45,
+        "text": "1482 E Sample Ridge Dr",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "D {street} alone, a street: as sent",
+      "text": "{street}",
+      "values": {
+        "street": "1482 E Sample Ridge Dr"
+      },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home has its",
+          "own page."
+        ],
+        "pt": 45,
+        "text": "Your home has its own page.",
+        "why": "does_not_fit",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "farm",
+      "name": "D headline of 60 W: fits at no size, the default headline",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home on 14820 W",
+          "Sample Ridge",
+          "Mountain View Dr Unit",
+          "12000 has its own page."
+        ],
+        "pt": 44,
+        "text": "Your home on 14820 W Sample Ridge Mountain View Dr Unit 12000 has its own page.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "D headline with the longest street: as sent where it fits, else the sphere default (does_not_fit)",
+      "text": "Your home on {street} has its own page.",
+      "values": {
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000"
+      },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi, your home has its own free page with",
+          "what's on record for it and the market.",
+          "Scan the front to see it."
+        ],
+        "pt": 15,
+        "text": "Hi, your home has its own free page with what's on record for it and the market. Scan the front to see it.",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "D note with lender words: refused, the default note",
+      "text": "Hi {first name}, call your loan officer.",
+      "values": {
+        "firstName": "Testfirst"
+      },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "See your home's own",
+          "free page."
+        ],
+        "pt": 45,
+        "text": "See your home's own free page.",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "D headline with 東京 typed: refused, the default headline",
+      "text": "Your 東京 home",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [
+          {
+            "key": "firstName",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "Hi, your page is ready."
+        ],
+        "pt": 15,
+        "text": "Hi, your page is ready.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "D note with a first name the font lacks (fullwidth): dropped, 'Hi, ...'",
+      "text": "Hi {first name}, your page is ready.",
+      "values": {
+        "firstName": "Ｔｅｓｔ"
+      },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "The market is on your page."
+        ],
+        "pt": 15,
+        "text": "The market is on your page.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "sphere",
+      "name": "D note with a four-digit zip: no value by the fill rule, not reported as dropped",
+      "text": "The {zip} market is on your page.",
+      "values": {
+        "zip": "8412"
+      },
+      "version": 1
+    }
+  ]
+}

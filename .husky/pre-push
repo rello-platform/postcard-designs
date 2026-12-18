@@ -1,11 +1,12 @@
 #!/usr/bin/env sh
 # Pre-push: the whole check for @rello-platform/postcard-designs. Copied from
 # rello-platform/slugs' .husky/pre-push (GUARD 0, the node_modules check, the lockfile
-# git+ssh gate, tsc, compile, tests, the tag-dist-gate), with two additions:
+# git+ssh gate, tsc, compile, tests, the tag-dist-gate), with three additions:
 #   - eslint (`npm run lint`);
 #   - a dist freshness check: dist/ IS COMMITTED (consumers install from a github: tag and
 #     get the committed dist/, as with slugs), so after `npm run compile` the push is refused
-#     if dist/ differs from what is committed.
+#     if dist/ differs from what is committed;
+#   - the lock history (scripts/lock-history.ts): published.lock.json against every v* tag's lock.
 # There is no GitHub Actions workflow in this repo, and none may be added (gh-actions-retirement).
 
 # ── tag-dist-gate: capture git's ref list BEFORE anything else can drain stdin.
@@ -57,6 +58,11 @@ npm run lint --silent
 
 echo "[pre-push] Running npm test (test-types, vitest, consumer test)..."
 npm test --silent
+
+# ── lock history (Q1, KA 1300): the lock keeps every line of the lock at every v* tag, latest first. Local git only.
+#    A shallow clone, or a tag whose lock can't be read, is refused: not verified is not fine.
+echo "[pre-push] Checking published.lock.json against the lock at every v* tag (latest first)..."
+npx tsx scripts/lock-history.ts
 
 echo "[pre-push] All checks passed."
 

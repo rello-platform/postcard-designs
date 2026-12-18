@@ -2,6 +2,9 @@
 // Python reference). Width is the sum of the font's advance widths, no kerning: Report-Engine draws with ReportLab, which
 // does not kern, so the preview, this check and the print agree. Comparisons are made in font units times points, where
 // every quantity is an integer or a multiple of 0.5, so they are exact in binary floating point in any language.
+//
+// fitText never throws on words (HA-3758 rule 1): a code point the font has no glyph for makes the words unfit, with the
+// reason "cannot_print". Words that fit at no size are unfit with the reason "does_not_fit".
 
 import type { Fonts, SenderLayer, TextLayer } from "./types.js";
 
@@ -10,25 +13,34 @@ export interface Fit {
   /** The largest size that fits, or null. */
   pt: number | null;
   lines: string[];
+  /** null when the words fit; otherwise why not. */
+  reason: null | "cannot_print" | "does_not_fit";
 }
 
 type Sized = Pick<TextLayer | SenderLayer, "rect" | "font" | "maxPt" | "minPt" | "lineHeight" | "maxLines">;
 
+/** The width of s in font units, or null if the font has no glyph for one of its code points. */
+export function unitsOf(advances: Record<string, number>, s: string): number | null {
+  let u = 0;
+  for (const ch of s) {
+    const a = advances[String(ch.codePointAt(0))];
+    if (a === undefined) return null;
+    u += a;
+  }
+  return u;
+}
+
 export function fitTextWith(layer: Sized, text: string, fonts: Fonts): Fit {
   const face = fonts.fonts[layer.font];
   const upem = face.unitsPerEm;
-  const units = (s: string): number => {
-    let u = 0;
-    for (const ch of s) {
-      const a = face.advances[String(ch.codePointAt(0))];
-      if (a === undefined) throw new Error(`fitText: ${face.family} has no glyph for ${JSON.stringify(ch)}; check the words first`);
-      u += a;
-    }
-    return u;
-  };
-  const space = units(" ");
   const words = text === "" ? [] : text.split(" ");
-  const wordUnits = words.map(units);
+  const wordUnits: number[] = [];
+  for (const w of words) {
+    const u = unitsOf(face.advances, w);
+    if (u === null) return { fits: false, pt: null, lines: [], reason: "cannot_print" };
+    wordUnits.push(u);
+  }
+  const space = face.advances["32"]!;
   const limit = layer.rect.w * upem;
 
   for (let pt = layer.maxPt; pt >= layer.minPt; pt -= 0.5) {
@@ -44,7 +56,7 @@ export function fitTextWith(layer: Sized, text: string, fonts: Fonts): Fit {
       else { lines.push(cur.join(" ")); cur = [w]; curUnits = wu; }
     }
     if (ok && cur !== null) lines.push(cur.join(" "));
-    if (ok && lines.length <= layer.maxLines && lines.length * pt * layer.lineHeight <= layer.rect.h) return { fits: true, pt, lines };
+    if (ok && lines.length <= layer.maxLines && lines.length * pt * layer.lineHeight <= layer.rect.h) return { fits: true, pt, lines, reason: null };
   }
-  return { fits: false, pt: null, lines: [] };
+  return { fits: false, pt: null, lines: [], reason: "does_not_fit" };
 }

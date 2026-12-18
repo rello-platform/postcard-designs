@@ -20,6 +20,22 @@ const isText = (v: unknown): v is string => typeof v === "string" && v.trim() !=
 export const intersects = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 export const covers = (o: Rect, i: Rect) => o.x <= i.x && o.y <= i.y && o.x + o.w >= i.x + i.w && o.y + o.h >= i.y + i.h;
 
+/**
+ * Rect i lies inside rect o with its corners rounded by radius (0 <= radius <= half o's short side), corner arcs included
+ * (HA-3757). The rounded rect is every point within `radius` of the rect of the arc centres, and it is convex, so i is
+ * inside when its four corners are. A millionth of a point is allowed for floating-point rounding at the boundary.
+ */
+export function insideRounded(o: Rect, radius: number, i: Rect): boolean {
+  if (!covers(o, i)) return false;
+  if (radius <= 0) return true;
+  for (const [x, y] of [[i.x, i.y], [i.x + i.w, i.y], [i.x, i.y + i.h], [i.x + i.w, i.y + i.h]] as const) {
+    const cx = Math.min(Math.max(x, o.x + radius), o.x + o.w - radius);
+    const cy = Math.min(Math.max(y, o.y + radius), o.y + o.h - radius);
+    if ((x - cx) ** 2 + (y - cy) ** 2 > radius * radius + 1e-6) return false;
+  }
+  return true;
+}
+
 export function resolveColour(c: string, set: ColourSet): string {
   if (c === "@bg") return set.bg;
   if (c === "@ink") return set.ink;
@@ -48,7 +64,7 @@ const LAYER_KEYS: Record<Layer["type"], { required: string[]; optional: string[]
   qr: { required: ["type", "id", "rect", "tile", "caption"], optional: [] },
   sender: { required: ["type", "id", "content", "rect", "font", "colour", "maxPt", "minPt", "lineHeight", "maxLines"], optional: [] },
 };
-const ENTRY_KEYS = ["id", "key", "name", "version", "selectable", "description", "photoSlot", "colourSets", "front", "back", "defaults"];
+const ENTRY_KEYS = ["id", "key", "name", "version", "cardTokens", "selectable", "description", "photoSlot", "colourSets", "front", "back", "defaults"];
 const FONTS = ["display", "text", "textBold"];
 
 function schema(e: unknown, where: string): string[] {
@@ -81,6 +97,7 @@ function schema(e: unknown, where: string): string[] {
   if ("key" in e && !(typeof e.key === "string" && /^[a-z][a-z0-9-]*$/.test(e.key))) out.push("entry.key must be lower-case letters, digits and hyphens");
   if ("name" in e && !isText(e.name)) out.push("entry.name must be words");
   if ("version" in e && !isPosInt(e.version)) out.push("entry.version must be a positive integer");
+  if ("cardTokens" in e && !isPosInt(e.cardTokens)) out.push("entry.cardTokens must be a positive integer (the tokens version the entry is drawn with)");
   if ("selectable" in e && typeof e.selectable !== "boolean") out.push("entry.selectable must be true or false");
   if ("description" in e && !isText(e.description)) out.push("entry.description must be words");
 
@@ -153,6 +170,7 @@ function schema(e: unknown, where: string): string[] {
       if (t === "fill") {
         colour(l.colour, `${p}.colour`);
         if ("radius" in l && !(isNum(l.radius) && l.radius >= 0)) out.push(`${p}.radius must be a number >= 0`);
+        else if ("radius" in l && isObj(l.rect) && isNum(l.rect.w) && isNum(l.rect.h) && (l.radius as number) > Math.min(l.rect.w, l.rect.h) / 2) out.push(`${p}.radius must be at most half the rect's short side`);
       }
       if (t === "fade" && !["top", "bottom"].includes(l.edge as string)) out.push(`${p}.edge must be top or bottom`);
       if (t === "text") {
@@ -176,6 +194,7 @@ function schema(e: unknown, where: string): string[] {
           rect(tile.rect, `${p}.tile.rect`);
           colour(tile.colour, `${p}.tile.colour`);
           if (!(isNum(tile.radius) && tile.radius >= 0)) out.push(`${p}.tile.radius must be a number >= 0`);
+          else if (isObj(tile.rect) && isNum(tile.rect.w) && isNum(tile.rect.h) && tile.radius > Math.min(tile.rect.w, tile.rect.h) / 2) out.push(`${p}.tile.radius must be at most half the tile's short side`);
         }
         if (!isObj(cap)) out.push(`${p}.caption must be an object`);
         else {
@@ -225,6 +244,9 @@ function rules(e: DesignEntry, tokens: Tokens, fonts: Fonts): Problem[] {
   const out: Problem[] = [];
   const tag = `${e.id}@${e.version}`;
   const add = (code: string, where: string, message: string) => out.push({ code, where: `${tag} ${where}`, message });
+  if (e.cardTokens !== tokens.cardTokens) {
+    add("card_tokens_unknown", "cardTokens", `${tag} is drawn with cardTokens ${e.cardTokens}; this catalogue holds tokens v${tokens.cardTokens}`);
+  }
   const g = tokens.geometry;
   const safe: Rect = { x: g.safeInset, y: g.safeInset, w: g.trimW - 2 * g.safeInset, h: g.trimH - 2 * g.safeInset };
   const trim: Rect = { x: 0, y: 0, w: g.trimW, h: g.trimH };
@@ -298,7 +320,10 @@ function rules(e: DesignEntry, tokens: Tokens, fonts: Fonts): Problem[] {
       const r = checkWordsWith(e, field, words, tokens, fonts);
       if (!r.ok) add("default_words", `defaults.${kind}.${field}`, r.problems.map((p) => p.message).join(" "));
       const layer = [...e.front.layers, ...e.back.layers].find((l) => l.type === "text" && l.slot === field)!;
-      if (r.ok && !fitTextWith(layer as never, fillWordsWith(words, {}, tokens.words), fonts).fits) {
+      // The final fallback prints this with every fill missing (HA-3758 rule 3): it must have words, and fit.
+      const bare = fillWordsWith(words, {}, tokens.words);
+      if (r.ok && bare === "") add("default_words", `defaults.${kind}.${field}`, `the default ${field} is empty with every fill missing`);
+      else if (r.ok && !fitTextWith(layer as never, bare, fonts).fits) {
         add("default_words", `defaults.${kind}.${field}`, `the default ${field} does not fit its slot`);
       }
     }
@@ -315,7 +340,7 @@ function backgroundsUnder(e: DesignEntry, layers: Layer[], i: number, r: Rect, s
     if (!intersects(b.rect, r)) continue;
     if (b.type === "fill") out.push(resolveColour(b.colour, set));
     else if (e.photoSlot.mode !== "none") out.push(resolveColour(e.photoSlot.fallbackColour, set));
-    if (covers(b.rect, r)) return out;
+    if (insideRounded(b.rect, b.type === "fill" ? (b.radius ?? 0) : 0, r)) return out;
   }
   out.push(tokens.contrast.cardStock);
   return out;
@@ -326,13 +351,18 @@ function qr(l: QrLayer, i: number, layers: Layer[], w: string, add: (c: string, 
   if (r.w !== r.h) add("qr_not_square", w, `${w} is ${r.w} x ${r.h} pt; a QR code is square`);
   const min = tokens.qr.minIn * 72;
   if (Math.min(r.w, r.h) < min) add("qr_too_small", w, `${w} is ${Math.min(r.w, r.h)} pt; at least ${tokens.qr.minIn} in (${min} pt)`);
-  // The largest module: the code's side over the fewest modules a QR code has (version 1, 21).
+  // The largest module: the code's side over the fewest modules a QR code has (version 1, 21). The quiet square is the
+  // code grown by quietZoneModules of them on every side; it lies inside the tile's ROUNDED white shape (HA-3757), and
+  // the caption sits below it, also inside that shape.
   const qz = (tokens.qr.quietZoneModules * Math.max(r.w, r.h)) / tokens.qr.fewestModules;
-  const left = r.x - t.x, top = r.y - t.y, right = t.x + t.w - (r.x + r.w), bottom = cap.y - (r.y + r.h);
-  if (Math.min(left, top, right, bottom) < qz) {
-    add("qr_quiet_zone", w, `${w} has ${Math.min(left, top, right, bottom).toFixed(2)} pt of white beside the code; ${tokens.qr.quietZoneModules} modules is ${qz.toFixed(2)} pt`);
+  const quiet: Rect = { x: r.x - qz, y: r.y - qz, w: r.w + 2 * qz, h: r.h + 2 * qz };
+  const rad = l.tile.radius;
+  if (!insideRounded(t, rad, quiet)) {
+    const left = r.x - t.x, top = r.y - t.y, right = t.x + t.w - (r.x + r.w);
+    add("qr_quiet_zone", w, `${w}'s quiet zone (${tokens.qr.quietZoneModules} modules, ${qz.toFixed(2)} pt on every side) is not inside its tile with ${rad} pt rounded corners (margins left ${left.toFixed(2)}, top ${top.toFixed(2)}, right ${right.toFixed(2)} pt)`);
   }
-  if (!covers(t, cap)) add("qr_quiet_zone", w, `${w} caption is not on the tile`);
+  if (cap.y < quiet.y + quiet.h) add("qr_quiet_zone", w, `${w} caption starts ${(cap.y - (r.y + r.h)).toFixed(2)} pt below the code; ${tokens.qr.quietZoneModules} modules is ${qz.toFixed(2)} pt`);
+  if (!insideRounded(t, rad, cap)) add("qr_quiet_zone", w, `${w} caption is not inside its tile with ${rad} pt rounded corners`);
   if (l.tile.colour !== tokens.qr.tileColour) add("qr_not_white", w, `${w} tile is ${l.tile.colour}; a QR code is printed on ${tokens.qr.tileColour}`);
   for (let j = i + 1; j < layers.length; j++) {
     const o = layers[j]!;
@@ -351,24 +381,37 @@ export function validateEntry(e: unknown, tokens: Tokens, fonts: Fonts): Problem
 }
 
 const LOCK_KEY = /^[A-Z]@[1-9][0-9]*$/;
+const FILE_KEY = /^catalogue\/(tokens|fonts)\.v[1-9][0-9]*\.json$/;
 const SHA = /^[0-9a-f]{64}$/;
 
 function lockShape(lock: unknown): Problem[] {
-  if (!isObj(lock) || lock.lockVersion !== 1 || !isObj(lock.entries) || Object.keys(lock).length !== 2) {
-    return [{ code: "lock_schema", where: "published.lock.json", message: "published.lock.json must be {lockVersion: 1, entries: {\"<id>@<version>\": \"<sha256>\"}}" }];
+  if (!isObj(lock) || lock.lockVersion !== 1 || !isObj(lock.entries) || !isObj(lock.files) || Object.keys(lock).length !== 3) {
+    return [{ code: "lock_schema", where: "published.lock.json", message: "published.lock.json must be {lockVersion: 1, entries: {\"<id>@<version>\": \"<sha256>\"}, files: {\"catalogue/<tokens|fonts>.v<n>.json\": \"<sha256>\"}}" }];
   }
   const out: Problem[] = [];
   for (const [k, v] of Object.entries(lock.entries)) {
     if (!LOCK_KEY.test(k) || typeof v !== "string" || !SHA.test(v)) out.push({ code: "lock_schema", where: `published.lock.json ${k}`, message: `${k}: a key is "<id>@<version>", a value is a lower-case sha256` });
   }
+  for (const [k, v] of Object.entries(lock.files)) {
+    if (!FILE_KEY.test(k) || typeof v !== "string" || !SHA.test(v)) out.push({ code: "lock_schema", where: `published.lock.json ${k}`, message: `${k}: a files key is "catalogue/tokens.v<n>.json" or "catalogue/fonts.v<n>.json", a value is a lower-case sha256` });
+  }
   return out;
 }
 
-/** Every entry has a lock line holding the sha256 of its canonical JSON; every lock line has its entry. */
-export function lockProblems(designs: DesignEntry[], lock: unknown): Problem[] {
+/** The published files an entry is drawn with, keyed by their lock path (H-2665). */
+export function publishedFiles(f: { tokens: Tokens; fonts: Fonts }): Record<string, unknown> {
+  return { [`catalogue/tokens.v${f.tokens.cardTokens}.json`]: f.tokens, [`catalogue/fonts.v${f.fonts.fontsVersion}.json`]: f.fonts };
+}
+
+/**
+ * Every entry has a lock line holding the sha256 of its canonical JSON, and every lock line has its entry. The same for the
+ * tokens and fonts files (H-2665): each has a line holding the sha256 of its canonical JSON, and every files line names a
+ * file given here. Tokens must name the fonts version they draw with.
+ */
+export function lockProblems(designs: DesignEntry[], lock: unknown, files: { tokens: Tokens; fonts: Fonts }): Problem[] {
   const shape = lockShape(lock);
   if (shape.length > 0) return shape;
-  const entries = (lock as PublishedLock).entries;
+  const { entries, files: fileLines } = lock as PublishedLock;
   const out: Problem[] = [];
   const seen = new Set<string>();
   for (const d of designs) {
@@ -382,18 +425,31 @@ export function lockProblems(designs: DesignEntry[], lock: unknown): Problem[] {
   for (const k of Object.keys(entries)) {
     if (!seen.has(k)) out.push({ code: "lock_entry_missing", where: k, message: `${k} is published and is gone from designs.json; a published entry is never removed` });
   }
+  const given = publishedFiles(files);
+  for (const [path, sha] of Object.entries(fileLines)) {
+    if (!(path in given)) out.push({ code: "lock_file_missing", where: path, message: `${path} is published and is not the file this catalogue loads; a published file is never removed` });
+    else if (sha256Hex(canonicalJson(given[path])) !== sha) out.push({ code: "lock_file_mismatch", where: path, message: `${path} is not the published file: published tokens and fonts never change; publish a new version file instead` });
+  }
+  for (const path of Object.keys(given)) {
+    if (!(path in fileLines)) out.push({ code: "lock_file_unpublished", where: path, message: `${path} has no line in published.lock.json; publishing it adds its line (npm run emit)` });
+  }
+  if (files.tokens.fontsVersion !== files.fonts.fontsVersion) {
+    out.push({ code: "fonts_version", where: `catalogue/tokens.v${files.tokens.cardTokens}.json`, message: `tokens draw with fonts v${files.tokens.fontsVersion}; the catalogue loads fonts v${files.fonts.fontsVersion}` });
+  }
   return out;
 }
 
-/** An older lock's every line is in the newer lock, unchanged. */
+/** An older lock's every line, entries and files, is in the newer lock, unchanged. */
 export function lockHistoryProblems(older: unknown, newer: unknown, label: string): Problem[] {
   const shape = [...lockShape(older), ...lockShape(newer)];
   if (shape.length > 0) return shape;
-  const o = (older as PublishedLock).entries, n = (newer as PublishedLock).entries;
+  const o = older as PublishedLock, n = newer as PublishedLock;
   const out: Problem[] = [];
-  for (const [k, v] of Object.entries(o)) {
-    if (!(k in n)) out.push({ code: "lock_history_dropped", where: k, message: `${k} was published at ${label} and its lock line is gone` });
-    else if (n[k] !== v) out.push({ code: "lock_history_changed", where: k, message: `${k}'s lock line changed since ${label}` });
+  for (const part of ["entries", "files"] as const) {
+    for (const [k, v] of Object.entries(o[part])) {
+      if (!(k in n[part])) out.push({ code: "lock_history_dropped", where: k, message: `${k} was published at ${label} and its lock line is gone` });
+      else if (n[part][k] !== v) out.push({ code: "lock_history_changed", where: k, message: `${k}'s lock line changed since ${label}` });
+    }
   }
   return out;
 }

@@ -13,9 +13,12 @@ TypeScript 5.9 (ESM, `module: NodeNext`), compiled to a **committed** `dist/`. I
 
 ## Rules that are not negotiable
 
-- **Published entries are immutable.** Never edit or remove an entry or its lock line in `published.lock.json`. A change
-  is a new version entry. `npm run emit` refuses to change a lock line, and test (2) fails on any drift. It also fails if a
-  line at any `v*` tag is changed or dropped since.
+- **Published entries, tokens and fonts are immutable.** Never edit or remove an entry, `catalogue/tokens.v<n>.json`,
+  `catalogue/fonts.v<n>.json`, or their lock lines in `published.lock.json` (`entries`, `files`). A change is a new version
+  entry or file. `npm run emit` refuses to change a lock line, and test (2) fails on any drift. It also fails, and so does
+  the pre-push hook (`scripts/lock-history.ts`), if a line at any `v*` tag is changed or dropped since. Before the first
+  tag only, the lock may be re-issued: `rm published.lock.json && npm run emit`.
+- **No default words promise a fact a home may lack** (HA-3756): no value, worth, estimate or tax bill.
 - **Every JSON file is canonical** (sorted keys, 2-space indent, LF). Edit it, then run `npm run emit`. Test (9) fails on
   hand formatting.
 - **Release order:** tag, then Report-Engine vendors and deploys, then Rello bumps (README, "Releasing"). Never tag before
@@ -42,8 +45,13 @@ tarball, installs it fresh, and loads it through ESM, `require`, tsx, the export
 | `tests/7-contrast.test.ts` | (7) contrast |
 | `tests/8-vectors.test.ts` | (8) the fill, sanitise and fit vectors |
 | `tests/9-emit-canonical.test.ts` | (9) canonical bytes |
+| `tests/10-final-fallback.test.ts` | the final fallback, `printedWords` (HA-3758) |
 
-`tests/catalogue.test.ts` covers the API, the rulings, the fonts and sha256.
+`tests/catalogue.test.ts` covers the API, the rulings (HA-3756 among them), the fonts and sha256.
+
+**Vectors come from an independent Python reference**, not from the TypeScript. AUDIT 120's was
+`/Volumes/Agents/archive/home-insight/a4-1325/ref_port.py` (`python3 -I ref_port.py <repo> verify|gen`): it must reproduce
+every existing vector before it writes new ones.
 
 ## The hooks (`.husky/`, copied from rello-platform/slugs)
 
@@ -57,6 +65,7 @@ rello-platform package, because a `prepare` makes each consumer's `github:` inst
   - a `node_modules` check;
   - tsc, the compile, and "`dist/` equals the compile";
   - eslint and `npm test`;
+  - the lock history (`npx tsx scripts/lock-history.ts`): the lock against every `v*` tag's lock; local git only;
   - on a tag push, the tag-dist-gate.
 - Unlike slugs, `set -e` comes before the first gate.
 

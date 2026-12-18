@@ -45,6 +45,32 @@ describe("the catalogue", () => {
         }
   });
 
+  it("HA-3756: no default promises a fact a home may lack (a home with no value and no tax bill on record)", () => {
+    // The audit's DC home: no value and no tax bill. fillWords can only drop or insert a name, a street and a ZIP, never a
+    // fact, so the default words must not mention one, whatever fills the home has.
+    const home = { firstName: "Testfirst", street: "1482 E Sample Ridge Dr", zip: "84121", value: null, taxBill: null };
+    const subsets: Array<Array<"firstName" | "street" | "zip">> = [[], ["firstName"], ["street"], ["zip"], ["firstName", "street"], ["firstName", "zip"], ["street", "zip"], ["firstName", "street", "zip"]];
+    const FACT = /valu|worth|estimat|tax/i;
+    // The instrument: it finds the old promises, and passes a true invitation.
+    expect("Scan the front to see a current estimate for your home.").toMatch(FACT);
+    expect("its value, your tax bill and the {zip} market").toMatch(FACT);
+    expect("What is your home worth today?").toMatch(FACT);
+    expect("…has its own free page with what's on record for it and the {zip} market. Scan the front to see it.").not.toMatch(FACT);
+    let n = 0;
+    for (const d of loadCatalogue().designs)
+      for (const kind of ["farm", "sphere"] as const)
+        for (const field of ["headline", "note"] as const) {
+          const words = d.defaults[kind][field];
+          expect(words, `${d.id}@${d.version} ${kind} ${field}`).not.toMatch(FACT);
+          for (const keys of subsets) {
+            const values = Object.fromEntries(keys.map((k) => [k, home[k]]));
+            expect(fillWords(words, values), `${d.id}@${d.version} ${kind} ${field} {${keys}}`).not.toMatch(FACT);
+            n++;
+          }
+        }
+    expect(n).toBe(4 * 2 * 2 * 8);
+  });
+
   it("entry() finds a published entry and answers null for an unknown one", () => {
     expect(entry("A", 1)!.key).toBe("summit");
     expect(entry("A", 2)).toBeNull();

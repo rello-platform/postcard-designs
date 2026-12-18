@@ -72,7 +72,11 @@ export interface QrLayer {
   id: string;
   /** The code's modules (a square). */
   rect: Rect;
-  /** The white tile behind the code: the code plus its quiet zone on every side, plus the caption band below. */
+  /**
+   * The white tile behind the code: the code plus its quiet zone on every side, plus the caption band below. Its corners
+   * are rounded by `radius` (at most half the short side). The quiet square (the code grown by 4 modules at the 21-module
+   * worst case) and the caption lie inside the ROUNDED shape, corner arcs included.
+   */
   tile: { rect: Rect; colour: Colour; radius: number };
   caption: { text: string; rect: Rect; font: FontKey; pt: number; colour: Colour };
 }
@@ -109,6 +113,8 @@ export interface DesignEntry {
   key: string;
   name: string;
   version: number;
+  /** The tokens version this entry is drawn with: catalogue/tokens.v<cardTokens>.json, pinned in published.lock.json. */
+  cardTokens: number;
   selectable: boolean;
   description: string;
   photoSlot: PhotoSlot;
@@ -120,6 +126,8 @@ export interface DesignEntry {
 
 export interface Tokens {
   cardTokens: number;
+  /** The fonts these tokens draw with: catalogue/fonts.v<fontsVersion>.json, pinned in published.lock.json. */
+  fontsVersion: number;
   units: "pt";
   geometry: { trimW: number; trimH: number; bleed: number; safeInset: number; textMargin: number };
   type: { minPt: number };
@@ -132,8 +140,10 @@ export interface Tokens {
     whitespace: Array<[number, number]>;
     /** Code-point ranges [lo, hi] that sanitising removes (after whitespace is mapped). */
     removed: Array<[number, number]>;
-    /** Refused in an agent's words, matched in the sanitised text with ASCII letters folded to lower case and ſ (U+017F) to s (NFC has already turned the Kelvin sign into K). */
+    /** Refused in an agent's words, matched in the sanitised text folded by lenderFold. */
     lenderPhrases: string[];
+    /** The case-fold for lender words, as data (H-2664): each [lo, hi, to] maps a code point c in lo..hi to to + (c - lo); every other code point is kept. */
+    lenderFold: Array<[number, number, number]>;
     lenderSource: string;
     fills: Array<{ token: string; key: FillKey; maxChars: number; pattern?: string }>;
   };
@@ -165,6 +175,8 @@ export interface PublishedLock {
   lockVersion: number;
   /** "<id>@<version>" → sha256 (hex) of the entry's canonical JSON. */
   entries: Record<string, string>;
+  /** "catalogue/tokens.v<n>.json" and "catalogue/fonts.v<n>.json" → sha256 (hex) of the file's canonical JSON. Immutable, as entries are. */
+  files: Record<string, string>;
 }
 
 export interface Catalogue {
