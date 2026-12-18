@@ -217,14 +217,15 @@ describe("RO-5 / RE-37 (3): the Equal Housing mark is an on/off, and the layout 
 
 // AUDIT 120 P3 HA-3774 (KA 1328): an agent's legal words of only "License #{number}." printed "." with no number. A fill's
 // phrases drop longest first, so the whole sentence goes with its fill; by construction a drop never leaves a sentence that
-// is only punctuation; and a word a drop left at a sentence start is capitalised. Nothing a drop did not touch changes.
-describe("HA-3774: a sentence drops whole with its fill; no orphan punctuation; a capital where a drop left a sentence start", () => {
+// is only punctuation. AUDIT 120 P4 (KA 1349): no capital any more (nothing typed is re-cased: the default's own casing
+// is a phrase's replacement text), and a sentence no drop touched prints byte for byte (tests/12-drop-rule.test.ts).
+describe("HA-3774: a sentence drops whole with its fill; no orphan punctuation; the agent's casing stays (AUDIT 120 P4)", () => {
   const SENTENCE = "License #{number}.";
   const NAME_ONLY_DEFAULT = "Jane Smith, real estate agent. Equal Housing Opportunity. Values are estimates.";
 
-  it("the licence sentence is a phrase of its own in the locked tokens", () => {
+  it("the licence words are a phrase of their own in the locked tokens (the sentence's period is the sentence's, not the phrase's)", () => {
     const lic = loadCatalogue().tokens.words.legalFills.find((f) => f.key === "licenseNumber")!;
-    expect(lic.phrases).toContain(SENTENCE);
+    expect(lic.phrases).toEqual([{ text: "License #{number}" }]);
   });
 
   it("'License #{number}.' alone with no number, an unusable one (a glyph the font lacks) or one over its cap: the default with the agent's name, on A-D", () => {
@@ -241,7 +242,7 @@ describe("HA-3774: a sentence drops whole with its fill; no orphan punctuation; 
 
   it("phrases are matched longest first whatever their order in the list (a shorter part never leaves the rest)", () => {
     const words = loadCatalogue().tokens.words;
-    const fill = { key: "licenseNumber" as const, token: "{number}", maxChars: 32, phrases: ["#{number}", "License #{number}."] };
+    const fill = { key: "licenseNumber" as const, token: "{number}", maxChars: 32, phrases: [{ text: "#{number}" }, { text: "License #{number}" }] };
     expect(fillWordsWith("License #{number}. Values are estimates.", {}, words, [fill])).toBe("Values are estimates.");
     expect(fillWordsWith("License #{number}.", { licenseNumber: "7" }, words, [fill])).toBe("License #7.");
   });
@@ -261,17 +262,17 @@ describe("HA-3774: a sentence drops whole with its fill; no orphan punctuation; 
       const cleared = printedWords(byId(id), "farm", "legal", "", AGENT);
       expect([cleared.text, cleared.pt, cleared.lines]).toEqual(["", null, []]);
     }
-    expect(fillWords("Hi {agent name}. ! Bye.", {}, "legal")).toBe("Hi.! Bye.");
+    expect(fillWords("Hi {agent name}. ! Bye.", {}, "legal")).toBe("Hi. ! Bye.");
   });
 
-  it("a word a drop left at a sentence start is capitalised; the agent's own casing elsewhere is not", () => {
+  it("no letter is re-cased (AUDIT 120 P4): the default's 'Real estate agent' is its phrase's replacement text; the agent's words keep their case", () => {
     expect(fillWords(DEFAULT, { brokerage: "Sample Ridge Realty" }, "legal")).toBe("Real estate agent with Sample Ridge Realty. Equal Housing Opportunity. Values are estimates.");
-    expect(fillWords("{agent name} sells homes.", {}, "legal")).toBe("Sells homes.");
-    expect(fillWords("Hi. {agent name}, an agent.", {}, "legal")).toBe("Hi. An agent.");
+    expect(fillWords("{agent name} sells homes.", {}, "legal")).toBe("sells homes.");
+    expect(fillWords("Hi. {agent name}, an agent.", {}, "legal")).toBe("Hi. an agent.");
     expect(fillWords("call {agent name} today.", {}, "legal")).toBe("call today.");
     expect(fillWords("real estate agent, {brokerage}.", {}, "legal")).toBe("real estate agent.");
     expect(fillWords("hi {first name}, your page.", {})).toBe("hi, your page.");
-    expect(fillWords("{first name}, your page is ready.", {})).toBe("Your page is ready.");
+    expect(fillWords("{first name}, your page is ready.", {})).toBe("your page is ready.");
   });
 
   it("HA-3772 still reads the words with each subset dropped: NM{first name}LS is refused", () => {

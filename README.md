@@ -155,19 +155,27 @@ with `LEGAL_DEFAULT` (`tokens.words.legalDefault`): "{agent name}, real estate a
 Equal Housing Opportunity. Values are estimates." The agent may change or clear them; they are never refused for what they
 say (no lender-words check), only for length, an unknown fill, a stray brace or a character the font can't print.
 Cleared words print no legal line. The fills are the agent's (`tokens.words.legalFills`): `{agent name}` (64),
-`{brokerage}` (96) and `{number}` (32). A fill's `phrases` drop with it, longest first: no brokerage drops " with
-{brokerage}" (so "real estate agent."), and no licence number drops the "License #{number}." sentence, also when the
-agent kept only that sentence (then the words are empty and the default prints with the agent's name; HA-3774). With no
-agent name the default starts "Real estate agent". `vectors/fill.json` has the default under all 8 subsets. **One limit:** `LEGAL_MAX_CHARS` = **575**, the largest count whose worst-case string (as for the
+`{brokerage}` (96) and `{number}` (32). A fill's `phrases` drop with it, longest first: no brokerage drops "with
+{brokerage}" and the space before it (so "real estate agent."), and no licence number drops "License #{number}", which
+leaves the sentence only "." so the whole sentence goes, also when the agent kept only that sentence (then the words are
+empty and the default prints with the agent's name; HA-3774). With no agent name the default starts "Real estate agent":
+that capital is data, the phrase "{agent name}, real estate agent" carrying its replacement text, used only where a
+sentence starts with it (AUDIT 120 P4), because the rule itself never re-cases anything. `vectors/fill.json` has the default under all 8 subsets. **One limit:** `LEGAL_MAX_CHARS` = **575**, the largest count whose worst-case string (as for the
 note: "Mmm wow ..." to n characters) fits every entry's legal slot at 6 pt or more; `vectors/fit.json` shows 575 fits on
 A-D and 576 does not, and the Python reference measures it again on every verify. The text is drawn 253 pt wide, beside
 the 24 pt Equal Housing mark.
 
 **Fills.** `{first name}` (24 characters at most), `{street}` (48) and `{zip}` (5 digits). A fill with no value drops
 out, with its joining space and a comma that only served it. This is the mockup's rule, plus one addition: a comma left at
-the very start is removed. **HA-3774:** a fill's phrases drop longest first; a drop never leaves a sentence that is only
-punctuation (a lone "." is removed with it); and a word a drop left at the start of a sentence gets a capital. Nothing
-else changes: a period the agent typed stays, and so does their own casing. `vectors/fill.json` states the rule in full.
+the very start of a sentence is removed. **HA-3774:** a fill's phrases drop longest first; a drop never leaves a sentence
+that is only punctuation (a lone "." is removed with it). **AUDIT 120 P4 (KA 1349), designed out:** the text is cut into
+sentences before anything drops, and each drop works inside its own sentence only. It removes its own span plus at most one
+adjoining space; a bracket or quote pair (`tokens.words.dropPairs`) it left holding only spaces and punctuation goes with
+it ("Your home ({zip}) is ready." gives "Your home is ready."), while a typed "()" with no fill in it prints; a sentence end
+is recognised after closing quotes and brackets. Nothing is ever re-cased, and a sentence no drop touched prints byte for
+byte (a typed "Hello !" stays "Hello !"). `vectors/fill.json` states the rule in full, and `tests/12-drop-rule.test.ts`
+checks four properties over 20,000 generated cases (seed 1349), the same cases the Python reference's `prop` mode checks,
+with the two ports' outputs hashed to the same SHA-256.
 
 **Fitting.** Sizes step down 0.5 pt from `maxPt` to `minPt`, with greedy line breaks. Width is the sum of advance widths
 with no kerning (ReportLab doesn't kern). `fitText` never throws on words: a glyph the font lacks is

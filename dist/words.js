@@ -106,7 +106,7 @@ export function checkWordsWith(entry, field, text, tokens, fonts) {
         const present = fillList.filter((f) => clean.includes(f.token));
         const variants = [clean];
         for (let mask = 1; mask < 1 << present.length; mask++) {
-            variants.push(applyFills(clean, present.filter((_, i) => mask & (1 << i)), new Map()));
+            variants.push(applyFills(clean, present.filter((_, i) => mask & (1 << i)), new Map(), tokens.words.dropPairs));
         }
         const folded = variants.map((v) => lenderFoldWith(v, tokens.words.lenderFold));
         for (const phrase of tokens.words.lenderPhrases) {
@@ -145,89 +145,187 @@ export function fillWordsWith(text, values, words, fills = words.fills) {
         else
             missing.push(f);
     }
-    return applyFills(clean, missing, present);
+    return applyFills(clean, missing, present, words.dropPairs);
 }
 /** A drop's place while the fill rule runs: sanitising removes U+0000, so typed words never hold one. */
 const DROP = "\u0000";
+/** A sentence's own closing run of . ! ? while the drop tidy runs: sanitising removes U+0001 too. */
+const END = "\u0001";
 const TERMINATORS = ".!?";
-const JOINERS = ",;:.!?";
+const JOINERS = ",;:";
 const isPunctuation = (ch) => /^\p{P}$/u.test(ch);
-const isLetter = (ch) => /^\p{L}$/u.test(ch);
 /**
- * HA-3774 (KA 1328), the drop tidy: the text is cut into sentences, each ending after a run of . ! ? followed by a space, a
- * drop mark or the end. A sentence that holds a drop mark and nothing but marks, spaces and punctuation (Unicode P) is
- * removed whole, so a drop never leaves an orphan "." or ". ". A sentence whose leading run of marks, spaces and , ; : . ! ?
- * holds a mark loses that run, and its first character, if a letter, is upper-cased (the drop left it at a sentence start).
- * A sentence no drop touched is never changed: a typed "." stays, and so does the agent's own casing. Code points, as the
- * Python reference reads them (vectors/fill.json states it).
+ * AUDIT 120 P4 (KA 1349): the sentences of the sanitised words, cut before anything drops. A sentence ends after a run of
+ * . ! ? and any closing characters of tokens.words.dropPairs right after it, where a space or the end follows; the space
+ * before a sentence is its separator. Code points, as the Python reference reads them.
  */
-function tidyDrops(s) {
-    if (!s.includes(DROP))
-        return s;
+function sentencesOf(s, closers) {
     const cps = [...s];
     const n = cps.length;
-    const segs = [];
+    const parts = [];
     let start = 0;
-    for (let i = 0; i < n;) {
-        if (TERMINATORS.includes(cps[i])) {
-            let j = i;
-            while (j < n && TERMINATORS.includes(cps[j]))
-                j += 1;
-            if (j === n || cps[j] === " " || cps[j] === DROP) {
-                segs.push(cps.slice(start, j));
-                start = j;
-            }
-            i = j;
+    let i = 0;
+    while (i < n) {
+        if (!TERMINATORS.includes(cps[i])) {
+            i += 1;
             continue;
         }
-        i += 1;
-    }
-    if (start < n)
-        segs.push(cps.slice(start));
-    let out = "";
-    for (const seg of segs) {
-        if (seg.includes(DROP) && seg.every((c) => c === DROP || c === " " || isPunctuation(c)))
-            continue;
-        let k = 0;
-        while (k < seg.length && (seg[k] === DROP || seg[k] === " " || JOINERS.includes(seg[k])))
+        let j = i;
+        while (j < n && TERMINATORS.includes(cps[j]))
+            j += 1;
+        let k = j;
+        while (k < n && closers.has(cps[k]))
             k += 1;
-        if (seg.slice(0, k).includes(DROP)) {
-            const rest = seg.slice(k);
-            if (rest.length > 0 && isLetter(rest[0]))
-                rest[0] = rest[0].toUpperCase();
-            out += (out === "" ? "" : " ") + rest.join("");
+        if (k === n || cps[k] === " ") {
+            parts.push(cps.slice(start, k).join(""));
+            start = k;
+            i = k;
         }
         else
-            out += seg.join("");
+            i = j;
     }
-    return out.split(DROP).join("");
+    if (start < n)
+        parts.push(cps.slice(start).join(""));
+    return parts.map((p) => (p.startsWith(" ") ? { sep: " ", body: p.slice(1) } : { sep: "", body: p }));
+}
+/** A drop of text t: every ", "+t, then " "+t, then t+" ", then t becomes a drop mark (the token's own rule, the mockup's). */
+const dropText = (s, t) => s.split(", " + t).join(DROP).split(" " + t).join(DROP).split(t + " ").join(DROP).split(t).join(DROP);
+/**
+ * One sentence's drops (KA 1349 rulings 1-3), or null when the sentence is removed whole. Nothing is re-cased; nothing
+ * outside the sentence is read or changed; a sentence with no drop is only filled.
+ */
+function dropInSentence(body, missing, present, pairs) {
+    const closers = new Set(pairs.map(([, c]) => c));
+    const openers = new Set(pairs.filter(([o, c]) => o !== c).map(([o]) => o));
+    const b = [...body];
+    let k = b.length;
+    while (k > 0 && closers.has(b[k - 1]))
+        k -= 1;
+    let t = k;
+    while (t > 0 && TERMINATORS.includes(b[t - 1]))
+        t -= 1;
+    const end = b.slice(t, k).join("");
+    let s = end === "" ? body : b.slice(0, t).join("") + END + b.slice(k).join("");
+    for (const f of missing) {
+        // Phrases longest first (code points; equal lengths in list order), so a whole phrase goes before a part.
+        const phrases = [...(f.phrases ?? [])].sort((x, y) => [...y.text].length - [...x.text].length);
+        for (const p of phrases) {
+            if (p.replace !== undefined) {
+                // Ruling 1: the default's own casing lives in data, and applies only where the sentence starts with the phrase.
+                if (s.startsWith(p.text))
+                    s = DROP + p.replace + s.slice(p.text.length);
+            }
+            else
+                s = dropText(s, p.text);
+        }
+        s = dropText(s, f.token);
+    }
+    const fill = (x) => {
+        if (present.size === 0)
+            return x;
+        const alternatives = [...present.keys()].map((key) => key.replace(/[{}]/g, "\\$&")).join("|");
+        return x.replace(new RegExp(alternatives, "g"), (key) => present.get(key));
+    };
+    if (!s.includes(DROP))
+        return fill(s).split(END).join(end);
+    // Ruling 3: a pair a drop left holding only drop marks, the end mark, spaces and punctuation goes, with what it holds.
+    const cps = [...s];
+    for (let changed = true; changed;) {
+        changed = false;
+        for (let j = 0; j < cps.length && !changed; j++) {
+            const pair = pairs.find(([, c]) => c === cps[j]);
+            if (!pair)
+                continue;
+            const [o, c] = pair;
+            // A straight quote (both characters the same, also an apostrophe) closes only before the end, a space, a drop or
+            // punctuation, and opens only at the start, after a space, a drop or an opening character.
+            const next = cps[j + 1];
+            if (o === c && !(next === undefined || next === " " || next === END || next === DROP || isPunctuation(next)))
+                continue;
+            let depth = 0;
+            let drop = false;
+            let holdsEnd = false;
+            let i = j - 1;
+            for (; i >= 0; i--) {
+                const ch = cps[i];
+                if (ch === o && depth === 0) {
+                    if (o === c && !(i === 0 || cps[i - 1] === " " || cps[i - 1] === DROP || openers.has(cps[i - 1])))
+                        i = -1;
+                    break;
+                }
+                if (ch === o)
+                    depth -= 1;
+                else if (ch === c)
+                    depth += 1;
+                else if (ch === DROP)
+                    drop = true;
+                else if (ch === END)
+                    holdsEnd = true;
+                else if (!(ch === " " || isPunctuation(ch))) {
+                    i = -1;
+                    break;
+                }
+            }
+            if (i >= 0 && drop) {
+                cps.splice(i, j - i + 1, ...(holdsEnd ? [DROP, END] : [DROP]));
+                changed = true;
+            }
+        }
+    }
+    // HA-3774: a sentence a drop left only punctuation is removed whole, with its separator.
+    if (cps.every((ch) => ch === DROP || ch === END || ch === " " || isPunctuation(ch)))
+        return null;
+    // Ruling 2: each run of drop marks takes at most one adjoining space (and a , ; : it left at a start), nothing else.
+    const endsSentence = (out) => {
+        let i = out.length - 1;
+        while (i >= 0 && closers.has(out[i]))
+            i -= 1;
+        return i >= 0 && TERMINATORS.includes(out[i]);
+    };
+    const out = [];
+    for (let i = 0; i < cps.length;) {
+        if (cps[i] !== DROP) {
+            out.push(cps[i]);
+            i += 1;
+            continue;
+        }
+        let j = i;
+        while (j < cps.length && cps[j] === DROP)
+            j += 1;
+        const L = out.length > 0 ? out[out.length - 1] : undefined;
+        const R = j < cps.length ? cps[j] : undefined;
+        const atStart = L === undefined || openers.has(L);
+        if (atStart && R !== undefined && JOINERS.includes(R)) {
+            while (j < cps.length && JOINERS.includes(cps[j]))
+                j += 1;
+            if (cps[j] === " ")
+                j += 1;
+        }
+        else if (atStart && R === " ")
+            j += 1;
+        else if (R === " " && endsSentence(out))
+            j += 1;
+        else if (L === " " && (R === undefined || R === " " || R === END || ",;:.!?".includes(R) || closers.has(R)))
+            out.pop();
+        i = j;
+    }
+    return fill(out.join("")).split(END).join(end);
 }
 /**
- * The fill rule on sanitised words: each fill in `missing`, in order, drops out (its phrases longest first, then its token
- * with a comma or space that joined it), each leaving a drop mark; each token in `present` is replaced by its value in one
- * pass; any other token stays as typed. Then the drop tidy (no orphan punctuation, a capital where a drop left a sentence's
- * first word), then the tidy.
+ * The fill rule on sanitised words (vectors/fill.json states it in full). Each sentence is read on its own: each fill in
+ * `missing`, in order, drops out (its phrases longest first, then its token with a comma or space that joined it); a pair
+ * the drop emptied goes; a sentence the drop left only punctuation goes; each drop takes at most one adjoining space; each
+ * token in `present` is replaced by its value in one pass; any other token stays as typed. No letter is re-cased, and a
+ * sentence no drop touched prints byte for byte (AUDIT 120 P4, KA 1349).
  */
-function applyFills(clean, missing, present) {
-    let out = clean;
-    for (const f of missing) {
-        // HA-3774: a fill's phrases longest first (code points; equal lengths in list order), so a whole sentence goes before a part.
-        const phrases = [...(f.phrases ?? [])].sort((a, b) => [...b].length - [...a].length);
-        for (const phrase of phrases)
-            out = out.split(phrase).join(DROP);
-        const k = f.token;
-        out = out.split(", " + k).join(DROP).split(" " + k).join(DROP).split(k + " ").join(DROP).split(k).join(DROP);
+function applyFills(clean, missing, present, pairs) {
+    const kept = [];
+    for (const { sep, body } of sentencesOf(clean, new Set(pairs.map(([, c]) => c)))) {
+        const text = dropInSentence(body, missing, present, pairs);
+        if (text)
+            kept.push({ sep, text });
     }
-    if (present.size > 0) {
-        const alternatives = [...present.keys()].map((k) => k.replace(/[{}]/g, "\\$&")).join("|");
-        out = out.replace(new RegExp(alternatives, "g"), (k) => present.get(k));
-    }
-    return tidyDrops(out)
-        .replace(/ +([,.!?;:])/g, "$1")
-        .replace(/, *,/g, ",")
-        .replace(/ {2,}/g, " ")
-        .replace(/^ +| +$/g, "")
-        .replace(/^[,;:]+ */, "");
+    return kept.map((x, n) => (n === 0 ? "" : x.sep) + x.text).join("");
 }
 /**
  * The final-fallback rule (HA-3758, KA 1300; vectors/final.json states it in full): what a slot prints for one home.

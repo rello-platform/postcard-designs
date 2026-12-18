@@ -41,6 +41,36 @@
   },
   "units": "pt",
   "words": {
+    "dropPairs": [
+      [
+        "(",
+        ")"
+      ],
+      [
+        "[",
+        "]"
+      ],
+      [
+        "“",
+        "”"
+      ],
+      [
+        "‘",
+        "’"
+      ],
+      [
+        "«",
+        "»"
+      ],
+      [
+        "\"",
+        "\""
+      ],
+      [
+        "'",
+        "'"
+      ]
+    ],
     "fills": [
       {
         "key": "firstName",
@@ -64,13 +94,21 @@
       {
         "key": "agentName",
         "maxChars": 64,
+        "phrases": [
+          {
+            "replace": "Real estate agent",
+            "text": "{agent name}, real estate agent"
+          }
+        ],
         "token": "{agent name}"
       },
       {
         "key": "brokerage",
         "maxChars": 96,
         "phrases": [
-          " with {brokerage}"
+          {
+            "text": "with {brokerage}"
+          }
         ],
         "token": "{brokerage}"
       },
@@ -78,10 +116,9 @@
         "key": "licenseNumber",
         "maxChars": 32,
         "phrases": [
-          "License #{number}. ",
-          " License #{number}.",
-          "License #{number}.",
-          "License #{number}"
+          {
+            "text": "License #{number}"
+          }
         ],
         "token": "{number}"
       }

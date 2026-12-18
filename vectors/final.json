@@ -764,6 +764,224 @@
       "version": 1
     },
     {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Jane Smith. Equal Housing Opportunity."
+        ],
+        "pt": 7,
+        "text": "Jane Smith. Equal Housing Opportunity.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "A HA-3780: legal 'Jane Smith (License #{number}). Equal Housing Opportunity.', no number: no '()'",
+      "text": "Jane Smith (License #{number}). Equal Housing Opportunity.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Jane Smith (License #123). Equal Housing Opportunity."
+        ],
+        "pt": 7,
+        "text": "Jane Smith (License #123). Equal Housing Opportunity.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "A HA-3780 control: the same legal words with a number",
+      "text": "Jane Smith (License #{number}). Equal Housing Opportunity.",
+      "values": {
+        "licenseNumber": "123"
+      },
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home is ready."
+        ],
+        "pt": 45,
+        "text": "Your home is ready.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "A HA-3780: headline 'Your home ({zip}) is ready.', no zip: no '()'",
+      "text": "Your home ({zip}) is ready.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home (84121) is",
+          "ready."
+        ],
+        "pt": 45,
+        "text": "Your home (84121) is ready.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "A HA-3780 control: the same headline with a zip",
+      "text": "Your home ({zip}) is ready.",
+      "values": {
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi. Call me."
+        ],
+        "pt": 15,
+        "text": "Hi. Call me.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "A HA-3780: note 'Hi. “{first name}.” Call me.', no first name: no quoted '.'",
+      "text": "Hi. “{first name}.” Call me.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi. “Testfirst.” Call me."
+        ],
+        "pt": 15,
+        "text": "Hi. “Testfirst.” Call me.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "A HA-3780 control: the same note with a first name",
+      "text": "Hi. “{first name}.” Call me.",
+      "values": {
+        "firstName": "Testfirst"
+      },
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Call me () today."
+        ],
+        "pt": 15,
+        "text": "Call me () today.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "sphere",
+      "name": "A HA-3780 control: a typed '()' with no fill in it prints as typed",
+      "text": "Call me () today, {first name}.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "eXp Realty."
+        ],
+        "pt": 7,
+        "text": "eXp Realty.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "A HA-3781: legal 'License #{number}. eXp Realty.', no number: 'eXp Realty.' as typed",
+      "text": "License #{number}. eXp Realty.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "License #123. eXp Realty."
+        ],
+        "pt": 7,
+        "text": "License #123. eXp Realty.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "A HA-3781 control: the same legal words with a number",
+      "text": "License #{number}. eXp Realty.",
+      "values": {
+        "licenseNumber": "123"
+      },
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi. ! Bye."
+        ],
+        "pt": 7,
+        "text": "Hi. ! Bye.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "A HA-3781: legal 'Hi. License #{number}. ! Bye.', no number: the typed '!' stays",
+      "text": "Hi. License #{number}. ! Bye.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "µ test"
+        ],
+        "pt": 7,
+        "text": "µ test",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "A HA-3782: legal '{agent name}, µ test', no name: 'µ test' prints as sent (no re-casing to an unprintable capital)",
+      "text": "{agent name}, µ test",
+      "values": {},
+      "version": 1
+    },
+    {
       "entry": "B",
       "expect": {
         "dropped": [
@@ -1517,6 +1735,223 @@
         "brokerage": "Sample Ridge Realty",
         "licenseNumber": "12345678-SA00"
       },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Jane Smith. Equal Housing Opportunity."
+        ],
+        "pt": 7,
+        "text": "Jane Smith. Equal Housing Opportunity.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "B HA-3780: legal 'Jane Smith (License #{number}). Equal Housing Opportunity.', no number: no '()'",
+      "text": "Jane Smith (License #{number}). Equal Housing Opportunity.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Jane Smith (License #123). Equal Housing Opportunity."
+        ],
+        "pt": 7,
+        "text": "Jane Smith (License #123). Equal Housing Opportunity.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "B HA-3780 control: the same legal words with a number",
+      "text": "Jane Smith (License #{number}). Equal Housing Opportunity.",
+      "values": {
+        "licenseNumber": "123"
+      },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home is ready."
+        ],
+        "pt": 33,
+        "text": "Your home is ready.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "B HA-3780: headline 'Your home ({zip}) is ready.', no zip: no '()'",
+      "text": "Your home ({zip}) is ready.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home (84121) is ready."
+        ],
+        "pt": 33,
+        "text": "Your home (84121) is ready.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "B HA-3780 control: the same headline with a zip",
+      "text": "Your home ({zip}) is ready.",
+      "values": {
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi. Call me."
+        ],
+        "pt": 15,
+        "text": "Hi. Call me.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "B HA-3780: note 'Hi. “{first name}.” Call me.', no first name: no quoted '.'",
+      "text": "Hi. “{first name}.” Call me.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi. “Testfirst.” Call me."
+        ],
+        "pt": 15,
+        "text": "Hi. “Testfirst.” Call me.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "B HA-3780 control: the same note with a first name",
+      "text": "Hi. “{first name}.” Call me.",
+      "values": {
+        "firstName": "Testfirst"
+      },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Call me () today."
+        ],
+        "pt": 15,
+        "text": "Call me () today.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "sphere",
+      "name": "B HA-3780 control: a typed '()' with no fill in it prints as typed",
+      "text": "Call me () today, {first name}.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "eXp Realty."
+        ],
+        "pt": 7,
+        "text": "eXp Realty.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "B HA-3781: legal 'License #{number}. eXp Realty.', no number: 'eXp Realty.' as typed",
+      "text": "License #{number}. eXp Realty.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "License #123. eXp Realty."
+        ],
+        "pt": 7,
+        "text": "License #123. eXp Realty.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "B HA-3781 control: the same legal words with a number",
+      "text": "License #{number}. eXp Realty.",
+      "values": {
+        "licenseNumber": "123"
+      },
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi. ! Bye."
+        ],
+        "pt": 7,
+        "text": "Hi. ! Bye.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "B HA-3781: legal 'Hi. License #{number}. ! Bye.', no number: the typed '!' stays",
+      "text": "Hi. License #{number}. ! Bye.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "µ test"
+        ],
+        "pt": 7,
+        "text": "µ test",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "B HA-3782: legal '{agent name}, µ test', no name: 'µ test' prints as sent (no re-casing to an unprintable capital)",
+      "text": "{agent name}, µ test",
+      "values": {},
       "version": 1
     },
     {
@@ -2283,6 +2718,225 @@
       "version": 1
     },
     {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Jane Smith. Equal Housing Opportunity."
+        ],
+        "pt": 7,
+        "text": "Jane Smith. Equal Housing Opportunity.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "C HA-3780: legal 'Jane Smith (License #{number}). Equal Housing Opportunity.', no number: no '()'",
+      "text": "Jane Smith (License #{number}). Equal Housing Opportunity.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Jane Smith (License #123). Equal Housing Opportunity."
+        ],
+        "pt": 7,
+        "text": "Jane Smith (License #123). Equal Housing Opportunity.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "C HA-3780 control: the same legal words with a number",
+      "text": "Jane Smith (License #{number}). Equal Housing Opportunity.",
+      "values": {
+        "licenseNumber": "123"
+      },
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home is",
+          "ready."
+        ],
+        "pt": 33,
+        "text": "Your home is ready.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "C HA-3780: headline 'Your home ({zip}) is ready.', no zip: no '()'",
+      "text": "Your home ({zip}) is ready.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home (84121)",
+          "is ready."
+        ],
+        "pt": 33,
+        "text": "Your home (84121) is ready.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "C HA-3780 control: the same headline with a zip",
+      "text": "Your home ({zip}) is ready.",
+      "values": {
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi. Call me."
+        ],
+        "pt": 15,
+        "text": "Hi. Call me.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "C HA-3780: note 'Hi. “{first name}.” Call me.', no first name: no quoted '.'",
+      "text": "Hi. “{first name}.” Call me.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi. “Testfirst.” Call me."
+        ],
+        "pt": 15,
+        "text": "Hi. “Testfirst.” Call me.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "C HA-3780 control: the same note with a first name",
+      "text": "Hi. “{first name}.” Call me.",
+      "values": {
+        "firstName": "Testfirst"
+      },
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Call me () today."
+        ],
+        "pt": 15,
+        "text": "Call me () today.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "sphere",
+      "name": "C HA-3780 control: a typed '()' with no fill in it prints as typed",
+      "text": "Call me () today, {first name}.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "eXp Realty."
+        ],
+        "pt": 7,
+        "text": "eXp Realty.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "C HA-3781: legal 'License #{number}. eXp Realty.', no number: 'eXp Realty.' as typed",
+      "text": "License #{number}. eXp Realty.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "License #123. eXp Realty."
+        ],
+        "pt": 7,
+        "text": "License #123. eXp Realty.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "C HA-3781 control: the same legal words with a number",
+      "text": "License #{number}. eXp Realty.",
+      "values": {
+        "licenseNumber": "123"
+      },
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi. ! Bye."
+        ],
+        "pt": 7,
+        "text": "Hi. ! Bye.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "C HA-3781: legal 'Hi. License #{number}. ! Bye.', no number: the typed '!' stays",
+      "text": "Hi. License #{number}. ! Bye.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "µ test"
+        ],
+        "pt": 7,
+        "text": "µ test",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "C HA-3782: legal '{agent name}, µ test', no name: 'µ test' prints as sent (no re-casing to an unprintable capital)",
+      "text": "{agent name}, µ test",
+      "values": {},
+      "version": 1
+    },
+    {
       "entry": "D",
       "expect": {
         "dropped": [
@@ -3043,6 +3697,224 @@
         "brokerage": "Sample Ridge Realty",
         "licenseNumber": "12345678-SA00"
       },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Jane Smith. Equal Housing Opportunity."
+        ],
+        "pt": 7,
+        "text": "Jane Smith. Equal Housing Opportunity.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "D HA-3780: legal 'Jane Smith (License #{number}). Equal Housing Opportunity.', no number: no '()'",
+      "text": "Jane Smith (License #{number}). Equal Housing Opportunity.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Jane Smith (License #123). Equal Housing Opportunity."
+        ],
+        "pt": 7,
+        "text": "Jane Smith (License #123). Equal Housing Opportunity.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "D HA-3780 control: the same legal words with a number",
+      "text": "Jane Smith (License #{number}). Equal Housing Opportunity.",
+      "values": {
+        "licenseNumber": "123"
+      },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home is ready."
+        ],
+        "pt": 45,
+        "text": "Your home is ready.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "D HA-3780: headline 'Your home ({zip}) is ready.', no zip: no '()'",
+      "text": "Your home ({zip}) is ready.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home (84121) is",
+          "ready."
+        ],
+        "pt": 45,
+        "text": "Your home (84121) is ready.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "headline",
+      "kind": "sphere",
+      "name": "D HA-3780 control: the same headline with a zip",
+      "text": "Your home ({zip}) is ready.",
+      "values": {
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi. Call me."
+        ],
+        "pt": 15,
+        "text": "Hi. Call me.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "D HA-3780: note 'Hi. “{first name}.” Call me.', no first name: no quoted '.'",
+      "text": "Hi. “{first name}.” Call me.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi. “Testfirst.” Call me."
+        ],
+        "pt": 15,
+        "text": "Hi. “Testfirst.” Call me.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "D HA-3780 control: the same note with a first name",
+      "text": "Hi. “{first name}.” Call me.",
+      "values": {
+        "firstName": "Testfirst"
+      },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Call me () today."
+        ],
+        "pt": 15,
+        "text": "Call me () today.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "sphere",
+      "name": "D HA-3780 control: a typed '()' with no fill in it prints as typed",
+      "text": "Call me () today, {first name}.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "eXp Realty."
+        ],
+        "pt": 7,
+        "text": "eXp Realty.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "D HA-3781: legal 'License #{number}. eXp Realty.', no number: 'eXp Realty.' as typed",
+      "text": "License #{number}. eXp Realty.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "License #123. eXp Realty."
+        ],
+        "pt": 7,
+        "text": "License #123. eXp Realty.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "D HA-3781 control: the same legal words with a number",
+      "text": "License #{number}. eXp Realty.",
+      "values": {
+        "licenseNumber": "123"
+      },
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi. ! Bye."
+        ],
+        "pt": 7,
+        "text": "Hi. ! Bye.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "D HA-3781: legal 'Hi. License #{number}. ! Bye.', no number: the typed '!' stays",
+      "text": "Hi. License #{number}. ! Bye.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "µ test"
+        ],
+        "pt": 7,
+        "text": "µ test",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "D HA-3782: legal '{agent name}, µ test', no name: 'µ test' prints as sent (no re-casing to an unprintable capital)",
+      "text": "{agent name}, µ test",
+      "values": {},
       "version": 1
     }
   ]

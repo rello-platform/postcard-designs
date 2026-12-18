@@ -171,20 +171,35 @@ export interface Tokens {
      * proves it fits; vectors/fit.json shows n + 1 does not.
      */
     legalMaxChars: number;
+    /**
+     * The bracket and quote pairs [open, close] a drop may leave empty (AUDIT 120 P4, KA 1349 ruling 3): in the drop's own
+     * sentence, a pair left holding only spaces and punctuation goes with what it holds; a typed pair with no drop in it is
+     * never touched. A sentence end is recognised after their closing characters.
+     */
+    dropPairs: Array<[string, string]>;
   };
 }
 
 /**
  * A fill: its token, the value's key, its cap (countChars) and an optional pattern. `phrases` are exact text holding the
- * token that drops with it when it has no value, tried in order, every occurrence ("License #{number}. "), before the
- * token's own rule (its joining comma or space).
+ * token that drops with it when it has no value, longest first, before the token's own rule. A phrase drops by the token's
+ * rule (with a ", " or a space that joined it), every occurrence ("License #{number}"); a phrase with `replace` is instead
+ * replaced by that text, only where a sentence starts with it: the default's own casing, as data, since the rule never
+ * re-cases ("{agent name}, real estate agent" -> "Real estate agent"; AUDIT 120 P4, KA 1349 ruling 1). No phrase holds
+ * . ! ? or starts or ends with a space (ruling 2: a drop never crosses its sentence).
  */
+export interface FillPhrase {
+  text: string;
+  replace?: string;
+}
+
+/** A fill; its phrases are FillPhrase (above). */
 export interface Fill {
   token: string;
   key: FillKey;
   maxChars: number;
   pattern?: string;
-  phrases?: string[];
+  phrases?: FillPhrase[];
 }
 
 export type FillKey = "firstName" | "street" | "zip" | "agentName" | "brokerage" | "licenseNumber";
