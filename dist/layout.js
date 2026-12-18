@@ -1,6 +1,10 @@
 // layoutPoints: an entry resolved for drawing (the designer's preview; Report-Engine draws from the same numbers).
 import { resolveColour } from "./validate.js";
-export function layoutWith(e, colourSetId, tokens) {
+export function layoutWith(e, colourSetId, tokens, options = {}) {
+    const eho = options.equalHousingLogo;
+    if (eho !== undefined && typeof eho !== "boolean")
+        throw new Error(`layoutPoints: equalHousingLogo must be true or false, not ${JSON.stringify(eho)}`);
+    const shown = (l) => !(l.type === "mark" && eho === false);
     const set = colourSetId === undefined ? e.colourSets[0] : e.colourSets.find((c) => c.id === colourSetId);
     if (!set)
         throw new Error(`${e.id}@${e.version} has no colour set ${JSON.stringify(colourSetId)} (it has ${e.colourSets.map((c) => c.id).join(", ")})`);
@@ -21,7 +25,7 @@ export function layoutWith(e, colourSetId, tokens) {
             return copy;
         }
         copy.drawRect = extend(copy.rect, "bleed" in copy ? copy.bleed : false);
-        if (copy.type === "fill" || copy.type === "text" || copy.type === "sender")
+        if (copy.type === "fill" || copy.type === "text" || copy.type === "sender" || copy.type === "mark")
             copy.colour = resolveColour(copy.colour, set);
         if (copy.type === "photo" && e.photoSlot.mode !== "none")
             copy.fallbackColour = resolveColour(e.photoSlot.fallbackColour, set);
@@ -33,8 +37,8 @@ export function layoutWith(e, colourSetId, tokens) {
         bleed: g.bleed,
         safe: { x: g.safeInset, y: g.safeInset, w: g.trimW - 2 * g.safeInset, h: g.trimH - 2 * g.safeInset },
         colourSet: { ...set },
-        front: e.front.layers.map(resolve),
-        back: e.back.layers.map(resolve),
+        front: e.front.layers.filter(shown).map(resolve),
+        back: e.back.layers.filter(shown).map(resolve),
         noArtZones: { back: tokens.noArtZones.back.map((z) => ({ ...z.rect })) },
     };
 }

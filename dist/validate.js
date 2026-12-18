@@ -1,7 +1,7 @@
 // The catalogue's rules (RE-36 §4.1, §6 U-1 tests 1-7). loadCatalogue() runs every one of them, so no consumer can load a
 // catalogue that breaks one; the tests run them on the catalogue and on broken fixtures.
 import { canonicalJson } from "./canonical.js";
-import { fitTextWith } from "./fit.js";
+import { fitTextWith, worstCaseText } from "./fit.js";
 import { sha256Hex } from "./sha256.js";
 import { checkWordsWith, fillWordsWith } from "./words.js";
 // ── small helpers ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -59,6 +59,7 @@ const LAYER_KEYS = {
     text: { required: ["type", "id", "slot", "rect", "font", "colour", "maxPt", "minPt", "lineHeight", "maxLines"], optional: ["maxChars", "template"] },
     qr: { required: ["type", "id", "rect", "tile", "caption"], optional: [] },
     sender: { required: ["type", "id", "content", "rect", "font", "colour", "maxPt", "minPt", "lineHeight", "maxLines"], optional: [] },
+    mark: { required: ["type", "id", "mark", "rect", "colour"], optional: [] },
 };
 const ENTRY_KEYS = ["id", "key", "name", "version", "cardTokens", "description", "photoSlot", "colourSets", "front", "back", "defaults"];
 const FONTS = ["display", "text", "textBold"];
@@ -234,6 +235,11 @@ function schema(e, where) {
                 if (l.slot !== "credit" && "template" in l)
                     out.push(`${p} (${String(l.slot)}) takes no template`);
             }
+            if (t === "mark") {
+                if (l.mark !== "equalHousing")
+                    out.push(`${p}.mark must be equalHousing`);
+                colour(l.colour, `${p}.colour`);
+            }
             if (t === "sender") {
                 sized(l, p);
                 if (!["nameAndBrokerage", "contact"].includes(l.content))
@@ -285,6 +291,9 @@ function schema(e, where) {
     for (const s of ["note", "credit", "legal"])
         exactly("front", `${s} text layer`, 0, slot(s));
     exactly("front", "contact sender layer", 0, (l) => l.type === "sender" && l.content === "contact");
+    // The Equal Housing mark (RO-5): on the message side only. Every entry says where it goes; the agent may turn it off.
+    exactly("front", "equalHousing mark layer", 0, (l) => l.type === "mark");
+    exactly("back", "equalHousing mark layer", 1, (l) => l.type === "mark");
     exactly("back", "note text layer", 1, slot("note"));
     exactly("back", "legal text layer", 1, slot("legal"));
     exactly("back", "contact sender layer", 1, (l) => l.type === "sender" && l.content === "contact");
@@ -336,6 +345,15 @@ function rules(e, tokens, fonts) {
             // (5) the QR code.
             if (l.type === "qr")
                 qr(l, i, layers, w, add, tokens);
+            // The Equal Housing mark never sits on words (RO-5): with it on, the legal words and the rest print around it; with
+            // it off, nothing moves. It is no background for any rule, so the layout without it is valid whenever this one is.
+            if (l.type === "mark") {
+                for (const o of layers) {
+                    const r = o.type === "qr" ? o.tile.rect : o.type === "text" || o.type === "sender" ? o.rect : null;
+                    if (r && intersects(l.rect, r))
+                        add("mark_on_words", w, `${w} overlaps ${side} ${o.id}: the mark never sits on words`);
+                }
+            }
             // (6) the safe inset, the trim, the no-art zones.
             const r = l.type === "qr" ? l.tile.rect : l.rect;
             const bleed = "bleed" in l && l.bleed;
@@ -363,7 +381,7 @@ function rules(e, tokens, fonts) {
                         add("contrast", `${side} ${l.id} caption (${set.id})`, `the caption ${c} on its tile ${bg} is below ${tokens.contrast.minRatio}:1`);
                     return;
                 }
-                if (l.type !== "text" && l.type !== "sender")
+                if (l.type !== "text" && l.type !== "sender" && l.type !== "mark")
                     return;
                 const ink = resolveColour(l.colour, set);
                 for (const bg of backgroundsUnder(e, layers, i, l.rect, set, tokens)) {
@@ -373,6 +391,22 @@ function rules(e, tokens, fonts) {
                 }
             });
         }
+    }
+    // The legal words (RO-5, RE-37): LEGAL_MAX_CHARS fits this entry's legal slot in the worst case, and the legal default is
+    // valid and fits with every fill missing (the floor of printedWords' legal fallback).
+    const legalSlot = [...e.front.layers, ...e.back.layers].find((l) => l.type === "text" && l.slot === "legal");
+    if (legalSlot) {
+        const n = tokens.words.legalMaxChars;
+        const f = fitTextWith(legalSlot, worstCaseText(n), fonts);
+        if (!(isPosInt(n) && f.fits && f.pt >= tokens.type.minPt)) {
+            add("legal_max_chars", "legal", `legal words of ${n} characters (the worst case) do not fit this entry's legal slot at ${tokens.type.minPt} pt or more`);
+        }
+        const r = checkWordsWith(e, "legal", tokens.words.legalDefault, tokens, fonts);
+        const bare = fillWordsWith(tokens.words.legalDefault, {}, tokens.words, tokens.words.legalFills);
+        if (!r.ok)
+            add("default_words", "legal", r.problems.map((p) => p.message).join(" "));
+        else if (bare === "" || !fitTextWith(legalSlot, bare, fonts).fits)
+            add("default_words", "legal", "the default legal words are empty or do not fit with every fill missing");
     }
     // Each entry's default words pass the word rules and fit their slots (with every fill dropped out).
     for (const kind of ["farm", "sphere"]) {

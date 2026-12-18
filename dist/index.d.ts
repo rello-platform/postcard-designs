@@ -1,9 +1,9 @@
 import { type Fit } from "./fit.js";
-import { type Layout } from "./layout.js";
-import { type PrintedWords, type WordCheck } from "./words.js";
+import { type Layout, type LayoutOptions } from "./layout.js";
+import { type PrintedWords, type WordCheck, type WordField } from "./words.js";
 import type { DesignEntry, FillValues, SenderLayer, TextLayer } from "./types.js";
 export type * from "./types.js";
-export type { Fit, Layout, PrintedWords, WordCheck };
+export type { Fit, Layout, LayoutOptions, PrintedWords, WordCheck, WordField };
 export type { ResolvedLayer } from "./layout.js";
 export type { WordProblem } from "./words.js";
 export { CatalogueError, loadCatalogue } from "./catalogue.js";
@@ -11,6 +11,14 @@ export { canonicalJson, prettyJson } from "./canonical.js";
 export { sha256Hex } from "./sha256.js";
 export { countChars } from "./words.js";
 export { contrastRatio, insideRounded, lockHistoryProblems, lockProblems, publishedFiles, retiredHistoryProblems, retiredProblems, validateEntry } from "./validate.js";
+/**
+ * The one limit on an agent's legal words (RO-5, RE-37), in countChars: the largest count whose worst-case string fits every
+ * entry's legal slot at 6 pt or more (vectors/fit.json shows it fits, and that one more does not). Rello counts against it
+ * live on screen and on save.
+ */
+export declare const LEGAL_MAX_CHARS: number;
+/** The legal words a new agent starts with (RO-5, Kelly 2026-12-18), with the agent's fills. The agent may change or clear them. */
+export declare const LEGAL_DEFAULT: string;
 /** One published entry, or null when this catalogue has no (id, version). */
 export declare function entry(id: string, version: number): DesignEntry | null;
 /**
@@ -23,21 +31,28 @@ export declare function isSelectable(e: DesignEntry, retired?: readonly string[]
 export declare function entrySha256(e: DesignEntry): string;
 /** The sanitising rule (§4.3): what Rello saves and Report-Engine draws. */
 export declare function sanitize(text: string): string;
-/** Check an agent's headline or note for an entry's slot (§4.3). Refuses only: empty, too long, an unknown fill, a character the font can't print, lender words. */
-export declare function checkWords(e: DesignEntry, field: "headline" | "note", text: string): WordCheck;
-/** Apply the fills for one home; a fill with no value drops out (§4.3). */
-export declare function fillWords(text: string, values: FillValues): string;
+/**
+ * Check an agent's headline, note or legal words for an entry's slot (§4.3, RO-5). Refuses only: empty (not the legal words,
+ * which may be cleared), a line break in a headline, too long, an unknown fill, a stray brace, a character the font can't
+ * print, lender words (not in the legal words; HA-3772: also as the words would print with any of their fills missing).
+ */
+export declare function checkWords(e: DesignEntry, field: WordField, text: string): WordCheck;
+/**
+ * Apply the fills; a fill with no value drops out (§4.3), with its phrases. The headline and note take the home's fills
+ * (the default); the legal words take the agent's (`field` "legal": {agent name}, {brokerage}, {number}).
+ */
+export declare function fillWords(text: string, values: FillValues, field?: WordField): string;
 /** The lender words' case-fold (tokens.words.lenderFold): what checkWords matches lenderPhrases against, after sanitising. */
 export declare function lenderFold(text: string): string;
 /**
  * What a slot prints for one home (§4.3 at render, HA-3758): the agent's words with the fills that can print, or the entry's
  * default for the mailing's kind with every fill missing. Never refuses a card; `words` is Report-Engine's render fact.
  */
-export declare function printedWords(e: DesignEntry, kind: "farm" | "sphere", field: "headline" | "note", text: string, values: FillValues): PrintedWords;
+export declare function printedWords(e: DesignEntry, kind: "farm" | "sphere", field: WordField, text: string, values: FillValues): PrintedWords;
 /** The largest size from maxPt down to minPt (0.5 pt steps) at which the words fit the layer, and its lines. Never throws on words: a glyph the font lacks is { fits: false, reason: "cannot_print" }. */
 export declare function fitText(layer: TextLayer | SenderLayer | {
     type: string;
 }, text: string): Fit;
-/** The entry resolved for drawing with a colour set (the first when none is named). */
-export declare function layoutPoints(e: DesignEntry, colourSetId?: string): Layout;
+/** The entry resolved for drawing with a colour set (the first when none is named); `{ equalHousingLogo: false }` leaves the mark out. */
+export declare function layoutPoints(e: DesignEntry, colourSetId?: string, options?: LayoutOptions): Layout;
 //# sourceMappingURL=index.d.ts.map

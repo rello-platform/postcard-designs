@@ -59,6 +59,33 @@
         "token": "{zip}"
       }
     ],
+    "legalDefault": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+    "legalFills": [
+      {
+        "key": "agentName",
+        "maxChars": 64,
+        "token": "{agent name}"
+      },
+      {
+        "key": "brokerage",
+        "maxChars": 96,
+        "phrases": [
+          " with {brokerage}"
+        ],
+        "token": "{brokerage}"
+      },
+      {
+        "key": "licenseNumber",
+        "maxChars": 32,
+        "phrases": [
+          "License #{number}. ",
+          " License #{number}.",
+          "License #{number}"
+        ],
+        "token": "{number}"
+      }
+    ],
+    "legalMaxChars": 575,
     "lenderFold": [
       [
         65,

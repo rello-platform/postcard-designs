@@ -86,7 +86,19 @@ export interface SenderLayer extends SizedText {
     id: string;
     content: "nameAndBrokerage" | "contact";
 }
-export type Layer = FillLayer | PhotoLayer | FadeLayer | TextLayer | QrLayer | SenderLayer;
+/**
+ * The Equal Housing house mark (RO-5): the house only, no lettering in it (the words are in the legal text, so nothing
+ * prints under 6 pt). The renderer draws it in `rect` in `colour`; the agent turns it off with `equalHousingLogo: false`,
+ * and nothing else moves.
+ */
+export interface MarkLayer {
+    type: "mark";
+    id: string;
+    mark: "equalHousing";
+    rect: Rect;
+    colour: Colour;
+}
+export type Layer = FillLayer | PhotoLayer | FadeLayer | TextLayer | QrLayer | SenderLayer | MarkLayer;
 export type LayerType = Layer["type"];
 export interface ColourSet {
     id: string;
@@ -175,15 +187,33 @@ export interface Tokens {
         /** Code-point ranges [lo, hi] that are a typed line break: refused in a headline (one line as typed), a space in a note. */
         lineBreaks: Array<[number, number]>;
         lenderSource: string;
-        fills: Array<{
-            token: string;
-            key: FillKey;
-            maxChars: number;
-            pattern?: string;
-        }>;
+        /** The home's fills, in the headline and the note. */
+        fills: Fill[];
+        /** The agent's fills, in the legal words only (RO-5, RE-37). */
+        legalFills: Fill[];
+        /** The legal words a new agent starts with (RO-5, Kelly 2026-12-18); the agent may change or clear them. */
+        legalDefault: string;
+        /**
+         * The one limit on the legal words: the largest countChars whose worst-case string (vectors/fit.json: the first n
+         * characters of "Mmm wow Mmm wow ...", a final space made "M") fits every entry's legal slot at >= 6 pt. The validator
+         * proves it fits; vectors/fit.json shows n + 1 does not.
+         */
+        legalMaxChars: number;
     };
 }
-export type FillKey = "firstName" | "street" | "zip";
+/**
+ * A fill: its token, the value's key, its cap (countChars) and an optional pattern. `phrases` are exact text holding the
+ * token that drops with it when it has no value, tried in order, every occurrence ("License #{number}. "), before the
+ * token's own rule (its joining comma or space).
+ */
+export interface Fill {
+    token: string;
+    key: FillKey;
+    maxChars: number;
+    pattern?: string;
+    phrases?: string[];
+}
+export type FillKey = "firstName" | "street" | "zip" | "agentName" | "brokerage" | "licenseNumber";
 export type FillValues = Partial<Record<FillKey, string | null | undefined>>;
 export interface FontFace {
     family: string;

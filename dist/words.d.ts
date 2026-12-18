@@ -1,4 +1,4 @@
-import type { DesignEntry, FillKey, FillValues, Fonts, Tokens } from "./types.js";
+import type { DesignEntry, Fill, FillKey, FillValues, Fonts, Tokens } from "./types.js";
 /** Unicode code points after NFC (an emoji is 1; "e" + a combining accent is 1). */
 export declare function countChars(text: string): number;
 /**
@@ -26,17 +26,30 @@ export interface WordCheck {
     text: string;
     problems: WordProblem[];
 }
-export declare function checkWordsWith(entry: DesignEntry, field: "headline" | "note", text: string, tokens: Tokens, fonts: Fonts): WordCheck;
-export declare function fillWordsWith(text: string, values: FillValues, words: Tokens["words"]): string;
+/** The agent's fields: the picture side's headline, the message side's note, and the message side's legal words (RO-5). */
+export type WordField = "headline" | "note" | "legal";
+/** The fills a field may use: the agent's in the legal words, the home's in the headline and the note. */
+export declare function fillsFor(field: WordField, words: Tokens["words"]): Fill[];
+/**
+ * Checks an agent's words for a slot. The legal words (RO-5, RE-37) are checked as the note is, except: cleared words are
+ * valid (they print no legal line); the limit is tokens.words.legalMaxChars; the fills are the agent's; and words are never
+ * refused for what they say (no lender-words check).
+ */
+export declare function checkWordsWith(entry: DesignEntry, field: WordField, text: string, tokens: Tokens, fonts: Fonts): WordCheck;
+export declare function fillWordsWith(text: string, values: FillValues, words: Tokens["words"], fills?: Fill[]): string;
 export interface PrintedWords {
-    /** The words printed in the slot. */
+    /** The words printed in the slot; "" only for cleared legal words, which print no legal line. */
     text: string;
-    pt: number;
+    /** null only when nothing prints (cleared legal words). */
+    pt: number | null;
     lines: string[];
     /** Report-Engine's render fact: the agent's words (with fills), or the entry's default. */
     words: "as_sent" | "default_used";
-    /** Why the default was used: the words were refused by checkWords, were empty after the fills, or fit at no size. */
-    why: null | "refused" | "empty" | "does_not_fit";
+    /**
+     * Why the default was used: the words were refused by checkWords, were empty after the fills, held lender words after the
+     * fills (HA-3772; not in the legal words), or fit at no size.
+     */
+    why: null | "refused" | "empty" | "lender_words" | "does_not_fit";
     /** Fills in the words whose value could not print in this slot, dropped as if missing (rule 2), in tokens order. */
     dropped: Array<{
         key: FillKey;
@@ -49,9 +62,13 @@ export interface PrintedWords {
  *   2. Each fill whose token is in the words and whose value is a value (fillWords' own rule) is tested in the slot's font:
  *      a value with a code point the font lacks ("cannot_print"), or with a word wider than the slot at minPt
  *      ("too_wide"), is dropped as if missing, and the fill rule re-reads the sentence without it.
- *   3. Words empty after the fills (a field that is only a token, rule 4), or that fit at no size, print the entry's
- *      default for the mailing's kind with every fill missing. The validator proves that is not empty and fits.
+ *   3. Words empty after the fills (a field that is only a token, rule 4), that hold lender words after the fills (HA-3772),
+ *      or that fit at no size, print the entry's default for the mailing's kind with every fill missing. The validator
+ *      proves that is not empty and fits.
+ * The legal words (RO-5, RE-37) differ in three ways: cleared words print nothing (text "", pt null, no lines); there is
+ * no lender-words check; and their default is tokens.words.legalDefault, filled by steps 2-3 with the same values (the
+ * agent's name and licence stay), or with every fill missing if that does not fit (the validator proves this one fits).
  * Nothing here holds a card: there is always something to print.
  */
-export declare function printedWordsWith(entry: DesignEntry, kind: "farm" | "sphere", field: "headline" | "note", text: string, values: FillValues, tokens: Tokens, fonts: Fonts): PrintedWords;
+export declare function printedWordsWith(entry: DesignEntry, kind: "farm" | "sphere", field: WordField, text: string, values: FillValues, tokens: Tokens, fonts: Fonts): PrintedWords;
 //# sourceMappingURL=words.d.ts.map

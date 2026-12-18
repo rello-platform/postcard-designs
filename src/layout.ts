@@ -6,7 +6,7 @@ import type { ColourSet, DesignEntry, Layer, Rect, Tokens } from "./types.js";
 export type ResolvedLayer = Layer & {
   /** The rect to draw: the layer's rect, with each edge on the trim edge pushed out to the bleed edge when bleed is true. */
   drawRect: Rect;
-  /** Fill, text and sender: the colour with any @reference resolved. */
+  /** Fill, text, sender and mark: the colour with any @reference resolved. */
   colour?: string;
   /** Photo: the colour printed when the photo is left out. */
   fallbackColour?: string;
@@ -23,7 +23,15 @@ export interface Layout {
   noArtZones: { back: Rect[] };
 }
 
-export function layoutWith(e: DesignEntry, colourSetId: string | undefined, tokens: Tokens): Layout {
+/** The agent's layout choices. `equalHousingLogo` (default true): false leaves the Equal Housing mark out; nothing else moves. */
+export interface LayoutOptions {
+  equalHousingLogo?: boolean;
+}
+
+export function layoutWith(e: DesignEntry, colourSetId: string | undefined, tokens: Tokens, options: LayoutOptions = {}): Layout {
+  const eho = options.equalHousingLogo;
+  if (eho !== undefined && typeof eho !== "boolean") throw new Error(`layoutPoints: equalHousingLogo must be true or false, not ${JSON.stringify(eho)}`);
+  const shown = (l: Layer) => !(l.type === "mark" && eho === false);
   const set = colourSetId === undefined ? e.colourSets[0] : e.colourSets.find((c) => c.id === colourSetId);
   if (!set) throw new Error(`${e.id}@${e.version} has no colour set ${JSON.stringify(colourSetId)} (it has ${e.colourSets.map((c) => c.id).join(", ")})`);
   const g = tokens.geometry;
@@ -42,7 +50,7 @@ export function layoutWith(e: DesignEntry, colourSetId: string | undefined, toke
       return copy;
     }
     copy.drawRect = extend(copy.rect, "bleed" in copy ? copy.bleed : false);
-    if (copy.type === "fill" || copy.type === "text" || copy.type === "sender") copy.colour = resolveColour(copy.colour, set);
+    if (copy.type === "fill" || copy.type === "text" || copy.type === "sender" || copy.type === "mark") copy.colour = resolveColour(copy.colour, set);
     if (copy.type === "photo" && e.photoSlot.mode !== "none") copy.fallbackColour = resolveColour(e.photoSlot.fallbackColour, set);
     return copy;
   };
@@ -52,8 +60,8 @@ export function layoutWith(e: DesignEntry, colourSetId: string | undefined, toke
     bleed: g.bleed,
     safe: { x: g.safeInset, y: g.safeInset, w: g.trimW - 2 * g.safeInset, h: g.trimH - 2 * g.safeInset },
     colourSet: { ...set },
-    front: e.front.layers.map(resolve),
-    back: e.back.layers.map(resolve),
+    front: e.front.layers.filter(shown).map(resolve),
+    back: e.back.layers.filter(shown).map(resolve),
     noArtZones: { back: tokens.noArtZones.back.map((z) => ({ ...z.rect })) },
   };
 }

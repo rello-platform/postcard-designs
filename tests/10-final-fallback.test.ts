@@ -9,7 +9,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { fillWords, fitText, loadCatalogue, printedWords, validateEntry } from "../src/index.js";
+import { checkWords, fillWords, fitText, loadCatalogue, printedWords, validateEntry } from "../src/index.js";
 import type { DesignEntry, FillValues } from "../src/types.js";
 import { codes, disk, entryFromDisk, layerOf, readJson, ROOT } from "./helpers.js";
 
@@ -18,15 +18,15 @@ interface FinalCase {
   entry: string;
   version: number;
   kind: "farm" | "sphere";
-  field: "headline" | "note";
+  field: "headline" | "note" | "legal";
   text: string;
   values: FillValues;
   expect: {
     text: string;
-    pt: number;
+    pt: number | null;
     lines: string[];
     words: "as_sent" | "default_used";
-    why: null | "refused" | "empty" | "does_not_fit";
+    why: null | "refused" | "empty" | "does_not_fit" | "lender_words";
     dropped: Array<{ key: string; reason: string }>;
   };
 }
@@ -66,13 +66,14 @@ describe("(HA-3758) the final fallback", () => {
       });
   });
 
-  it("every default_used answer is the entry's default with every fill missing, and it fits its slot", () => {
+  it("every default_used answer is the entry's default with every fill missing, and it fits its slot (headline and note)", () => {
     expect(cases.length).toBeGreaterThan(0);
-    for (const c of cases.filter((x) => x.expect.words === "default_used")) {
+    for (const c of cases.filter((x) => x.expect.words === "default_used" && x.field !== "legal")) {
       const e = byId(c.entry, c.version);
-      const want = fillWords(e.defaults[c.kind][c.field], {});
+      const field = c.field as "headline" | "note";
+      const want = fillWords(e.defaults[c.kind][field], {});
       expect(c.expect.text, c.name).toBe(want);
-      const f = fitText(layerOf(e, c.field), want);
+      const f = fitText(layerOf(e, field), want);
       expect(f.fits && want !== "", c.name).toBe(true);
       expect([c.expect.pt, c.expect.lines], c.name).toEqual([f.pt, f.lines]);
     }
@@ -95,6 +96,40 @@ describe("(HA-3758) the final fallback", () => {
       const r = printedWords(e, "sphere", "headline", "{street}", {});
       expect([r.words, r.why, r.text], e.id).toEqual(["default_used", "empty", fillWords(e.defaults.sphere.headline, {})]);
     }
+  });
+
+  it("HA-3772 (1): words that turn into lender words when a fill drops out are refused as typed (every subset of their fills)", () => {
+    const A = byId("A");
+    // "NM{first name}LS" with no first name prints "NMLS" (AUDIT 120 P2's probe).
+    for (const [field, text, phrase] of [
+      ["note", "Call NM{first name}LS today.", "nmls"],
+      ["note", "Ask your loan {street} officer.", "loan officer"],
+      ["headline", "Local {zip} lender", "local lender"],
+      ["note", "A commitment {first name} to {zip} lend.", "commitment to lend"],
+      ["note", "A commitment {first name} to lend.", "commitment to lend"],
+    ] as const) {
+      const r = checkWords(A, field, text);
+      expect(r.problems.map((p) => [p.code, p.detail]), text).toEqual([["lender_words", phrase]]);
+    }
+    // Only the drop rule's own outputs are read: a token kept in place never joins letters.
+    expect(checkWords(A, "note", "Hi {first name}, the {zip} market at {street}.").ok).toBe(true);
+    expect(checkWords(A, "note", "NM {first name} and LS").ok).toBe(true);
+  });
+
+  it("HA-3772 (2): a lender phrase made by a value at render prints the default with every fill missing", () => {
+    const A = byId("A");
+    const p = printedWords(A, "farm", "note", "Call NM{first name} today.", { firstName: "LS" });
+    expect([p.text, p.words, p.why]).toEqual([fillWords(A.defaults.farm.note, {}), "default_used", "lender_words"]);
+    const q = printedWords(A, "sphere", "headline", "{first name}, see your page", { firstName: "Loan Officer" });
+    expect([q.words, q.why]).toEqual(["default_used", "lender_words"]);
+    const ok = printedWords(A, "farm", "note", "Call NM{first name} today.", { firstName: "Testfirst" });
+    expect([ok.text, ok.words]).toEqual(["Call NMTestfirst today.", "as_sent"]);
+  });
+
+  it("HA-3772: final.json and sanitize.json carry both rules, from the Python reference", () => {
+    expect(cases.filter((c) => c.expect.why === "lender_words").length).toBeGreaterThanOrEqual(4);
+    const san = readJson<{ checkWords: Array<{ name: string; problems: Array<{ code: string }> }> }>("vectors/sanitize.json");
+    expect(san.checkWords.filter((c) => c.name.startsWith("HA-3772") && c.problems.some((p) => p.code === "lender_words")).length).toBeGreaterThanOrEqual(3);
   });
 
   it("the validator refuses a default that is empty with every fill missing (the floor rule (3) stands on)", () => {

@@ -33,7 +33,8 @@ The repo is public, so a `github:` install needs no token. `dist/` is committed,
 ```ts
 import {
   loadCatalogue, entry, entrySha256,          // the data, checked: every rule below, and every entry against the lock
-  checkWords, sanitize, fillWords, countChars, // the agent's words (§4.3)
+  checkWords, sanitize, fillWords, countChars, // the agent's words (§4.3): headline, note and legal
+  LEGAL_MAX_CHARS, LEGAL_DEFAULT,              // the legal words' one limit and their default (RO-5, RE-37)
   lenderFold,                                  // the lender words' case-fold (tokens.words.lenderFold)
   printedWords,                                // what a slot prints for one home: the final fallback (HA-3758)
   isSelectable,                                // whether the picker offers an entry (catalogue/retired.v1.json)
@@ -49,6 +50,9 @@ const fit = fitText(layoutPoints(a!).front.find((l) => l.id === "headline")!, fi
 // At render, one call does the whole rule, and never refuses a card:
 const out = printedWords(a!, "farm", "headline", savedHeadline, { firstName, street, zip });
 // { text, pt, lines, words: "as_sent" | "default_used", why, dropped: [{ key, reason }] }
+// The agent's legal words, with the agent's fills; "" prints no legal line. The mark is an on/off:
+const legal = printedWords(a!, "farm", "legal", savedLegal ?? LEGAL_DEFAULT, { agentName, brokerage, licenseNumber });
+const drawn = layoutPoints(a!, undefined, { equalHousingLogo: false }); // the same layout without the mark
 ```
 
 `loadCatalogue()` throws `CatalogueError` if any rule fails. The package's own tests make that impossible for a released
@@ -71,6 +75,7 @@ when drawn (`layoutPoints` gives the `drawRect`).
 | `text` | a slot: `headline`, `note`, `credit` or `legal` |
 | `qr` | the code on a white tile, with a caption |
 | `sender` | the agent's name and brokerage, or the contact lines |
+| `mark` | the Equal Housing house mark (the house only, no lettering), message side, beside the legal words; the agent may turn it off |
 
 Layers draw in list order. **A new design is a new entry, never new code.**
 
@@ -88,9 +93,11 @@ What every entry must meet (`validateEntry`, run by `loadCatalogue`):
    most half the tile's short side. v1's tiles keep the mockup's 9 pt corners with a 17 pt margin round the 72 pt code
    (the corner needs 13.71 + 9 x (1 - 1/sqrt 2) = 16.35 pt).
 5. **Placement.** Every non-bleed layer is inside the safe inset. Every bleed layer is on the trim. Nothing on the message
-   side touches Stannp's address and indicia box.
-6. **Contrast.** Each colour set's ink against its background is at least 4.5:1. So is every text colour against each
-   solid colour it can land on: a fill, a photo's fallback colour (the photo may be left out), or the white card stock.
+   side touches Stannp's address and indicia box. The Equal Housing mark is on the message side only, and touches no
+   words (`mark_on_words`): turned off, nothing moves, and since nothing is placed or coloured by it, the layout without
+   it is valid whenever the layout with it is (a test validates both).
+6. **Contrast.** Each colour set's ink against its background is at least 4.5:1. So is every text and mark colour against
+   each solid colour it can land on: a fill, a photo's fallback colour (the photo may be left out), or the white card stock.
 7. **Default words.** Each entry's default words pass the word rules and, with every fill missing, are not empty and
    fit their slots: they are what the final fallback prints. **No default promises a fact a home may lack** (HA-3756): no
    value, worth, estimate or tax bill, because some homes (the audit's DC homes) have neither; a test checks every
@@ -117,8 +124,8 @@ What every entry must meet (`validateEntry`, run by `loadCatalogue`):
 
 ### Words
 
-There are two fields: `headline` (60 characters) and `note` (320). A character is a Unicode code point after NFC, and a
-fill counts as typed.
+There are three fields: `headline` (60 characters), `note` (320) and `legal` (`LEGAL_MAX_CHARS`, below). A character is
+a Unicode code point after NFC, and a fill counts as typed.
 
 **Sanitising.** NFC, then the following, all done with the code-point ranges in `tokens.words`, so a port reads the same
 data:
@@ -127,19 +134,33 @@ data:
 - `<`, `>` and `&` are kept as text.
 
 **Refused at save:**
-- an empty field;
+- an empty headline or note (cleared legal words are valid);
 - a line break typed in a headline (code points in `tokens.words.lineBreaks`; a tab is a space; in a note a line break is a
   space);
 - too many characters;
 - an unknown `{...}`;
 - a `{` or `}` that is not part of a whole `{...}` (`{foo{zip}}`, `{zip`, `zip}`, `{{zip}}`), each named once;
 - a character the slot's font cannot print (named);
-- lender words (Report-Engine's `LENDER_VOCABULARY`), matched on the sanitised text folded by `tokens.words.lenderFold`
+- lender words in a headline or note (Report-Engine's `LENDER_VOCABULARY`), matched on the sanitised text folded by `tokens.words.lenderFold`
   (H-2664): A-Z, U+0130 and U+0131 to `i`, U+017F to `s` (the letters Python's `IGNORECASE` also matches), and the
   fullwidth Latin letters, to lower-case ASCII. Nothing else is folded (`ß` stays `ß`). A port folds by the table, not by
   its own case rules; `vectors/sanitize.json` (`lenderFold` and the `lender:` checkWords cases) is the contract.
+  **HA-3772:** the words are also read as the fill rule would print them with each subset of their fills missing, so
+  `NM{first name}LS` (which prints `NMLS` with no first name) is refused when typed.
 
 Nothing else is checked (D-7).
+
+**The legal words (RO-5, Kelly 2026-12-18; RE-37).** The message side's legal slot holds the agent's own words, prefilled
+with `LEGAL_DEFAULT` (`tokens.words.legalDefault`): "{agent name}, real estate agent with {brokerage}. License #{number}.
+Equal Housing Opportunity. Values are estimates." The agent may change or clear them; they are never refused for what they
+say (no lender-words check), only for length, an unknown fill, a stray brace or a character the font can't print.
+Cleared words print no legal line. The fills are the agent's (`tokens.words.legalFills`): `{agent name}` (64),
+`{brokerage}` (96) and `{number}` (32). A fill's `phrases` drop with it: no brokerage drops " with {brokerage}" (so
+"real estate agent."), and no licence number drops the "License #{number}." sentence. `vectors/fill.json` has the default
+under all 8 subsets. **One limit:** `LEGAL_MAX_CHARS` = **575**, the largest count whose worst-case string (as for the
+note: "Mmm wow ..." to n characters) fits every entry's legal slot at 6 pt or more; `vectors/fit.json` shows 575 fits on
+A-D and 576 does not, and the Python reference measures it again on every verify. The text is drawn 253 pt wide, beside
+the 24 pt Equal Housing mark.
 
 **Fills.** `{first name}` (24 characters at most), `{street}` (48) and `{zip}` (5 digits). A fill with no value drops
 out, with its joining space and a comma that only served it. This is the mockup's rule, plus one addition: a comma left at
@@ -155,8 +176,13 @@ slot prints for one home:
 1. words `checkWords` refuses (a drifted rule) print the default;
 2. a fill whose value can't print in the slot's font, or holds a word wider than the slot at `minPt`, is dropped as if
    missing, and the fill rule re-reads the sentence;
-3. words that are empty after the fills (a field that is only a token) or fit at no size print the entry's default for
-   the mailing's kind **with every fill missing**, which the validator proves is not empty and fits.
+3. words that are empty after the fills (a field that is only a token), that hold lender words after the fills (HA-3772:
+   `NM{first name}` with the first name "LS"), or that fit at no size print the entry's default for the mailing's kind
+   **with every fill missing**, which the validator proves is not empty and fits.
+
+The legal words differ: cleared words print nothing (`text: ""`, `pt: null`); there is no lender-words step; and their
+fallback is `LEGAL_DEFAULT` filled with the same agent's values (so the name and licence stay), or with every fill missing
+if even that does not fit (the validator proves that one fits).
 
 The answer carries Report-Engine's render fact (`words: "as_sent" | "default_used"`), why the default was used, and the
 fills dropped. `vectors/final.json` states it in full, with the audit's probes (a 48-W street, `東京`, `{street}` alone)

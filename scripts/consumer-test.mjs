@@ -38,6 +38,9 @@ if (m.printedWords(m.entry("A", 1), "farm", "headline", "{street}", {}).words !=
 if (m.lenderFold("LOAN OFF\u0130CER") !== "loan officer") throw new Error("lenderFold");
 if (!m.isSelectable(m.entry("A", 1)) || m.isSelectable(m.entry("A", 1), ["A@1"])) throw new Error("isSelectable");
 if (JSON.stringify(m.loadCatalogue().retired) !== "[]") throw new Error("retired");
+if (m.LEGAL_MAX_CHARS !== 575 || !m.LEGAL_DEFAULT.startsWith("{agent name}, real estate agent")) throw new Error("legal constants");
+if (m.printedWords(m.entry("D", 1), "farm", "legal", "", {}).pt !== null) throw new Error("cleared legal words");
+if (m.layoutPoints(m.entry("D", 1), undefined, { equalHousingLogo: false }).back.some((l) => l.type === "mark")) throw new Error("mark off");
 if (m.fitText(m.layoutPoints(m.entry("D", 1)).front.find((l) => l.id === "headline"), "\u6771").reason !== "cannot_print") throw new Error("fitText");
 `;
 

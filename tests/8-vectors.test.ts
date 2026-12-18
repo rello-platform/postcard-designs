@@ -5,9 +5,9 @@ import { checkWords, countChars, fillWords, fitText, lenderFold, loadCatalogue, 
 import type { FillValues } from "../src/types.js";
 import { layerOf, readJson } from "./helpers.js";
 
-interface FillCase { name: string; text: string; values: FillValues; out: string }
+interface FillCase { name: string; text: string; values: FillValues; out: string; field?: "legal" }
 interface SanCase { name: string; in: string; out: string }
-interface CheckCase { name: string; entry: string; field: "headline" | "note"; in: string; ok: boolean; out?: string; problems: Array<{ code: string; detail: string }> }
+interface CheckCase { name: string; entry: string; field: "headline" | "note" | "legal"; in: string; ok: boolean; out?: string; problems: Array<{ code: string; detail: string }> }
 interface FitCase { name: string; entry: string; version: number; layer: string; text: string; expect: { fits: boolean; pt: number | null; lines: string[]; reason: string | null } }
 interface FoldCase { name: string; in: string; out: string }
 
@@ -27,7 +27,7 @@ describe("(8) vectors", () => {
       expect(names).toContain(must);
     const s = [...san.sanitize, ...san.checkWords].map((c) => c.name).join("\n");
     for (const must of ["control", "bidi", "zero-width", "NFC", "unknown fill", "cannot draw", "lender"]) expect(s).toContain(must);
-    expect(fit.length).toBe(54);
+    expect(fit.length).toBe(66); // + the legal slot on A-D: LEGAL_MAX_CHARS, LEGAL_MAX_CHARS + 1, the default with the largest fills
     // HA-3758 (1): every fit vector states its reason; the out-of-font probe is there for every entry.
     for (const c of fit) expect(c.expect, c.name).toHaveProperty("reason");
     expect(fit.filter((c) => c.text.includes("東京") && c.expect.reason === "cannot_print").length).toBe(8);
@@ -79,7 +79,7 @@ describe("(8) vectors", () => {
   });
 
   describe("fillWords", () => {
-    for (const c of fill) it(c.name, () => expect(fillWords(c.text, c.values)).toBe(c.out));
+    for (const c of fill) it(c.name, () => expect(fillWords(c.text, c.values, c.field ?? "note")).toBe(c.out));
   });
 
   describe("sanitize", () => {

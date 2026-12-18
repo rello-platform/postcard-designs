@@ -1,5 +1,5 @@
 {
-  "about": "sanitize(text) -> out: NFC is applied last; first every code point in tokens.words.whitespace becomes a space, then every code point in tokens.words.removed is removed, then runs of spaces collapse to one and the ends are trimmed, then NFC. checkWords(entry, field, text): sanitises, then lists problems in this order: empty (alone); line_break (headline only: the text as typed holds a code point in tokens.words.lineBreaks; detail ''; once); too_long ('<count>/<max>', countChars of the sanitised text); unknown_fill (each {...} that is not a fill, in order, once each; the detail is the sanitised token); stray_brace (each '{' or '}' left after every {...} is removed from the sanitised text, in order, once each; the detail is the brace); cannot_print (each code point the slot's font lacks, in order, once each); lender_words (each tokens.words.lenderPhrases entry found, in list order, in the sanitised text folded by tokens.words.lenderFold). lenderFold(text): each code point c in a [lo, hi, to] range of tokens.words.lenderFold becomes to + (c - lo); every other code point is kept. A port folds by the table, not by its own case rules (H-2664): Python's re.IGNORECASE agrees on U+0130, U+0131 and U+017F but does not fold fullwidth letters.",
+  "about": "sanitize(text) -> out: NFC is applied last; first every code point in tokens.words.whitespace becomes a space, then every code point in tokens.words.removed is removed, then runs of spaces collapse to one and the ends are trimmed, then NFC. checkWords(entry, field, text): sanitises, then lists problems in this order: empty (alone); line_break (headline only: the text as typed holds a code point in tokens.words.lineBreaks; detail ''; once); line_break (headline only: the text as typed holds a code point in tokens.words.lineBreaks; detail ''; once); too_long ('<count>/<max>', countChars of the sanitised text); unknown_fill (each {...} that is not a fill, in order, once each; the detail is the sanitised token); stray_brace (each '{' or '}' left after every {...} is removed from the sanitised text, in order, once each; the detail is the brace); stray_brace (each '{' or '}' left after every {...} is removed from the sanitised text, in order, once each; the detail is the brace); cannot_print (each code point the slot's font lacks, in order, once each); lender_words (each tokens.words.lenderPhrases entry found, in list order, in the sanitised text folded by tokens.words.lenderFold). lenderFold(text): each code point c in a [lo, hi, to] range of tokens.words.lenderFold becomes to + (c - lo); every other code point is kept. A port folds by the table, not by its own case rules (H-2664): Python's re.IGNORECASE agrees on U+0130, U+0131 and U+017F but does not fold fullwidth letters. HA-3772: lender_words reads the sanitised text as typed and, for each non-empty subset of the fills (tokens.words.fills) whose tokens it holds, as the fill rule prints it with that subset missing and every other token left as typed; each phrase is listed once, in list order, if any reading holds it. The legal words (field \"legal\", RO-5/RE-37): cleared words (empty after sanitising) are ok with no problems; the limit is tokens.words.legalMaxChars; the fills are tokens.words.legalFills; there is no lender_words check; line breaks are spaces, as in a note.",
   "checkWords": [
     {
       "entry": "A",
@@ -529,7 +529,7 @@
       "entry": "A",
       "field": "note",
       "in": "Your\nhome​ has its own page.",
-      "name": "sanitised words are returned",
+      "name": "a newline typed in a headline is refused, after sanitising (4c)",
       "ok": true,
       "out": "Your home has its own page.",
       "problems": []
@@ -646,6 +646,194 @@
       "ok": true,
       "out": "Hi {first name}, the {zip} market at {street}.",
       "problems": []
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "Your\nhome​ has its own page.",
+      "name": "sanitised words are returned",
+      "ok": true,
+      "out": "Your home has its own page.",
+      "problems": []
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "Call NM{first name}LS today.",
+      "name": "HA-3772: NM{first name}LS prints NMLS with no first name: refused as typed",
+      "ok": false,
+      "problems": [
+        {
+          "code": "lender_words",
+          "detail": "nmls"
+        }
+      ]
+    },
+    {
+      "entry": "B",
+      "field": "note",
+      "in": "Ask your loan {street} officer.",
+      "name": "HA-3772: loan {street} officer prints loan officer with no street: refused",
+      "ok": false,
+      "problems": [
+        {
+          "code": "lender_words",
+          "detail": "loan officer"
+        }
+      ]
+    },
+    {
+      "entry": "C",
+      "field": "headline",
+      "in": "Local {zip} lender",
+      "name": "HA-3772: local {zip} lender in a headline: refused",
+      "ok": false,
+      "problems": [
+        {
+          "code": "lender_words",
+          "detail": "local lender"
+        }
+      ]
+    },
+    {
+      "entry": "D",
+      "field": "note",
+      "in": "A commitment {first name} to {zip} lend.",
+      "name": "HA-3772: two fills dropped together make commitment to lend: refused",
+      "ok": false,
+      "problems": [
+        {
+          "code": "lender_words",
+          "detail": "commitment to lend"
+        }
+      ]
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "NM {first name} and LS",
+      "name": "HA-3772: a fill kept in place never joins letters: NM {first name} and LS passes",
+      "ok": true,
+      "out": "NM {first name} and LS",
+      "problems": []
+    },
+    {
+      "entry": "A",
+      "field": "legal",
+      "in": "",
+      "name": "legal: cleared words are valid (no legal line)",
+      "ok": true,
+      "out": "",
+      "problems": []
+    },
+    {
+      "entry": "B",
+      "field": "legal",
+      "in": " ​ ",
+      "name": "legal: spaces and invisibles only are cleared words",
+      "ok": true,
+      "out": "",
+      "problems": []
+    },
+    {
+      "entry": "C",
+      "field": "legal",
+      "in": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+      "name": "legal: the default passes",
+      "ok": true,
+      "out": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+      "problems": []
+    },
+    {
+      "entry": "D",
+      "field": "legal",
+      "in": "Testagent, NMLS 1234, loan officer and agent.",
+      "name": "legal: lender words pass (never refused for what they say)",
+      "ok": true,
+      "out": "Testagent, NMLS 1234, loan officer and agent.",
+      "problems": []
+    },
+    {
+      "entry": "A",
+      "field": "legal",
+      "in": "Line one\nline two.",
+      "name": "legal: a line break is a space",
+      "ok": true,
+      "out": "Line one line two.",
+      "problems": []
+    },
+    {
+      "entry": "B",
+      "field": "legal",
+      "in": "Hi {first name} at {street}",
+      "name": "legal: the home's fills are not legal fills",
+      "ok": false,
+      "problems": [
+        {
+          "code": "unknown_fill",
+          "detail": "{first name}"
+        },
+        {
+          "code": "unknown_fill",
+          "detail": "{street}"
+        }
+      ]
+    },
+    {
+      "entry": "C",
+      "field": "legal",
+      "in": "{agent name} {brokrage} 東 {",
+      "name": "legal: an unknown fill, a stray brace and a glyph the font lacks",
+      "ok": false,
+      "problems": [
+        {
+          "code": "unknown_fill",
+          "detail": "{brokrage}"
+        },
+        {
+          "code": "stray_brace",
+          "detail": "{"
+        },
+        {
+          "code": "cannot_print",
+          "detail": "東"
+        }
+      ]
+    },
+    {
+      "entry": "D",
+      "field": "legal",
+      "in": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+      "name": "legal: LEGAL_MAX_CHARS characters pass",
+      "ok": true,
+      "out": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+      "problems": []
+    },
+    {
+      "entry": "A",
+      "field": "legal",
+      "in": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM",
+      "name": "legal: LEGAL_MAX_CHARS + 1 characters are too long",
+      "ok": false,
+      "problems": [
+        {
+          "code": "too_long",
+          "detail": "576/575"
+        }
+      ]
+    },
+    {
+      "entry": "B",
+      "field": "note",
+      "in": "Hi from {agent name}",
+      "name": "note: the agent's fills are not note fills",
+      "ok": false,
+      "problems": [
+        {
+          "code": "unknown_fill",
+          "detail": "{agent name}"
+        }
+      ]
     }
   ],
   "lenderFold": [

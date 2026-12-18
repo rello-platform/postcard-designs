@@ -1,5 +1,5 @@
 {
-  "about": "fillWords(text, values) -> out. A value that is missing, empty after sanitising, longer than its cap (countChars), or not matching its pattern counts as no value, and its token drops out: for each fill in tokens.words.fills order, every ', '+token, then ' '+token, then token+' ', then token is removed. Then each present token is replaced by its sanitised value in one pass (values are never read again). Then the tidy, on single-space text: ' +([,.!?;:])' -> '$1'; ', *,' -> ','; ' {2,}' -> ' '; trim; a leading run of ',', ';' or ':' and the spaces after it is removed. The text itself is sanitised first. Cases named 'default …' cover every entry's default words: all fills present, each missing alone, all missing; each output is a correct sentence.",
+  "about": "fillWords(text, values) -> out. A value that is missing, empty after sanitising, longer than its cap (countChars), or not matching its pattern counts as no value, and its token drops out: for each fill in order (tokens.words.fills for a headline or note; tokens.words.legalFills, the agent's, for the legal words: a case with field \"legal\"), first each of the fill's phrases (exact text holding the token, in order, every occurrence), then every ', '+token, then ' '+token, then token+' ', then token is removed. Then each present token is replaced by its sanitised value in one pass (values are never read again). Then the tidy, on single-space text: ' +([,.!?;:])' -> '$1'; ', *,' -> ','; ' {2,}' -> ' '; trim; a leading run of ',', ';' or ':' and the spaces after it is removed. The text itself is sanitised first. Cases named 'default …' cover every entry's default words: all fills present, each missing alone, all missing; each output is a correct sentence.",
   "cases": [
     {
       "name": "rule on a non-default text (the old mockup note): all three present",
@@ -436,6 +436,81 @@
       "out": "I set up a free home page for the people I know. Scan the front to see what's on record for yours.",
       "text": "I set up a free home page for the people I know. Scan the front to see what's on record for yours.",
       "values": {}
+    },
+    {
+      "field": "legal",
+      "name": "legal default: all missing",
+      "out": "real estate agent. Equal Housing Opportunity. Values are estimates.",
+      "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+      "values": {}
+    },
+    {
+      "field": "legal",
+      "name": "legal default: agent name only",
+      "out": "Testagent Sample, real estate agent. Equal Housing Opportunity. Values are estimates.",
+      "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+      "values": {
+        "agentName": "Testagent Sample"
+      }
+    },
+    {
+      "field": "legal",
+      "name": "legal default: brokerage only",
+      "out": "real estate agent with Sample Ridge Realty. Equal Housing Opportunity. Values are estimates.",
+      "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+      "values": {
+        "brokerage": "Sample Ridge Realty"
+      }
+    },
+    {
+      "field": "legal",
+      "name": "legal default: agent name + brokerage only",
+      "out": "Testagent Sample, real estate agent with Sample Ridge Realty. Equal Housing Opportunity. Values are estimates.",
+      "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+      "values": {
+        "agentName": "Testagent Sample",
+        "brokerage": "Sample Ridge Realty"
+      }
+    },
+    {
+      "field": "legal",
+      "name": "legal default: number only",
+      "out": "real estate agent. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
+      "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+      "values": {
+        "licenseNumber": "12345678-SA00"
+      }
+    },
+    {
+      "field": "legal",
+      "name": "legal default: agent name + number only",
+      "out": "Testagent Sample, real estate agent. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
+      "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+      "values": {
+        "agentName": "Testagent Sample",
+        "licenseNumber": "12345678-SA00"
+      }
+    },
+    {
+      "field": "legal",
+      "name": "legal default: brokerage + number only",
+      "out": "real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
+      "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+      "values": {
+        "brokerage": "Sample Ridge Realty",
+        "licenseNumber": "12345678-SA00"
+      }
+    },
+    {
+      "field": "legal",
+      "name": "legal default: all present",
+      "out": "Testagent Sample, real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
+      "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+      "values": {
+        "agentName": "Testagent Sample",
+        "brokerage": "Sample Ridge Realty",
+        "licenseNumber": "12345678-SA00"
+      }
     }
   ]
 }

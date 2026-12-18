@@ -3,13 +3,24 @@
 import { canonicalJson } from "./canonical.js";
 import { entry as entryOf, internals } from "./catalogue.js";
 import { fitTextWith, type Fit } from "./fit.js";
-import { layoutWith, type Layout } from "./layout.js";
+import { TOKENS_JSON } from "./generated/data.js";
+import { layoutWith, type Layout, type LayoutOptions } from "./layout.js";
 import { sha256Hex } from "./sha256.js";
-import { checkWordsWith, fillWordsWith, lenderFoldWith, printedWordsWith, sanitizeWith, type PrintedWords, type WordCheck } from "./words.js";
-import type { DesignEntry, FillValues, SenderLayer, TextLayer } from "./types.js";
+import {
+  checkWordsWith,
+  fillsFor,
+  fillWordsWith,
+  lenderFoldWith,
+  printedWordsWith,
+  sanitizeWith,
+  type PrintedWords,
+  type WordCheck,
+  type WordField,
+} from "./words.js";
+import type { DesignEntry, FillValues, SenderLayer, TextLayer, Tokens } from "./types.js";
 
 export type * from "./types.js";
-export type { Fit, Layout, PrintedWords, WordCheck };
+export type { Fit, Layout, LayoutOptions, PrintedWords, WordCheck, WordField };
 export type { ResolvedLayer } from "./layout.js";
 export type { WordProblem } from "./words.js";
 export { CatalogueError, loadCatalogue } from "./catalogue.js";
@@ -17,6 +28,18 @@ export { canonicalJson, prettyJson } from "./canonical.js";
 export { sha256Hex } from "./sha256.js";
 export { countChars } from "./words.js";
 export { contrastRatio, insideRounded, lockHistoryProblems, lockProblems, publishedFiles, retiredHistoryProblems, retiredProblems, validateEntry } from "./validate.js";
+
+const LEGAL_TOKENS = (JSON.parse(TOKENS_JSON) as Tokens).words;
+
+/**
+ * The one limit on an agent's legal words (RO-5, RE-37), in countChars: the largest count whose worst-case string fits every
+ * entry's legal slot at 6 pt or more (vectors/fit.json shows it fits, and that one more does not). Rello counts against it
+ * live on screen and on save.
+ */
+export const LEGAL_MAX_CHARS: number = LEGAL_TOKENS.legalMaxChars;
+
+/** The legal words a new agent starts with (RO-5, Kelly 2026-12-18), with the agent's fills. The agent may change or clear them. */
+export const LEGAL_DEFAULT: string = LEGAL_TOKENS.legalDefault;
 
 /** One published entry, or null when this catalogue has no (id, version). */
 export function entry(id: string, version: number): DesignEntry | null {
@@ -43,15 +66,23 @@ export function sanitize(text: string): string {
   return sanitizeWith(text, internals().tokens.words);
 }
 
-/** Check an agent's headline or note for an entry's slot (§4.3). Refuses only: empty, too long, an unknown fill, a character the font can't print, lender words. */
-export function checkWords(e: DesignEntry, field: "headline" | "note", text: string): WordCheck {
+/**
+ * Check an agent's headline, note or legal words for an entry's slot (§4.3, RO-5). Refuses only: empty (not the legal words,
+ * which may be cleared), a line break in a headline, too long, an unknown fill, a stray brace, a character the font can't
+ * print, lender words (not in the legal words; HA-3772: also as the words would print with any of their fills missing).
+ */
+export function checkWords(e: DesignEntry, field: WordField, text: string): WordCheck {
   const { tokens, fonts } = internals();
   return checkWordsWith(e, field, text, tokens, fonts);
 }
 
-/** Apply the fills for one home; a fill with no value drops out (§4.3). */
-export function fillWords(text: string, values: FillValues): string {
-  return fillWordsWith(text, values, internals().tokens.words);
+/**
+ * Apply the fills; a fill with no value drops out (§4.3), with its phrases. The headline and note take the home's fills
+ * (the default); the legal words take the agent's (`field` "legal": {agent name}, {brokerage}, {number}).
+ */
+export function fillWords(text: string, values: FillValues, field: WordField = "note"): string {
+  const words = internals().tokens.words;
+  return fillWordsWith(text, values, words, fillsFor(field, words));
 }
 
 /** The lender words' case-fold (tokens.words.lenderFold): what checkWords matches lenderPhrases against, after sanitising. */
@@ -63,7 +94,7 @@ export function lenderFold(text: string): string {
  * What a slot prints for one home (§4.3 at render, HA-3758): the agent's words with the fills that can print, or the entry's
  * default for the mailing's kind with every fill missing. Never refuses a card; `words` is Report-Engine's render fact.
  */
-export function printedWords(e: DesignEntry, kind: "farm" | "sphere", field: "headline" | "note", text: string, values: FillValues): PrintedWords {
+export function printedWords(e: DesignEntry, kind: "farm" | "sphere", field: WordField, text: string, values: FillValues): PrintedWords {
   const { tokens, fonts } = internals();
   return printedWordsWith(e, kind, field, text, values, tokens, fonts);
 }
@@ -74,8 +105,8 @@ export function fitText(layer: TextLayer | SenderLayer | { type: string }, text:
   return fitTextWith(layer as TextLayer | SenderLayer, text, internals().fonts);
 }
 
-/** The entry resolved for drawing with a colour set (the first when none is named). */
-export function layoutPoints(e: DesignEntry, colourSetId?: string): Layout {
-  return layoutWith(e, colourSetId, internals().tokens);
+/** The entry resolved for drawing with a colour set (the first when none is named); `{ equalHousingLogo: false }` leaves the mark out. */
+export function layoutPoints(e: DesignEntry, colourSetId?: string, options?: LayoutOptions): Layout {
+  return layoutWith(e, colourSetId, internals().tokens, options);
 }
 

@@ -37,13 +37,32 @@ export function lenderFoldWith(text, fold) {
     }
     return out;
 }
-const FIELD_NAME = { headline: "a headline", note: "a note" };
-export function checkWordsWith(entry, field, text, tokens, fonts) {
+const FIELD_NAME = { headline: "a headline", note: "a note", legal: "the legal words" };
+/** The fills a field may use: the agent's in the legal words, the home's in the headline and the note. */
+export function fillsFor(field, words) {
+    return field === "legal" ? words.legalFills : words.fills;
+}
+function slotOf(entry, field) {
+    if (field !== "headline" && field !== "note" && field !== "legal")
+        throw new Error(`field must be headline, note or legal, not ${JSON.stringify(field)}`);
     const layer = [...entry.front.layers, ...entry.back.layers].find((l) => l.type === "text" && l.slot === field);
-    if (!layer || layer.maxChars === undefined)
+    if (!layer || (field !== "legal" && layer.maxChars === undefined))
         throw new Error(`${entry.id}@${entry.version} has no ${field} slot`);
+    return layer;
+}
+/**
+ * Checks an agent's words for a slot. The legal words (RO-5, RE-37) are checked as the note is, except: cleared words are
+ * valid (they print no legal line); the limit is tokens.words.legalMaxChars; the fills are the agent's; and words are never
+ * refused for what they say (no lender-words check).
+ */
+export function checkWordsWith(entry, field, text, tokens, fonts) {
+    const layer = slotOf(entry, field);
+    const legal = field === "legal";
+    const maxChars = legal ? tokens.words.legalMaxChars : layer.maxChars;
     const clean = sanitizeWith(typeof text === "string" ? text : "", tokens.words);
     if (clean === "") {
+        if (legal)
+            return { ok: true, text: clean, problems: [] };
         return { ok: false, text: clean, problems: [{ code: "empty", detail: "", message: `Write ${FIELD_NAME[field]}, or use the suggested words.` }] };
     }
     const problems = [];
@@ -52,10 +71,11 @@ export function checkWordsWith(entry, field, text, tokens, fonts) {
         problems.push({ code: "line_break", detail: "", message: "A headline is one line: please remove the line break." });
     }
     const n = countChars(clean);
-    if (n > layer.maxChars) {
-        problems.push({ code: "too_long", detail: `${n}/${layer.maxChars}`, message: `That's ${n} characters; ${FIELD_NAME[field]} can have ${layer.maxChars}.` });
+    if (n > maxChars) {
+        problems.push({ code: "too_long", detail: `${n}/${maxChars}`, message: `That's ${n} characters; ${FIELD_NAME[field]} can have ${maxChars}.` });
     }
-    const fills = tokens.words.fills.map((f) => f.token);
+    const fillList = fillsFor(field, tokens.words);
+    const fills = fillList.map((f) => f.token);
     const seenTokens = new Set();
     for (const m of clean.matchAll(/\{[^{}]*\}/g)) {
         const tok = m[0];
@@ -80,29 +100,63 @@ export function checkWordsWith(entry, field, text, tokens, fonts) {
         seenChars.add(ch);
         problems.push({ code: "cannot_print", detail: ch, message: `The ${ch} can't be printed; please remove it.` });
     }
-    const folded = lenderFoldWith(clean, tokens.words.lenderFold);
-    for (const phrase of tokens.words.lenderPhrases) {
-        if (folded.includes(phrase)) {
-            problems.push({ code: "lender_words", detail: phrase, message: `A card from an agent can't use lender words like "${phrase}".` });
+    // Lender words (not in the legal words: RO-5). HA-3772: the words are read as typed and as the fill rule would print them
+    // with every subset of their fills missing, so words that become a lender phrase when a fill drops out are refused now.
+    if (!legal) {
+        const present = fillList.filter((f) => clean.includes(f.token));
+        const variants = [clean];
+        for (let mask = 1; mask < 1 << present.length; mask++) {
+            variants.push(applyFills(clean, present.filter((_, i) => mask & (1 << i)), new Map()));
+        }
+        const folded = variants.map((v) => lenderFoldWith(v, tokens.words.lenderFold));
+        for (const phrase of tokens.words.lenderPhrases) {
+            if (folded.some((f) => f.includes(phrase))) {
+                problems.push({ code: "lender_words", detail: phrase, message: `A card from an agent can't use lender words like "${phrase}".` });
+            }
         }
     }
     return { ok: problems.length === 0, text: clean, problems };
 }
+/** Whether the words, folded by tokens.words.lenderFold, hold a lender phrase. */
+function hasLenderWords(text, words) {
+    const folded = lenderFoldWith(text, words.lenderFold);
+    return words.lenderPhrases.some((p) => folded.includes(p));
+}
+/**
+ * The fills, with the mockup's drop-out rule (vectors/fill.json says it in full). A value that is missing, empty after
+ * sanitising, longer than its cap or off its pattern is no value, and its token drops out with its joining space and a
+ * comma that only served it. Present tokens are replaced in one pass, so a value is never read again for fills. The card
+ * is never held for a missing value.
+ */
 /** A fill's value for one home, sanitised; null when it is no value (missing, empty, over its cap, off its pattern). */
 function fillValue(values, f, words) {
     const raw = values !== null && typeof values === "object" ? values[f.key] : undefined;
     const v = typeof raw === "string" ? sanitizeWith(raw, words) : "";
     return v !== "" && countChars(v) <= f.maxChars && (f.pattern === undefined || new RegExp(f.pattern).test(v)) ? v : null;
 }
-export function fillWordsWith(text, values, words) {
-    let out = sanitizeWith(typeof text === "string" ? text : "", words);
+export function fillWordsWith(text, values, words, fills = words.fills) {
+    const clean = sanitizeWith(typeof text === "string" ? text : "", words);
+    const missing = [];
     const present = new Map();
-    for (const f of words.fills) {
+    for (const f of fills) {
         const v = fillValue(values, f, words);
-        if (v !== null) {
+        if (v !== null)
             present.set(f.token, v);
-            continue;
-        }
+        else
+            missing.push(f);
+    }
+    return applyFills(clean, missing, present);
+}
+/**
+ * The fill rule on sanitised words: each fill in `missing`, in order, drops out (its phrases, then its token with a comma or
+ * space that joined it); each token in `present` is replaced by its value in one pass; any other token stays as typed. Then
+ * the tidy.
+ */
+function applyFills(clean, missing, present) {
+    let out = clean;
+    for (const f of missing) {
+        for (const phrase of f.phrases ?? [])
+            out = out.split(phrase).join("");
         const k = f.token;
         out = out.split(", " + k).join("").split(" " + k).join("").split(k + " ").join("").split(k).join("");
     }
@@ -123,48 +177,72 @@ export function fillWordsWith(text, values, words) {
  *   2. Each fill whose token is in the words and whose value is a value (fillWords' own rule) is tested in the slot's font:
  *      a value with a code point the font lacks ("cannot_print"), or with a word wider than the slot at minPt
  *      ("too_wide"), is dropped as if missing, and the fill rule re-reads the sentence without it.
- *   3. Words empty after the fills (a field that is only a token, rule 4), or that fit at no size, print the entry's
- *      default for the mailing's kind with every fill missing. The validator proves that is not empty and fits.
+ *   3. Words empty after the fills (a field that is only a token, rule 4), that hold lender words after the fills (HA-3772),
+ *      or that fit at no size, print the entry's default for the mailing's kind with every fill missing. The validator
+ *      proves that is not empty and fits.
+ * The legal words (RO-5, RE-37) differ in three ways: cleared words print nothing (text "", pt null, no lines); there is
+ * no lender-words check; and their default is tokens.words.legalDefault, filled by steps 2-3 with the same values (the
+ * agent's name and licence stay), or with every fill missing if that does not fit (the validator proves this one fits).
  * Nothing here holds a card: there is always something to print.
  */
 export function printedWordsWith(entry, kind, field, text, values, tokens, fonts) {
     if (kind !== "farm" && kind !== "sphere")
         throw new Error(`printedWords: kind must be farm or sphere, not ${JSON.stringify(kind)}`);
-    const layer = [...entry.front.layers, ...entry.back.layers].find((l) => l.type === "text" && l.slot === field);
-    if (!layer)
-        throw new Error(`${entry.id}@${entry.version} has no ${String(field)} slot`);
+    const layer = slotOf(entry, field);
+    const legal = field === "legal";
+    const fills = fillsFor(field, tokens.words);
     const face = fonts.fonts[layer.font];
-    const dropped = [];
-    const fallback = (why) => {
-        const t = fillWordsWith(entry.defaults[kind][field], {}, tokens.words);
+    /** Step 2 for the sanitised words: the values that can print, and the fills dropped because they can't. */
+    const usableFor = (clean) => {
+        const usable = {};
+        const dropped = [];
+        for (const f of fills) {
+            if (!clean.includes(f.token))
+                continue;
+            const v = fillValue(values, f, tokens.words);
+            if (v === null)
+                continue;
+            if (unitsOf(face.advances, v) === null)
+                dropped.push({ key: f.key, reason: "cannot_print" });
+            else if (v.split(" ").some((w) => unitsOf(face.advances, w) * layer.minPt > layer.rect.w * face.unitsPerEm))
+                dropped.push({ key: f.key, reason: "too_wide" });
+            else
+                usable[f.key] = v;
+        }
+        return { usable, dropped };
+    };
+    const floor = (words, why, dropped) => {
+        const t = fillWordsWith(words, {}, tokens.words, fills);
         const f = fitTextWith(layer, t, fonts);
         // loadCatalogue's validator makes this impossible for a catalogue entry; an entry edited by a caller can reach it.
         if (t === "" || !f.fits)
-            throw new Error(`${entry.id}@${entry.version} defaults.${kind}.${field} is empty or does not fit with every fill missing: not a valid catalogue entry`);
+            throw new Error(`${entry.id}@${entry.version} default ${field} is empty or does not fit with every fill missing: not a valid catalogue entry`);
         return { text: t, pt: f.pt, lines: f.lines, words: "default_used", why, dropped };
+    };
+    const fallback = (why, droppedSoFar) => {
+        if (!legal)
+            return floor(entry.defaults[kind][field], why, droppedSoFar);
+        const words = tokens.words.legalDefault;
+        const { usable, dropped } = usableFor(sanitizeWith(words, tokens.words));
+        const t = fillWordsWith(words, usable, tokens.words, fills);
+        const f = fitTextWith(layer, t, fonts);
+        if (t !== "" && f.fits)
+            return { text: t, pt: f.pt, lines: f.lines, words: "default_used", why, dropped };
+        return floor(words, why, dropped);
     };
     const check = checkWordsWith(entry, field, text, tokens, fonts);
     if (!check.ok)
-        return fallback("refused");
-    const usable = {};
-    for (const f of tokens.words.fills) {
-        if (!check.text.includes(f.token))
-            continue;
-        const v = fillValue(values, f, tokens.words);
-        if (v === null)
-            continue;
-        if (unitsOf(face.advances, v) === null)
-            dropped.push({ key: f.key, reason: "cannot_print" });
-        else if (v.split(" ").some((w) => unitsOf(face.advances, w) * layer.minPt > layer.rect.w * face.unitsPerEm))
-            dropped.push({ key: f.key, reason: "too_wide" });
-        else
-            usable[f.key] = v;
-    }
-    const filled = fillWordsWith(check.text, usable, tokens.words);
+        return fallback("refused", []);
+    if (legal && check.text === "")
+        return { text: "", pt: null, lines: [], words: "as_sent", why: null, dropped: [] };
+    const { usable, dropped } = usableFor(check.text);
+    const filled = fillWordsWith(check.text, usable, tokens.words, fills);
     if (filled === "")
-        return fallback("empty");
+        return fallback("empty", dropped);
+    if (!legal && hasLenderWords(filled, tokens.words))
+        return fallback("lender_words", dropped);
     const fit = fitTextWith(layer, filled, fonts);
     if (!fit.fits)
-        return fallback("does_not_fit");
+        return fallback("does_not_fit", dropped);
     return { text: filled, pt: fit.pt, lines: fit.lines, words: "as_sent", why: null, dropped };
 }

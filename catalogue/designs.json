@@ -79,12 +79,24 @@
             "minPt": 6,
             "rect": {
               "h": 86,
-              "w": 285,
+              "w": 253,
               "x": 24,
               "y": 328
             },
             "slot": "legal",
             "type": "text"
+          },
+          {
+            "colour": "#54635B",
+            "id": "equalHousing",
+            "mark": "equalHousing",
+            "rect": {
+              "h": 24,
+              "w": 24,
+              "x": 285,
+              "y": 328
+            },
+            "type": "mark"
           },
           {
             "bleed": false,
@@ -315,12 +327,24 @@
             "minPt": 6,
             "rect": {
               "h": 86,
-              "w": 285,
+              "w": 253,
               "x": 24,
               "y": 328
             },
             "slot": "legal",
             "type": "text"
+          },
+          {
+            "colour": "#54635B",
+            "id": "equalHousing",
+            "mark": "equalHousing",
+            "rect": {
+              "h": 24,
+              "w": 24,
+              "x": 285,
+              "y": 328
+            },
+            "type": "mark"
           },
           {
             "bleed": false,
@@ -539,12 +563,24 @@
             "minPt": 6,
             "rect": {
               "h": 86,
-              "w": 285,
+              "w": 253,
               "x": 24,
               "y": 328
             },
             "slot": "legal",
             "type": "text"
+          },
+          {
+            "colour": "#54635B",
+            "id": "equalHousing",
+            "mark": "equalHousing",
+            "rect": {
+              "h": 24,
+              "w": 24,
+              "x": 285,
+              "y": 328
+            },
+            "type": "mark"
           },
           {
             "bleed": false,
@@ -757,12 +793,24 @@
             "minPt": 6,
             "rect": {
               "h": 86,
-              "w": 285,
+              "w": 253,
               "x": 24,
               "y": 328
             },
             "slot": "legal",
             "type": "text"
+          },
+          {
+            "colour": "#54635B",
+            "id": "equalHousing",
+            "mark": "equalHousing",
+            "rect": {
+              "h": 24,
+              "w": 24,
+              "x": 285,
+              "y": 328
+            },
+            "type": "mark"
           },
           {
             "bleed": false,

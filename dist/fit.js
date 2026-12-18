@@ -5,6 +5,14 @@
 //
 // fitText never throws on words (HA-3758 rule 1): a code point the font has no glyph for makes the words unfit, with the
 // reason "cannot_print". Words that fit at no size are unfit with the reason "does_not_fit".
+/**
+ * The worst-case words of n characters for a limit (vectors/fit.json, as the note's 320 is shown): the first n characters
+ * of "Mmm wow Mmm wow ...", with a final space made "M", so countChars is exactly n.
+ */
+export function worstCaseText(n) {
+    const s = "Mmm wow ".repeat(Math.ceil(Math.max(n, 0) / 8) + 1).slice(0, Math.max(n, 0));
+    return s.endsWith(" ") ? s.slice(0, -1) + "M" : s;
+}
 /** The width of s in font units, or null if the font has no glyph for one of its code points. */
 export function unitsOf(advances, s) {
     let u = 0;

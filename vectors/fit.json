@@ -1,5 +1,5 @@
 {
-  "about": "fitText(layer, text): words = text split on single spaces (text is sanitised and filled). If any word holds a code point the layer's font has no advance for, the answer is {fits:false, pt:null, lines:[], reason:\"cannot_print\"}: fitText never throws on words (HA-3758 rule 1). Sizes are tried from maxPt down to minPt in steps of 0.5. At a size, words are placed greedily: a word goes on the current line if (lineUnits + spaceUnits + wordUnits) * pt <= rect.w * unitsPerEm, else it starts a new line; a single word whose units * pt > rect.w * unitsPerEm fails that size. The size fits when lines <= maxLines and lines * pt * lineHeight <= rect.h (evaluated left to right). Units are the sum of the font's advances (fonts.v1.json), no kerning. The first size that fits wins, with reason null; if none does, {fits:false, pt:null, lines:[], reason:\"does_not_fit\"}. An empty text fits with no lines. Expectations computed by an independent Python reference.",
+  "about": "fitText(layer, text): words = text split on single spaces (text is sanitised and filled). If any word holds a code point the layer's font has no advance for, the answer is {fits:false, pt:null, lines:[], reason:\"cannot_print\"}: fitText never throws on words (HA-3758 rule 1). Sizes are tried from maxPt down to minPt in steps of 0.5. At a size, words are placed greedily: a word goes on the current line if (lineUnits + spaceUnits + wordUnits) * pt <= rect.w * unitsPerEm, else it starts a new line; a single word whose units * pt > rect.w * unitsPerEm fails that size. The size fits when lines <= maxLines and lines * pt * lineHeight <= rect.h (evaluated left to right). Units are the sum of the font's advances (fonts.v1.json), no kerning. The first size that fits wins, with reason null; if none does, {fits:false, pt:null, lines:[], reason:\"does_not_fit\"}. An empty text fits with no lines. The worst case for a limit of n characters (the note's 320; tokens.words.legalMaxChars, LEGAL_MAX_CHARS) is the first n characters of \"Mmm wow Mmm wow ...\" with a final space made \"M\" (so it is exactly n characters); LEGAL_MAX_CHARS is the largest n whose worst case fits every entry's legal slot at 6 pt or more, and the legal cases show n fits and n + 1 does not. Expectations computed by an independent Python reference.",
   "cases": [
     {
       "entry": "A",
@@ -869,6 +869,226 @@
       "layer": "credit",
       "name": "C credit, a long name: a second line, never cut",
       "text": "Front photo: Testphotographer Abcdefghijklmnop Qrstuvwxyzabcdef Ghijklmnopqrstuv Wxyzabcdefghijkl Sample / Unsplash",
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "legal",
+      "name": "A legal words of LEGAL_MAX_CHARS (575), the worst case: fits",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "legal",
+      "name": "A legal words of LEGAL_MAX_CHARS + 1 (576), the worst case: does not fit",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM",
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wowM, real estate agent with Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wowM. License #Mmm wow Mmm wow Mmm wow",
+          "Mmm wowM. Equal Housing Opportunity. Values are estimates."
+        ],
+        "pt": 7,
+        "reason": null
+      },
+      "layer": "legal",
+      "name": "A legal default, largest fills (64, 96 and 32 characters, worst case)",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM, real estate agent with Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM. License #Mmm wow Mmm wow Mmm wow Mmm wowM. Equal Housing Opportunity. Values are estimates.",
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "legal",
+      "name": "B legal words of LEGAL_MAX_CHARS (575), the worst case: fits",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "legal",
+      "name": "B legal words of LEGAL_MAX_CHARS + 1 (576), the worst case: does not fit",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM",
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wowM, real estate agent with Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wowM. License #Mmm wow Mmm wow Mmm wow",
+          "Mmm wowM. Equal Housing Opportunity. Values are estimates."
+        ],
+        "pt": 7,
+        "reason": null
+      },
+      "layer": "legal",
+      "name": "B legal default, largest fills (64, 96 and 32 characters, worst case)",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM, real estate agent with Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM. License #Mmm wow Mmm wow Mmm wow Mmm wowM. Equal Housing Opportunity. Values are estimates.",
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "legal",
+      "name": "C legal words of LEGAL_MAX_CHARS (575), the worst case: fits",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "legal",
+      "name": "C legal words of LEGAL_MAX_CHARS + 1 (576), the worst case: does not fit",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM",
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wowM, real estate agent with Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wowM. License #Mmm wow Mmm wow Mmm wow",
+          "Mmm wowM. Equal Housing Opportunity. Values are estimates."
+        ],
+        "pt": 7,
+        "reason": null
+      },
+      "layer": "legal",
+      "name": "C legal default, largest fills (64, 96 and 32 characters, worst case)",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM, real estate agent with Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM. License #Mmm wow Mmm wow Mmm wow Mmm wowM. Equal Housing Opportunity. Values are estimates.",
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "legal",
+      "name": "D legal words of LEGAL_MAX_CHARS (575), the worst case: fits",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "legal",
+      "name": "D legal words of LEGAL_MAX_CHARS + 1 (576), the worst case: does not fit",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM",
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wowM, real estate agent with Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wowM. License #Mmm wow Mmm wow Mmm wow",
+          "Mmm wowM. Equal Housing Opportunity. Values are estimates."
+        ],
+        "pt": 7,
+        "reason": null
+      },
+      "layer": "legal",
+      "name": "D legal default, largest fills (64, 96 and 32 characters, worst case)",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM, real estate agent with Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM. License #Mmm wow Mmm wow Mmm wow Mmm wowM. Equal Housing Opportunity. Values are estimates.",
       "version": 1
     }
   ]

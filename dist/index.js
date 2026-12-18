@@ -2,14 +2,24 @@
 import { canonicalJson } from "./canonical.js";
 import { entry as entryOf, internals } from "./catalogue.js";
 import { fitTextWith } from "./fit.js";
+import { TOKENS_JSON } from "./generated/data.js";
 import { layoutWith } from "./layout.js";
 import { sha256Hex } from "./sha256.js";
-import { checkWordsWith, fillWordsWith, lenderFoldWith, printedWordsWith, sanitizeWith } from "./words.js";
+import { checkWordsWith, fillsFor, fillWordsWith, lenderFoldWith, printedWordsWith, sanitizeWith, } from "./words.js";
 export { CatalogueError, loadCatalogue } from "./catalogue.js";
 export { canonicalJson, prettyJson } from "./canonical.js";
 export { sha256Hex } from "./sha256.js";
 export { countChars } from "./words.js";
 export { contrastRatio, insideRounded, lockHistoryProblems, lockProblems, publishedFiles, retiredHistoryProblems, retiredProblems, validateEntry } from "./validate.js";
+const LEGAL_TOKENS = JSON.parse(TOKENS_JSON).words;
+/**
+ * The one limit on an agent's legal words (RO-5, RE-37), in countChars: the largest count whose worst-case string fits every
+ * entry's legal slot at 6 pt or more (vectors/fit.json shows it fits, and that one more does not). Rello counts against it
+ * live on screen and on save.
+ */
+export const LEGAL_MAX_CHARS = LEGAL_TOKENS.legalMaxChars;
+/** The legal words a new agent starts with (RO-5, Kelly 2026-12-18), with the agent's fills. The agent may change or clear them. */
+export const LEGAL_DEFAULT = LEGAL_TOKENS.legalDefault;
 /** One published entry, or null when this catalogue has no (id, version). */
 export function entry(id, version) {
     return entryOf(id, version);
@@ -31,14 +41,22 @@ export function entrySha256(e) {
 export function sanitize(text) {
     return sanitizeWith(text, internals().tokens.words);
 }
-/** Check an agent's headline or note for an entry's slot (§4.3). Refuses only: empty, too long, an unknown fill, a character the font can't print, lender words. */
+/**
+ * Check an agent's headline, note or legal words for an entry's slot (§4.3, RO-5). Refuses only: empty (not the legal words,
+ * which may be cleared), a line break in a headline, too long, an unknown fill, a stray brace, a character the font can't
+ * print, lender words (not in the legal words; HA-3772: also as the words would print with any of their fills missing).
+ */
 export function checkWords(e, field, text) {
     const { tokens, fonts } = internals();
     return checkWordsWith(e, field, text, tokens, fonts);
 }
-/** Apply the fills for one home; a fill with no value drops out (§4.3). */
-export function fillWords(text, values) {
-    return fillWordsWith(text, values, internals().tokens.words);
+/**
+ * Apply the fills; a fill with no value drops out (§4.3), with its phrases. The headline and note take the home's fills
+ * (the default); the legal words take the agent's (`field` "legal": {agent name}, {brokerage}, {number}).
+ */
+export function fillWords(text, values, field = "note") {
+    const words = internals().tokens.words;
+    return fillWordsWith(text, values, words, fillsFor(field, words));
 }
 /** The lender words' case-fold (tokens.words.lenderFold): what checkWords matches lenderPhrases against, after sanitising. */
 export function lenderFold(text) {
@@ -58,7 +76,7 @@ export function fitText(layer, text) {
         throw new Error(`fitText: a ${layer.type} layer holds no words`);
     return fitTextWith(layer, text, internals().fonts);
 }
-/** The entry resolved for drawing with a colour set (the first when none is named). */
-export function layoutPoints(e, colourSetId) {
-    return layoutWith(e, colourSetId, internals().tokens);
+/** The entry resolved for drawing with a colour set (the first when none is named); `{ equalHousingLogo: false }` leaves the mark out. */
+export function layoutPoints(e, colourSetId, options) {
+    return layoutWith(e, colourSetId, internals().tokens, options);
 }
