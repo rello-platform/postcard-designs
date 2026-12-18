@@ -440,11 +440,12 @@ function propSplit(s: string): string[] {
   return segs;
 }
 const onlyP = (s: string) => [...s].every((ch) => ch === " " || isP(ch));
+const EMPTY_PAIR_RE = new Map(G_PAIRS.filter(([o, c]) => o !== c).map(([o, c]) => [o, new RegExp(`${escRe(o)}([^${esc(o + c)}]*)${escRe(c)}`, "gu")]));
 function emptyPairs(s: string): number {
   let n = 0;
   for (const [o, c] of G_PAIRS) {
     if (o !== c) {
-      for (const m of s.matchAll(new RegExp(`${escRe(o)}([^${esc(o + c)}]*)${escRe(c)}`, "gu"))) if (onlyP(m[1]!)) n += 1;
+      for (const m of s.matchAll(EMPTY_PAIR_RE.get(o)!)) if (onlyP(m[1]!)) n += 1;
     } else {
       const cs = [...s];
       const at = cs.flatMap((ch, i) => (ch === o ? [i] : []));
@@ -492,6 +493,15 @@ describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts
       const fills = field === "legal" ? words.legalFills : words.fills;
       const V = G_VALUES[field];
       const inSegs = propSplit(text);
+      // Q3 (b-term): each typed sentence's runs of . ! ?, read once per text (they do not depend on which fills are present).
+      // (c, e): a sentence's output depends only on the values of the fills whose token it holds (a phrase holds its
+      // fill's token), so each distinct input is filled once per text and the result reused across the eight subsets.
+      const segFills = inSegs.map((seg) => fills.filter((f) => seg.includes(f.token)));
+      const segOut = new Map<string, string>();
+      const segRuns = inSegs.map((seg) => {
+        const typedRuns = termRuns(seg);
+        return { typedRuns, fin: typedRuns[typedRuns.length - 1] ?? "" };
+      });
       if (emptyPairs(text) > 0) cov.typed_empty_pair += 1;
       // Q2: texts holding each family the auditor's targeted rows held (counted on the text, the same way in both ports).
       const tc = [...text];
@@ -527,7 +537,10 @@ describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts
         const out = fillWords(text, values, field);
         outs.push(out);
         cov.cases += 1;
-        const want = sents.map((s, si) => s.map((u, ui) => kept(u, values, words.legalFills, starts.has(`${si},${ui}`))).join("")).join(" ");
+        // The oracle once, with each dropped fill marked U+0000 (b-words, b-gap); want is it without the marks (neither the
+        // typed text nor a value holds U+0000: the generator writes sanitised text).
+        const marked = sents.map((s, si) => s.map((u, ui) => kept(u, values, words.legalFills, starts.has(`${si},${ui}`), "\u0000")).join("")).join(" ");
+        const want = marked.split("\u0000").join("");
         const bad: string[] = [];
         if (mask === 7 && out !== want) bad.push("a");
         if (solid(out) !== solid(want)) bad.push("b-solid");
@@ -536,7 +549,6 @@ describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts
         // (b), exact where the auditor's rows were (AUDIT 120 P5 final review): the words print whole, in order, none glued to
         // the next (HA-3830, HA-3831); a gap keeps a space when it typed more spaces than runs of dropped fills, each of which
         // may take one adjoining space (HA-3832).
-        const marked = sents.map((s, si) => s.map((u, ui) => kept(u, values, words.legalFills, starts.has(`${si},${ui}`), "\u0000")).join("")).join(" ");
         const wo = wordsGaps(out);
         const wk = wordsGaps(marked);
         if (JSON.stringify(wo.ws) !== JSON.stringify(wk.ws)) bad.push("b-words");
@@ -562,14 +574,20 @@ describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts
         // those sentences' outputs joined by one space: a drop never reaches another sentence, and the checker's cut and the
         // rule's agree. (Re-cutting the output instead would read a new end where a drop left a "." against a closing quote.)
         const per: string[] = [];
-        for (const seg of inSegs) {
-          const o = fillWords(seg, values, field);
+        for (const [si, seg] of inSegs.entries()) {
+          const own: Partial<Record<FillKey, string>> = {};
+          for (const f of segFills[si]!) if (values[f.key] !== undefined) own[f.key] = values[f.key]!;
+          const key = `${si}|${JSON.stringify(own)}`;
+          let o = segOut.get(key);
+          if (o === undefined) {
+            o = fillWords(seg, own, field);
+            segOut.set(key, o);
+          }
           if (o !== "" && onlyP(o) && missing.some((t) => seg.includes(t))) bad.push("c");
           // Q3 (b-term): each run of . ! ? a sentence prints was typed whole in it; only its last run may be a typed run with
           // the sentence's own end after it ("Lic., {number}!" -> "Lic.!"), never "First.. Last.".
-          const typedRuns = termRuns(seg);
+          const { typedRuns, fin } = segRuns[si]!;
           const runs = termRuns(o);
-          const fin = typedRuns[typedRuns.length - 1] ?? "";
           for (let ri = 0; ri < runs.length; ri++) {
             const rr = runs[ri]!;
             if (typedRuns.includes(rr)) continue;
