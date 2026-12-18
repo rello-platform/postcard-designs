@@ -112,13 +112,90 @@ describe("AUDIT 120 P5: a sentence ends only at pair depth 0; an unmatched opene
   });
 });
 
+// ---- AUDIT 120 P5 final review (HOLD @ b2230c1; KA 1349's rulings, 1316h): typed text is never lost or glued.
+//   HA-3830: a phrase that starts or ends with a letter or digit matches only at a word boundary on that side; bare tokens
+//   still fill inside words. HA-3831: drops that touch are one span, which takes one adjoining space only when it has no
+//   letter, digit or fill on either side. HA-3832: one boundary function cuts sentences, cuts the pieces inside a pair and
+//   tells the tidy where a piece starts. Q3: a straight quote between two letters is never a quote; a piece inside a pair
+//   that a drop left only punctuation goes with its separator, so "First. {zip}. Last." keeps its typed shape.
+describe("AUDIT 120 P5 final review: the auditor's rows, each with its control (both ports print these bytes)", () => {
+  const LEGAL = { agentName: "Jane Smith", brokerage: "West Realty", licenseNumber: "123" };
+  const NOTE = { firstName: "Jane", street: "1482 E Sample Ridge Dr", zip: "84121" };
+  const rows: Array<[string, "note" | "legal", string, FillValues, string]> = [
+    // HA-3830
+    ["HA-3830: 'with' inside Beckwith is not the phrase", "legal", "Jane Beckwith {brokerage}.", {}, "Jane Beckwith."],
+    ["HA-3830 control: with a brokerage", "legal", "Jane Beckwith {brokerage}.", LEGAL, "Jane Beckwith West Realty."],
+    ["HA-3830: the standalone phrase still drops whole", "legal", "Jane Smith with {brokerage}.", {}, "Jane Smith."],
+    ["HA-3830 control: the standalone phrase filled", "legal", "Jane Smith with {brokerage}.", LEGAL, "Jane Smith with West Realty."],
+    ["HA-3830: 'License' inside SubLicense is not the phrase", "legal", "SubLicense #{number}.", {}, "SubLicense #."],
+    ["HA-3830 control: SubLicense filled", "legal", "SubLicense #{number}.", LEGAL, "SubLicense #123."],
+    ["HA-3830: a phrase ending in a letter needs a boundary after it", "legal", "{agent name}, real estate agents.", {}, "real estate agents."],
+    ["HA-3830 control: the plural with a name", "legal", "{agent name}, real estate agents.", LEGAL, "Jane Smith, real estate agents."],
+    ["HA-3830 control: the phrase itself still takes its replacement", "legal", "{agent name}, real estate agent.", {}, "Real estate agent."],
+    ["HA-3830: a bare token still fills inside a word", "note", "Lot{zip}B is ready.", NOTE, "Lot84121B is ready."],
+    // HA-3831
+    ["HA-3831: neither adjacent fill", "note", "Hi {first name}{zip} today.", {}, "Hi today."],
+    ["HA-3831: the first name only", "note", "Hi {first name}{zip} today.", { firstName: "Jane" }, "Hi Jane today."],
+    ["HA-3831: the zip only", "note", "Hi {first name}{zip} today.", { zip: "84121" }, "Hi 84121 today."],
+    ["HA-3831 control: both, as typed", "note", "Hi {first name}{zip} today.", NOTE, "Hi Jane84121 today."],
+    ["HA-3831: three adjacent, the street only", "note", "Hi {first name}{zip}{street} today.", { street: "1482 E Sample Ridge Dr" }, "Hi 1482 E Sample Ridge Dr today."],
+    ["HA-3831: three adjacent, none", "note", "Hi {first name}{zip}{street} today.", {}, "Hi today."],
+    ["HA-3831: letters on both sides keep their place", "note", "A{zip}B.", {}, "AB."],
+    ["HA-3831: a drop at each end", "note", "{first name} here {zip}", {}, "here"],
+    ["HA-3831: a letter after a drop keeps its space", "note", "Hello {first name}\u00e9.", {}, "Hello \u00e9."],
+    ["HA-3831: a ', ' a drop took stays when a letter touches the span", "note", "Hi, {first name}s home.", {}, "Hi, s home."],
+    ["HA-3831: a ', ' a drop took stays when a fill touches the span", "note", "Hi, {first name}{zip} today.", { zip: "84121" }, "Hi, 84121 today."],
+    ["HA-3831: the ', ' goes with both drops (no glue)", "note", "Hi, {first name}{zip} today.", {}, "Hi today."],
+    ["HA-3831: a ', ' inside a span of drops stays for the word after it", "note", "Hi {first name}{zip}, {zip}B2 now.", { firstName: "Jane" }, "Hi Jane, B2 now."],
+    ["HA-3831: a ', ' between two typed '!' stays (never '!!')", "note", "{zip}!, {first name}!, ok.", {}, "!, !, ok."],
+    // HA-3832
+    ["HA-3832: the abbreviation keeps its space inside a pair", "note", "Meet (Dr. {first name} Smith).", {}, "Meet (Dr. Smith)."],
+    ["HA-3832 control: with a name", "note", "Meet (Dr. {first name} Smith).", NOTE, "Meet (Dr. Jane Smith)."],
+    ["HA-3832: a glued abbreviation is no sentence end either", "note", "Meet Dr.{first name} Smith.", {}, "Meet Dr. Smith."],
+    ["HA-3832: a piece start inside a pair takes the comma that served the drop", "note", "Meet (Dr. {first name}, Smith).", {}, "Meet (Dr. Smith)."],
+    ["HA-3832 accepted control: the KA's row", "note", '"Lic. {first name}" today.', {}, '"Lic." today.'],
+    // Q3
+    ["Q3: First.. Last. keeps its typed shape (one line)", "note", "Hi. (First. {zip}. Last.) Bye.", {}, "Hi. (First. Last.) Bye."],
+    ["Q3: First.. Last. keeps its typed shape (a blank line, collapsed)", "note", "Hi. (First.\n\n{zip}. Last.) Bye.", {}, "Hi. (First. Last.) Bye."],
+    ["Q3 control: the zip present", "note", "Hi. (First. {zip}. Last.) Bye.", NOTE, "Hi. (First. 84121. Last.) Bye."],
+    ["Q3: two straight quotes around sentences", "note", "Hi. 'Tis fine. {zip}. Owners' choice.", {}, "Hi. 'Tis fine. Owners' choice."],
+    ["Q3: curly quotes around sentences", "note", "\u2018Tis fine. {zip}. It\u2019s yours.", {}, "\u2018Tis fine. It\u2019s yours."],
+    ["Q3: the sentence's end is not doubled after a piece end", "note", "(Lic. {zip}.)", {}, "(Lic.)"],
+    ["Q3: a mid-word apostrophe pairs with nothing (the phrase starts a sentence)", "legal", "Jane's card. {agent name}, real estate agent. Bob's.", {}, "Jane's card. Real estate agent. Bob's."],
+    ["Q3: a mid-word apostrophe pairs with nothing (a drop at a sentence start)", "note", "It's {zip}. Bob's.", {}, "It's. Bob's."],
+    ["Q3 accepted control: a quoted sentence keeps its own end", "note", "Say \u201cOne. Two {zip}.\u201d Next.", {}, "Say \u201cOne. Two.\u201d Next."],
+    ["Q3 accepted control: an unmatched opener", "note", "Hi (first. {zip}. Last.", {}, "Hi (first. Last."],
+    ["Q3 accepted control: an apostrophe", "note", "It's fine. {zip}. Next.", {}, "It's fine. Next."],
+  ];
+  for (const [name, field, text, values, want] of rows) it(name, () => expect(fillWords(text, values, field)).toBe(want));
+
+  it("printedWords prints the three findings' rows the same on A-D (farm and sphere)", () => {
+    const cases: Array<["note" | "legal", string, string]> = [
+      ["legal", "Jane Beckwith {brokerage}.", "Jane Beckwith."],
+      ["note", "Hi {first name}{zip} today.", "Hi today."],
+      ["note", "Meet (Dr. {first name} Smith).", "Meet (Dr. Smith)."],
+    ];
+    for (const [field, text, want] of cases) {
+      for (const id of IDS) {
+        for (const kind of ["farm", "sphere"] as const) {
+          const p = printedWords(byId(id), kind, field, text, {});
+          expect([p.text, p.words, p.why], `${id} ${kind} ${text}`).toEqual([want, "as_sent", null]);
+        }
+      }
+    }
+  });
+});
+
 // ---- Ruling 4: the generated property test. The generator, its PRNG (mulberry32) and the case order are ref_port.py's.
 const SEED = 1349;
 const TEXTS = 2500;
-/** `python3 -I ref_port.py <repo> prop` (a4-1358; re-pinned a4-1360 for AUDIT 120 P5): the Python port's 20,000 outputs, joined by "\n", hashed. */
-const OUTPUTS_SHA256 = "60f8aae7b7840e2ccae5ae935afbe2652e67a73d3e9ebc4de4682f8bbe74d6c7";
+/** `python3 -I ref_port.py <repo> prop` (a4-1358; re-pinned a4-1360, then a4-1372 for AUDIT 120 P5's final review): the Python port's 20,000 outputs, joined by "\n", hashed. */
+const OUTPUTS_SHA256 = "8b03dc6c763cf3f47b8255aa0c5df5397f1eda989db58d082acbfc8e9ab74b16";
 /** The same run's coverage, so neither port's run is vacuous (texts that typed an empty pair; cases a pair emptied, etc.). */
-const COVERAGE = { cases: 20000, changed: 11096, sentence_removed: 2214, typed_empty_pair: 1544, pair_emptied: 5437 };
+const COVERAGE = {
+  cases: 20000, changed: 12818, sentence_removed: 1685, typed_empty_pair: 1161, pair_emptied: 4398,
+  f_adjacent: 908, f_glued: 910, f_abbr_pair: 959, f_tail: 938, f_apostrophe: 1460, f_pieces: 958,
+};
 
 const G_WORDS = ["Hi", "hi", "call", "eXp", "Realty", "\u00b5", "\u00e9lan", "\u00df", "iPhone", "home", "page", "Lic.", "St.", "what's", "O'Neil", "x-ray", "today", "agent"];
 const G_STRAY = ["!", "?", ".", "...", "\u2014", "&", ";"];
@@ -128,6 +205,13 @@ const G_PAIRS: Array<[string, string]> = [["(", ")"], ["[", "]"], ["\u201c", "\u
 const G_GLUE = ["", "", ",", "!", ":"];
 const G_START: [FillKey, string, string] = ["agentName", "{agent name}, real estate agent", "Real estate agent"];
 const G_LEGAL_PH: Array<[FillKey, string]> = [["brokerage", "with {brokerage}"], ["licenseNumber", "License #{number}"]];
+// AUDIT 120 P5 final review (Q2, 1316h): the families the auditor's targeted rows held and the generator never made.
+const G_GLUED = ["A", "Hi", "s", "\u00e9", "B2", "x"];
+const G_ABBR = ["Dr.", "Lic.", "St.", "Mr."];
+const G_NAMES = ["Smith", "Lee", "\u00e9lan"];
+const G_TAIL_WITH = ["Beckwith", "Kenwith"];
+const G_TAIL_LIC = ["SubLicense", "NoLicense"];
+const G_APOS = ["what's", "O'Neil", "Owners'", "'Tis", "It\u2019s", "\u2018Tis", "rock'n'roll", "y'all"];
 const G_VALUES: Record<"legal" | "note", Partial<Record<FillKey, string>>> = {
   legal: { agentName: "Jane Smith", brokerage: "eXp Realty", licenseNumber: "123" },
   note: { firstName: "\u00e9lan", street: "1482 E Sample Ridge Dr", zip: "84121" },
@@ -161,7 +245,7 @@ function genText(r: () => number, words: Tokens["words"]): { field: "legal" | "n
     let wrappedEnd = false;
     for (let ii = 0; ii < nItems; ii++) {
       if (ii > 0) units.push(T(r() % 4 === 0 ? ", " : " "));
-      const kind = r() % 10;
+      const kind = r() % 16;
       let start = false;
       let it: Unit[];
       if (kind === 0 && legal && ii === 0) {
@@ -178,7 +262,50 @@ function genText(r: () => number, words: Tokens["words"]): { field: "legal" | "n
         } else it = [K(fills[r() % 3]!)];
       } else if (kind === 7) it = [T(G_STRAY[r() % 7]!)];
       else if (kind === 8) it = [T(G_EMPTY[r() % 3]!)];
-      else it = [T(G_WORDS[r() % G_WORDS.length]!)];
+      else if (kind === 10) {
+        // two or three fills touching
+        const count = 2 + (r() % 2);
+        it = [];
+        for (let x = 0; x < count; x++) it.push(K(fills[r() % 3]!));
+      } else if (kind === 11) {
+        // a fill touching letters on one side or both
+        const g = r() % 3;
+        const f = fills[r() % 3]!;
+        const lw = G_GLUED[r() % 6]!;
+        const rw = G_GLUED[r() % 6]!;
+        it = [...(g !== 1 ? [T(lw)] : []), K(f), ...(g !== 0 ? [T(rw)] : [])];
+      } else if (kind === 12) {
+        // an abbreviation inside a pair, a fill after it
+        const [o, c] = G_PAIRS[r() % 7]!;
+        const ab = G_ABBR[r() % 4]!;
+        const f = fills[r() % 3]!;
+        const nm = G_NAMES[r() % 3]!;
+        it = [T(o + ab + " "), K(f), T(" " + nm + c)];
+      } else if (kind === 13) {
+        // a word whose tail is a phrase's first word, or a phrase's last word with more letters after it
+        const fk = (key: FillKey) => fills.find((f) => f.key === key)!;
+        if (legal) {
+          const t = r() % 3;
+          if (t === 0) it = [T(G_TAIL_WITH[r() % 2]! + " "), K(fk("brokerage"))];
+          else if (t === 1) it = [T(G_TAIL_LIC[r() % 2]! + " #"), K(fk("licenseNumber"))];
+          else it = [K(fk("agentName")), T(", real estate agents")];
+        } else {
+          const wd = G_TAIL_WITH[r() % 2]!;
+          const f = fills[r() % 3]!;
+          it = [T(wd + " "), K(f)];
+        }
+      } else if (kind === 14) it = [T(G_APOS[r() % 8]!)]; // apostrophes mid-word, and straight quotes that may pair across sentences
+      else if (kind === 15) {
+        // sentences inside a pair (a blank line between them collapses to this): "(First. {zip}. Last.)"
+        const [o, c] = G_PAIRS[r() % 7]!;
+        const w1 = G_WORDS[r() % G_WORDS.length]!;
+        const t1 = G_TERMS[r() % 5]!;
+        const f = fills[r() % 3]!;
+        const t2 = G_TERMS[r() % 5]!;
+        const w2 = G_WORDS[r() % G_WORDS.length]!;
+        const t3 = G_TERMS[r() % 5]!;
+        it = [T(o + w1 + t1 + " "), K(f), T(t2 + " " + w2 + t3 + c)];
+      } else it = [T(G_WORDS[r() % G_WORDS.length]!)];
       let w = r() % 7;
       if (start) w = 6;
       if (w === 0) {
@@ -208,12 +335,57 @@ function genText(r: () => number, words: Tokens["words"]): { field: "legal" | "n
 }
 
 const typed = (u: Unit) => (u.u === "t" ? u.s : u.u === "k" ? u.token : u.text);
-function kept(u: Unit, values: Partial<Record<FillKey, string>>, legalFills: Fill[]): string {
+/**
+ * A unit as printed with these values. A phrase's replacement stands only where its sentence starts (the checker's own cut
+ * decides: atStart); elsewhere that phrase is its token's drop. mark: what a dropped fill leaves (b-gap reads it).
+ */
+function kept(u: Unit, values: Partial<Record<FillKey, string>>, legalFills: Fill[], atStart = true, mark = ""): string {
   if (u.u === "t") return u.s;
-  if (u.u === "k") return values[u.key] ?? "";
+  if (u.u === "k") return values[u.key] ?? mark;
+  const token = legalFills.find((f) => f.key === u.key)!.token;
   const v = values[u.key];
-  return v !== undefined ? u.text.split(legalFills.find((f) => f.key === u.key)!.token).join(v) : (u.replace ?? "");
+  if (v !== undefined) return u.text.split(token).join(v);
+  if (u.replace === null) return mark;
+  return atStart ? u.replace : u.text.split(token).join(mark);
 }
+const isW = (ch: string | undefined) => ch !== undefined && /^[\p{L}\p{N}]$/u.test(ch);
+/** The typed words of s (runs that are neither a space nor punctuation) and the gap between each two; a U+0000 marks a drop. */
+function wordsGaps(s: string): { ws: string[]; gaps: string[] } {
+  const ws: string[] = [];
+  const gaps: string[] = [];
+  let cur = "";
+  let gap = "";
+  let seen = false;
+  for (const ch of s) {
+    if (ch === "\u0000") {
+      if (cur === "") gap += ch;
+    } else if (ch === " " || isP(ch)) {
+      if (cur !== "") {
+        ws.push(cur);
+        cur = "";
+        seen = true;
+        gap = "";
+      }
+      gap += ch;
+    } else {
+      if (cur === "" && seen) gaps.push(gap);
+      cur += ch;
+    }
+  }
+  if (cur !== "") ws.push(cur);
+  return { ws, gaps };
+}
+/** How many runs of U+0000 (dropped fills that touch) a gap holds. */
+function dropRuns(gap: string): number {
+  let n = 0;
+  let prev = "";
+  for (const ch of gap) {
+    if (ch === "\u0000" && prev !== "\u0000") n += 1;
+    prev = ch;
+  }
+  return n;
+}
+const termRuns = (s: string): string[] => [...(s.match(/[.!?]+/g) ?? [])];
 
 /** Escapes for inside a [...] class, and for a regex outside one. */
 const esc = (s: string) => s.replace(/[\\\]^\-[]/g, "\\$&");
@@ -312,7 +484,7 @@ describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts
     const outs: string[] = [];
     const fails: string[] = [];
     const byProp: Record<string, number> = {};
-    const cov = { cases: 0, changed: 0, sentence_removed: 0, typed_empty_pair: 0, pair_emptied: 0 };
+    const cov = { cases: 0, changed: 0, sentence_removed: 0, typed_empty_pair: 0, pair_emptied: 0, f_adjacent: 0, f_glued: 0, f_abbr_pair: 0, f_tail: 0, f_apostrophe: 0, f_pieces: 0 };
     for (let n = 0; n < TEXTS; n++) {
       const { field, sents } = genText(r, words);
       const text = sents.map((s) => s.map(typed).join("")).join(" ");
@@ -321,6 +493,31 @@ describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts
       const V = G_VALUES[field];
       const inSegs = propSplit(text);
       if (emptyPairs(text) > 0) cov.typed_empty_pair += 1;
+      // Q2: texts holding each family the auditor's targeted rows held (counted on the text, the same way in both ports).
+      const tc = [...text];
+      if (text.includes("}{")) cov.f_adjacent += 1;
+      if (tc.some((ch, i) => (ch === "{" && i > 0 && isW(tc[i - 1])) || (ch === "}" && i + 1 < tc.length && isW(tc[i + 1])))) cov.f_glued += 1;
+      if (G_PAIRS.some(([o]) => G_ABBR.some((ab) => text.includes(o + ab + " {")))) cov.f_abbr_pair += 1;
+      if (G_TAIL_WITH.some((w) => text.includes(w + " {")) || G_TAIL_LIC.some((w) => text.includes(w + " #{")) || text.includes("real estate agents")) cov.f_tail += 1;
+      if (G_APOS.some((w) => text.includes(w))) cov.f_apostrophe += 1;
+      if (/[.!?] \{[^{}]*\}[.!?]+ /u.test(text)) cov.f_pieces += 1;
+      // Which units start a sentence of the checker's own cut (where a phrase's replacement may stand). Offsets in UTF-16
+      // units here and code points in Python: only equality of offsets is read, so both agree.
+      const segAt = new Set<number>();
+      let at = 0;
+      for (const seg of inSegs) {
+        segAt.add(at + (seg.startsWith(" ") ? 1 : 0));
+        at += seg.length;
+      }
+      const starts = new Set<string>();
+      at = 0;
+      sents.forEach((s, si) => {
+        if (si > 0) at += 1;
+        s.forEach((u, ui) => {
+          if (segAt.has(at)) starts.add(`${si},${ui}`);
+          at += typed(u).length;
+        });
+      });
       for (let mask = 0; mask < 8; mask++) {
         const values: Partial<Record<FillKey, string>> = {};
         fills.forEach((f, i) => {
@@ -330,12 +527,20 @@ describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts
         const out = fillWords(text, values, field);
         outs.push(out);
         cov.cases += 1;
-        const want = sents.map((s) => s.map((u) => kept(u, values, words.legalFills)).join("")).join(" ");
+        const want = sents.map((s, si) => s.map((u, ui) => kept(u, values, words.legalFills, starts.has(`${si},${ui}`))).join("")).join(" ");
         const bad: string[] = [];
         if (mask === 7 && out !== want) bad.push("a");
         if (solid(out) !== solid(want)) bad.push("b-solid");
         if (!isSubseq(out, want)) bad.push("b-order");
         if (out.includes("  ") || out !== out.trim()) bad.push("b-space");
+        // (b), exact where the auditor's rows were (AUDIT 120 P5 final review): the words print whole, in order, none glued to
+        // the next (HA-3830, HA-3831); a gap keeps a space when it typed more spaces than runs of dropped fills, each of which
+        // may take one adjoining space (HA-3832).
+        const marked = sents.map((s, si) => s.map((u, ui) => kept(u, values, words.legalFills, starts.has(`${si},${ui}`), "\u0000")).join("")).join(" ");
+        const wo = wordsGaps(out);
+        const wk = wordsGaps(marked);
+        if (JSON.stringify(wo.ws) !== JSON.stringify(wk.ws)) bad.push("b-words");
+        else if (wo.gaps.some((g, i) => !g.includes(" ") && wk.gaps[i]!.split(" ").length - 1 > dropRuns(wk.gaps[i]!))) bad.push("b-gap");
         let cur = 0;
         for (const seg of inSegs) {
           if (missing.some((t) => seg.includes(t))) continue;
@@ -360,6 +565,18 @@ describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts
         for (const seg of inSegs) {
           const o = fillWords(seg, values, field);
           if (o !== "" && onlyP(o) && missing.some((t) => seg.includes(t))) bad.push("c");
+          // Q3 (b-term): each run of . ! ? a sentence prints was typed whole in it; only its last run may be a typed run with
+          // the sentence's own end after it ("Lic., {number}!" -> "Lic.!"), never "First.. Last.".
+          const typedRuns = termRuns(seg);
+          const runs = termRuns(o);
+          const fin = typedRuns[typedRuns.length - 1] ?? "";
+          for (let ri = 0; ri < runs.length; ri++) {
+            const rr = runs[ri]!;
+            if (typedRuns.includes(rr)) continue;
+            if (ri === runs.length - 1 && fin !== "" && rr.endsWith(fin) && typedRuns.includes(rr.slice(0, rr.length - fin.length))) continue;
+            bad.push("b-term");
+            break;
+          }
           if (o !== "") per.push(o);
         }
         if (per.join(" ") !== out) bad.push("e");

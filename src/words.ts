@@ -183,34 +183,35 @@ export function fillWordsWith(text: string, values: FillValues, words: Tokens["w
   return applyFills(clean, missing, present, words.dropPairs);
 }
 
-/** A drop's place while the fill rule runs: sanitising removes U+0000, so typed words never hold one. */
-const DROP = "\u0000";
-/** A sentence's own closing run of . ! ? while the drop tidy runs: sanitising removes U+0001 too. */
-const END = "\u0001";
 const TERMINATORS = ".!?";
 const JOINERS = ",;:";
 const isPunctuation = (ch: string) => /^\p{P}$/u.test(ch);
+/** A letter or a digit, Unicode-aware (\p{L}\p{N}, not ASCII \w): what a word boundary is between (HA-3830, HA-3831). */
+const isWordChar = (ch: string | undefined) => ch !== undefined && /^[\p{L}\p{N}]$/u.test(ch);
+const isLetter = (ch: string | undefined) => ch !== undefined && /^\p{L}$/u.test(ch);
+type Span = [number, number];
 
 /**
  * AUDIT 120 P5 (KA 1349's ruling on §7): the bracket and quote pairs of tokens.words.dropPairs that the open/close rules
  * match in the sanitised words (one paragraph: sanitising makes every whitespace a space), as [open, close] code-point
- * indexes. Each pair keeps its own stack. A closing character closes the latest open one of its pair; a straight quote
- * (both characters the same, also an apostrophe) closes only before the end, a space or punctuation, and opens only at the
- * start, after a space or after an opening character; one that may do both and has a character other than a space after
- * it leans on what follows, so it opens ('()!' is a quote around "()!", never the close of an earlier stray quote). A
- * character that closes nothing and may open, opens. An opening character that never closes (a typed stray "(", an
- * apostrophe) is in no pair.
+ * indexes. Each pair keeps its own stack. A closing character closes the latest open one of its pair. A straight quote
+ * (both characters the same) between two letters is an apostrophe ("what's", "O'Neil"), never a quote character (Q3,
+ * 1316h). Otherwise a straight quote closes only before the end, a space or punctuation, and opens only at the start, after
+ * a space or after an opening character; one that may do both and has a character other than a space after it leans on
+ * what follows, so it opens ('()!' is a quote around "()!", never the close of an earlier stray quote). A character that
+ * closes nothing and may open, opens. An opening character that never closes (a typed stray "(") is in no pair.
  */
-function matchedPairs(cps: string[], pairs: Array<[string, string]>): Array<[number, number]> {
+function matchedPairs(cps: string[], pairs: Array<[string, string]>): Span[] {
   const openers = new Set(pairs.filter(([o, c]) => o !== c).map(([o]) => o));
   const stacks = pairs.map(() => [] as number[]);
-  const out: Array<[number, number]> = [];
+  const out: Span[] = [];
   for (let i = 0; i < cps.length; i++) {
     const ch = cps[i]!;
     const prev = cps[i - 1];
     const next = cps[i + 1];
     const p = pairs.findIndex(([, c]) => c === ch);
     const q = pairs.findIndex(([o]) => o === ch);
+    if (p >= 0 && p === q && isLetter(prev) && isLetter(next)) continue; // Q3: an apostrophe between two letters
     const mayOpen = q >= 0 && (pairs[q]![0] !== pairs[q]![1] || prev === undefined || prev === " " || openers.has(prev));
     let mayClose = p >= 0 && (pairs[p]![0] !== pairs[p]![1] || next === undefined || next === " " || isPunctuation(next));
     if (mayOpen && mayClose && p === q && next !== undefined && next !== " ") mayClose = false; // leans on what follows: opens
@@ -224,155 +225,213 @@ function matchedPairs(cps: string[], pairs: Array<[string, string]>): Array<[num
 }
 
 /**
- * AUDIT 120 P4-P5 (KA 1349): the sentences of the sanitised words, cut before anything drops. A sentence ends after a run of
- * . ! ? and any closing characters of tokens.words.dropPairs right after it, where a space or the end follows, and only at
- * pair depth 0: a . ! ? inside a pair that `matchedPairs` matches (opened before the end and closed at or after it) does
- * not end a sentence; a pair that never closes suppresses nothing. The space before a sentence is its separator. Code
- * points, as the Python reference reads them.
+ * THE boundary (HA-3832, 1316h): the one function the splitter and every cleanup step call. Position k ends a piece of the
+ * stretch lo..hi (the whole words, or the inside of a matched pair) when a run of . ! ? and then any closing characters of
+ * tokens.words.dropPairs ends at k, a space or the stretch's end follows, and no pair that opens inside the stretch is
+ * open at k (opened before k and closed at or after it). A pair that never closes suppresses nothing. The words' pieces are
+ * their sentences; a pair's pieces are the sentences inside it ("First." and "Last." in "(First. Last.)").
  */
-function sentencesOf(s: string, pairs: Array<[string, string]>): Array<{ sep: string; body: string }> {
-  const closers = new Set(pairs.map(([, c]) => c));
-  const cps = [...s];
-  const n = cps.length;
-  const spans = matchedPairs(cps, pairs);
-  const parts: string[] = [];
-  let start = 0;
-  let i = 0;
-  while (i < n) {
-    if (!TERMINATORS.includes(cps[i]!)) {
-      i += 1;
-      continue;
-    }
-    let j = i;
-    while (j < n && TERMINATORS.includes(cps[j]!)) j += 1;
-    let k = j;
-    while (k < n && closers.has(cps[k]!)) k += 1;
-    if ((k === n || cps[k] === " ") && !spans.some(([o, c]) => o < k && k <= c)) {
-      parts.push(cps.slice(start, k).join(""));
-      start = k;
-      i = k;
-    } else i = j;
-  }
-  if (start < n) parts.push(cps.slice(start).join(""));
-  return parts.map((p) => (p.startsWith(" ") ? { sep: " ", body: p.slice(1) } : { sep: "", body: p }));
+function boundaryAt(cps: string[], k: number, spans: Span[], lo: number, hi: number, closers: Set<string>): boolean {
+  if (k <= lo || k > hi || (k < hi && cps[k] !== " ")) return false;
+  let t = k;
+  while (t > lo && closers.has(cps[t - 1]!)) t -= 1;
+  if (t === lo || !TERMINATORS.includes(cps[t - 1]!)) return false;
+  return !spans.some(([o, c]) => o >= lo && o < k && k <= c);
 }
 
-/** A drop of text t: every ", "+t, then " "+t, then t+" ", then t becomes a drop mark (the token's own rule, the mockup's). */
-const dropText = (s: string, t: string) => s.split(", " + t).join(DROP).split(" " + t).join(DROP).split(t + " ").join(DROP).split(t).join(DROP);
+/** The pieces of the stretch lo..hi, cut by `boundaryAt`, as [start, end) code-point ranges; a piece's leading space is its separator. */
+function piecesOf(cps: string[], spans: Span[], lo: number, hi: number, closers: Set<string>): Span[] {
+  const out: Span[] = [];
+  let start = lo;
+  for (let k = lo + 1; k < hi; k++) {
+    if (boundaryAt(cps, k, spans, lo, hi, closers)) {
+      out.push([start, k]);
+      start = k;
+    }
+  }
+  if (start < hi) out.push([start, hi]);
+  return out;
+}
 
 /**
- * One sentence's drops (KA 1349 rulings 1-3), or null when the sentence is removed whole. Nothing is re-cased; nothing
- * outside the sentence is read or changed; a sentence with no drop is only filled.
+ * One code point of a sentence while its drops are worked out. Cells keep the typed indexes, so the pairs and boundaries
+ * read on the typed sentence are the ones every step uses. kind: "t" prints, "d" is dropped (one span with any "d" it
+ * touches), "x" is a space or joiner the tidy took. end: part of the sentence's own closing . ! ? run. fill: part of a
+ * present fill's token. ins: a phrase's replacement text, standing in this cell. comma: the ", " a drop took with it.
  */
-function dropInSentence(body: string, missing: Fill[], present: Map<string, string>, pairs: Array<[string, string]>): string | null {
+interface Cell {
+  ch: string;
+  kind: "t" | "d" | "x";
+  end: boolean;
+  fill: boolean;
+  ins: boolean;
+  comma: boolean;
+}
+
+/**
+ * One sentence's drops (KA 1349 rulings 1-3, AUDIT 120 P5 1316h), or null when the sentence is removed whole. `b` is the
+ * typed sentence as code points and `spans` its matched pairs (the splitter's). Nothing is re-cased; nothing outside the
+ * sentence is read or changed; a sentence with no drop is only filled; no typed letter, digit or space between words goes.
+ */
+function dropInSentence(b: string[], spans: Span[], missing: Fill[], present: Map<string, string>, pairs: Array<[string, string]>): string | null {
   const closers = new Set(pairs.map(([, c]) => c));
   const openers = new Set(pairs.filter(([o, c]) => o !== c).map(([o]) => o));
-  const b = [...body];
-  let k = b.length;
+  const n = b.length;
+  const cells: Cell[] = b.map((ch) => ({ ch, kind: "t", end: false, fill: false, ins: false, comma: false }));
+  let k = n;
   while (k > 0 && closers.has(b[k - 1]!)) k -= 1;
   let t = k;
   while (t > 0 && TERMINATORS.includes(b[t - 1]!)) t -= 1;
-  const end = b.slice(t, k).join("");
-  let s = end === "" ? body : b.slice(0, t).join("") + END + b.slice(k).join("");
+  for (let i = t; i < k; i++) cells[i]!.end = true;
+
+  const at = (i: number, text: string[]) => i + text.length <= n && text.every((ch, j) => cells[i + j]!.kind === "t" && !cells[i + j]!.ins && cells[i + j]!.ch === ch);
+  // HA-3830: a phrase that starts (ends) with a letter or digit matches only where the typed character before (after) it is
+  // not one. A token starts with "{" and ends with "}", so a bare token still fills or drops inside a word.
+  const bounded = (i: number, text: string[]) =>
+    !(isWordChar(text[0]) && isWordChar(b[i - 1])) && !(isWordChar(text[text.length - 1]) && isWordChar(b[i + text.length]));
+  const dropAll = (text: string) => {
+    const t1 = [...text];
+    for (const [lead, pat] of [[2, [",", " ", ...t1]], [0, t1]] as const) {
+      for (let i = 0; i + pat.length <= n; ) {
+        if (at(i, [...pat]) && bounded(i + lead, t1)) {
+          for (let j = i; j < i + pat.length; j++) Object.assign(cells[j]!, { kind: "d", comma: j < i + lead });
+          i += pat.length;
+        } else i += 1;
+      }
+    }
+  };
   for (const f of missing) {
     // Phrases longest first (code points; equal lengths in list order), so a whole phrase goes before a part.
     const phrases = [...(f.phrases ?? [])].sort((x, y) => [...y.text].length - [...x.text].length);
     for (const p of phrases) {
       if (p.replace !== undefined) {
         // Ruling 1: the default's own casing lives in data, and applies only where the sentence starts with the phrase.
-        if (s.startsWith(p.text)) s = DROP + p.replace + s.slice(p.text.length);
-      } else s = dropText(s, p.text);
+        const t1 = [...p.text];
+        if (at(0, t1) && bounded(0, t1)) {
+          cells[0] = { ch: p.replace, kind: "t", end: false, fill: false, ins: true, comma: false };
+          for (let j = 1; j < t1.length; j++) cells[j]!.kind = "d";
+        }
+      } else dropAll(p.text);
     }
-    s = dropText(s, f.token);
+    dropAll(f.token);
+  }
+  for (const token of present.keys()) {
+    const t1 = [...token];
+    for (let i = 0; i + t1.length <= n; i++) if (at(i, t1)) for (let j = i; j < i + t1.length; j++) cells[j]!.fill = true;
   }
   const fill = (x: string) => {
     if (present.size === 0) return x;
     const alternatives = [...present.keys()].map((key) => key.replace(/[{}]/g, "\\$&")).join("|");
     return x.replace(new RegExp(alternatives, "g"), (key) => present.get(key)!);
   };
-  if (!s.includes(DROP)) return fill(s).split(END).join(end);
+  const text = () => cells.map((c) => (c.kind === "t" ? c.ch : "")).join("");
+  if (!cells.some((c) => c.kind === "d")) return fill(text());
 
-  // Ruling 3: a pair a drop left holding only drop marks, the end mark, spaces and punctuation goes, with what it holds.
-  const cps = [...s];
-  for (let changed = true; changed; ) {
-    changed = false;
-    for (let j = 0; j < cps.length && !changed; j++) {
-      const pair = pairs.find(([, c]) => c === cps[j]);
-      if (!pair) continue;
-      const [o, c] = pair;
-      // A straight quote (both characters the same, also an apostrophe) closes only before the end, a space, a drop or
-      // punctuation, and opens only at the start, after a space, a drop or an opening character.
-      const next = cps[j + 1];
-      if (o === c && !(next === undefined || next === " " || next === END || next === DROP || isPunctuation(next))) continue;
-      let depth = 0;
-      let drop = false;
-      let holdsEnd = false;
-      let i = j - 1;
-      for (; i >= 0; i--) {
-        const ch = cps[i]!;
-        if (ch === o && depth === 0) {
-          if (o === c && !(i === 0 || cps[i - 1] === " " || cps[i - 1] === DROP || openers.has(cps[i - 1]!))) i = -1;
-          break;
-        }
-        if (ch === o) depth -= 1;
-        else if (ch === c) depth += 1;
-        else if (ch === DROP) drop = true;
-        else if (ch === END) holdsEnd = true;
-        else if (!(ch === " " || isPunctuation(ch))) {
-          i = -1;
-          break;
-        }
-      }
-      if (i >= 0 && drop) {
-        cps.splice(i, j - i + 1, ...(holdsEnd ? [DROP, END] : [DROP]));
-        changed = true;
-      }
+  // A stretch a drop touched that holds only drops, the end, spaces and punctuation.
+  const emptied = (from: number, to: number) => {
+    let drop = false;
+    for (let i = from; i < to; i++) {
+      const c = cells[i]!;
+      if (c.kind === "d") drop = true;
+      else if (!(c.kind === "x" || c.end || c.ch === " " || isPunctuation(c.ch))) return false;
     }
+    return drop;
+  };
+  const gone = (from: number, to: number, keepEnd: boolean) => {
+    for (let i = from; i < to; i++) if (cells[i]!.kind === "t" && !(keepEnd && cells[i]!.end)) cells[i]!.kind = "d";
+  };
+  // Inner pairs first. Q3: a piece inside a pair that a drop left only punctuation goes, with its separator, as a sentence
+  // does; it keeps the sentence's end only as the pair's first piece (after a piece end, a second . would double it).
+  // Ruling 3: a pair a drop left holding only drops, the end, spaces and punctuation goes, with what it holds.
+  for (const [o, c] of [...spans].sort((x, y) => x[1] - x[0] - (y[1] - y[0]))) {
+    if (cells[o]!.kind !== "t" || cells[c]!.kind !== "t") continue;
+    for (const [ps, pe] of piecesOf(b, spans, o + 1, c, closers)) {
+      const bs = b[ps] === " " ? ps + 1 : ps;
+      if (emptied(bs, pe)) gone(bs, pe, ps === o + 1);
+    }
+    if (emptied(o + 1, c)) gone(o, c + 1, true);
   }
   // HA-3774: a sentence a drop left only punctuation is removed whole, with its separator.
-  if (cps.every((ch) => ch === DROP || ch === END || ch === " " || isPunctuation(ch))) return null;
+  if (emptied(0, n)) return null;
 
-  // Ruling 2: each run of drop marks takes at most one adjoining space (and a , ; : it left at a start), nothing else.
-  const endsSentence = (out: string[]) => {
-    let i = out.length - 1;
-    while (i >= 0 && closers.has(out[i]!)) i -= 1;
-    return i >= 0 && TERMINATORS.includes(out[i]!);
+  // HA-3831: drops that touch are one span, and it takes at most one adjoining space, only one with no letter, digit or fill
+  // on its other side: at a piece's start (nothing before it in the sentence, an opening character, or a piece end by THE
+  // boundary) the space or the , ; : (and its space) after it; else the space before it, where the end, a space, a , ; : .
+  // ! ? or a closing character follows. Each case reads a space or the end on both sides, so a span that a letter, digit or
+  // fill touches keeps every space ("Hi {first name}{zip} today." with the zip only: "Hi 84121 today.").
+  const containerOf = (a: number): [number, number] => {
+    let lo = 0;
+    let hi = n;
+    for (const [o, c] of spans) if (o < a && a < c && o + 1 > lo) [lo, hi] = [o + 1, c];
+    return [lo, hi];
   };
-  const out: string[] = [];
-  for (let i = 0; i < cps.length; ) {
-    if (cps[i] !== DROP) {
-      out.push(cps[i]!);
+  const startsPiece = (a: number) => {
+    const [lo, hi] = containerOf(a);
+    return a > 0 && b[a - 1] === " " && boundaryAt(b, a - 1, spans, lo, hi, closers);
+  };
+  const wordSide = (c: Cell | undefined, last: boolean) => {
+    if (c === undefined) return false;
+    const cps = [...c.ch];
+    return c.fill || isWordChar(last ? cps[cps.length - 1] : cps[0]);
+  };
+  const out: Cell[] = [];
+  for (let i = 0; i < n; ) {
+    const cell = cells[i]!;
+    if (cell.kind !== "d") {
+      if (cell.kind === "t") out.push(cell);
       i += 1;
       continue;
     }
     let j = i;
-    while (j < cps.length && cps[j] === DROP) j += 1;
-    const L = out.length > 0 ? out[out.length - 1] : undefined;
-    const R = j < cps.length ? cps[j] : undefined;
-    const atStart = L === undefined || openers.has(L);
-    if (atStart && R !== undefined && JOINERS.includes(R)) {
-      while (j < cps.length && JOINERS.includes(cps[j]!)) j += 1;
-      if (cps[j] === " ") j += 1;
-    } else if (atStart && R === " ") j += 1;
-    else if (R === " " && endsSentence(out)) j += 1;
-    else if (L === " " && (R === undefined || R === " " || R === END || ",;:.!?".includes(R) || closers.has(R))) out.pop();
+    while (j < n && cells[j]!.kind === "d") j += 1;
+    const R = j < n ? cells[j] : undefined;
+    // A ", " that a drop in the span took served what follows the span too when a letter, digit or fill touches it, or when
+    // taking it would join two runs of . ! ? ("84121!, Jane!" -> "!, !", never "!!"): it stays where it was typed, and the
+    // span takes no space.
+    const before = out[out.length - 1];
+    const terminal = (c: Cell | undefined) => c !== undefined && c.ch.length === 1 && TERMINATORS.includes(c.ch);
+    const keepComma = cells.slice(i, j).some((c) => c.comma) && (wordSide(R, false) || (terminal(before) && terminal(R)));
+    if (keepComma) {
+      for (let m = i; m < j; m++) {
+        if (!cells[m]!.comma) continue;
+        cells[m]!.kind = "t";
+        out.push(cells[m]!);
+      }
+    }
+    const L = out[out.length - 1];
+    if (!keepComma) {
+      const atStart = L === undefined || openers.has(L.ch) || startsPiece(i);
+      if (atStart && R !== undefined && R.ch.length === 1 && JOINERS.includes(R.ch)) {
+        while (j < n && cells[j]!.kind === "t" && cells[j]!.ch.length === 1 && JOINERS.includes(cells[j]!.ch)) cells[j++]!.kind = "x";
+        if (j < n && cells[j]!.kind === "t" && cells[j]!.ch === " ") cells[j++]!.kind = "x";
+      } else if (atStart && R !== undefined && R.ch === " ") cells[j++]!.kind = "x";
+      else if (L !== undefined && L.ch === " " && (R === undefined || R.ch === " " || R.end || (R.ch.length === 1 && ",;:.!?".includes(R.ch)) || closers.has(R.ch))) {
+        out.pop()!.kind = "x";
+      }
+    }
     i = j;
   }
-  return fill(out.join("")).split(END).join(end);
+  return fill(text());
 }
 
 /**
- * The fill rule on sanitised words (vectors/fill.json states it in full). Each sentence is read on its own: each fill in
- * `missing`, in order, drops out (its phrases longest first, then its token with a comma or space that joined it); a pair
- * the drop emptied goes; a sentence the drop left only punctuation goes; each drop takes at most one adjoining space; each
- * token in `present` is replaced by its value in one pass; any other token stays as typed. No letter is re-cased, and a
- * sentence no drop touched prints byte for byte (AUDIT 120 P4, KA 1349).
+ * The fill rule on sanitised words (vectors/fill.json states it in full). The words are cut into sentences by `boundaryAt`,
+ * and each is read on its own: each fill in `missing`, in order, drops out (its phrases longest first, at word boundaries,
+ * then its token, with a ", " that only served it: one a letter, digit or fill after the drop needs too stays); a piece inside a pair, or a pair, the drop left only punctuation goes;
+ * a sentence the drop left only punctuation goes; each span of touching drops takes at most one adjoining space, and none
+ * beside a letter, digit or fill; each token in `present` is replaced by its value in one pass; any other token stays as
+ * typed. No letter is re-cased, and a sentence no drop touched prints byte for byte (AUDIT 120 P4-P5, KA 1349).
  */
 function applyFills(clean: string, missing: Fill[], present: Map<string, string>, pairs: Array<[string, string]>): string {
+  const cps = [...clean];
+  const closers = new Set(pairs.map(([, c]) => c));
+  const spans = matchedPairs(cps, pairs);
   const kept: Array<{ sep: string; text: string }> = [];
-  for (const { sep, body } of sentencesOf(clean, pairs)) {
-    const text = dropInSentence(body, missing, present, pairs);
-    if (text) kept.push({ sep, text });
+  for (const [a, e] of piecesOf(cps, spans, 0, cps.length, closers)) {
+    const s = cps[a] === " " ? a + 1 : a;
+    const own = spans.filter(([o, c]) => o >= s && c < e).map(([o, c]): Span => [o - s, c - s]);
+    const text = dropInSentence(cps.slice(s, e), own, missing, present, pairs);
+    if (text) kept.push({ sep: s > a ? " " : "", text });
   }
   return kept.map((x, n) => (n === 0 ? "" : x.sep) + x.text).join("");
 }
