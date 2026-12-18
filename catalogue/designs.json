@@ -113,7 +113,7 @@
       "defaults": {
         "farm": {
           "headline": "Your home has its own page.",
-          "note": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it."
+          "note": "Hi {first name}, your {street} home has its own free page with what's on record for it. Scan the front to see it."
         },
         "sphere": {
           "headline": "See your home's own free page.",
@@ -235,7 +235,6 @@
         "minEffectivePpi": 200,
         "mode": "required"
       },
-      "selectable": true,
       "version": 1
     },
     {
@@ -350,7 +349,7 @@
       "defaults": {
         "farm": {
           "headline": "Your home has its own page.",
-          "note": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it."
+          "note": "Hi {first name}, your {street} home has its own free page with what's on record for it. Scan the front to see it."
         },
         "sphere": {
           "headline": "See your home's own free page.",
@@ -460,7 +459,6 @@
         "minEffectivePpi": 200,
         "mode": "required"
       },
-      "selectable": true,
       "version": 1
     },
     {
@@ -575,7 +573,7 @@
       "defaults": {
         "farm": {
           "headline": "Your home has its own page.",
-          "note": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it."
+          "note": "Hi {first name}, your {street} home has its own free page with what's on record for it. Scan the front to see it."
         },
         "sphere": {
           "headline": "See your home's own free page.",
@@ -697,7 +695,6 @@
         "minEffectivePpi": 200,
         "mode": "required"
       },
-      "selectable": true,
       "version": 1
     },
     {
@@ -808,7 +805,7 @@
       "defaults": {
         "farm": {
           "headline": "Your home has its own page.",
-          "note": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it."
+          "note": "Hi {first name}, your {street} home has its own free page with what's on record for it. Scan the front to see it."
         },
         "sphere": {
           "headline": "See your home's own free page.",
@@ -918,7 +915,6 @@
       "photoSlot": {
         "mode": "none"
       },
-      "selectable": true,
       "version": 1
     }
   ]

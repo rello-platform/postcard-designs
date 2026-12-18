@@ -27,4 +27,8 @@ export declare function lockProblems(designs: DesignEntry[], lock: unknown, file
 }): Problem[];
 /** An older lock's every line, entries and files, is in the newer lock, unchanged. */
 export declare function lockHistoryProblems(older: unknown, newer: unknown, label: string): Problem[];
+/** Every retired name is a published entry of this catalogue, named once. */
+export declare function retiredProblems(retired: unknown, designs: DesignEntry[]): Problem[];
+/** The retired list only grows: every name in an older list is still in the newer one. Adding a name is allowed. */
+export declare function retiredHistoryProblems(older: unknown, newer: unknown, label: string): Problem[];
 //# sourceMappingURL=validate.d.ts.map

@@ -2,14 +2,15 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { canonicalJson, checkWords, entry, entrySha256, prettyJson, fillWords, fitText, layoutPoints, loadCatalogue, sha256Hex } from "../src/index.js";
+import { canonicalJson, checkWords, entry, entrySha256, isSelectable, prettyJson, fillWords, fitText, layoutPoints, loadCatalogue, sha256Hex } from "../src/index.js";
 import type { FontKey } from "../src/types.js";
 import { layerOf, ROOT } from "./helpers.js";
 
 describe("the catalogue", () => {
-  it("v1 holds A Summit, B Porch, C Canyon, D Bold, each at version 1, selectable", () => {
+  it("v1 holds A Summit, B Porch, C Canyon, D Bold, each at version 1, selectable (none retired)", () => {
     const c = loadCatalogue();
-    expect(c.designs.map((d) => [d.id, d.key, d.name, d.version, d.selectable])).toEqual([
+    expect(c.retired).toEqual([]);
+    expect(c.designs.map((d) => [d.id, d.key, d.name, d.version, isSelectable(d)])).toEqual([
       ["A", "summit", "Summit", 1, true],
       ["B", "porch", "Porch", 1, true],
       ["C", "canyon", "Canyon", 1, true],
@@ -50,12 +51,13 @@ describe("the catalogue", () => {
     // fact, so the default words must not mention one, whatever fills the home has.
     const home = { firstName: "Testfirst", street: "1482 E Sample Ridge Dr", zip: "84121", value: null, taxBill: null };
     const subsets: Array<Array<"firstName" | "street" | "zip">> = [[], ["firstName"], ["street"], ["zip"], ["firstName", "street"], ["firstName", "zip"], ["street", "zip"], ["firstName", "street", "zip"]];
-    const FACT = /valu|worth|estimat|tax/i;
+    const FACT = /valu|worth|estimat|tax|market/i; // "market": a section some pages lack (KA 14:45Z)
     // The instrument: it finds the old promises, and passes a true invitation.
     expect("Scan the front to see a current estimate for your home.").toMatch(FACT);
     expect("its value, your tax bill and the {zip} market").toMatch(FACT);
     expect("What is your home worth today?").toMatch(FACT);
-    expect("…has its own free page with what's on record for it and the {zip} market. Scan the front to see it.").not.toMatch(FACT);
+    expect("…has its own free page with what's on record for it and the {zip} market. Scan the front to see it.").toMatch(FACT);
+    expect("…has its own free page with what's on record for it. Scan the front to see it.").not.toMatch(FACT);
     let n = 0;
     for (const d of loadCatalogue().designs)
       for (const kind of ["farm", "sphere"] as const)
@@ -69,6 +71,17 @@ describe("the catalogue", () => {
           }
         }
     expect(n).toBe(4 * 2 * 2 * 8);
+  });
+
+  it("4a: retirement lives outside the hashed entry: no entry has a selectable key; the picker reads catalogue/retired.v1.json", () => {
+    for (const d of loadCatalogue().designs) expect(Object.keys(d), `${d.id}@${d.version}`).not.toContain("selectable");
+    const a = entry("A", 1)!;
+    expect(isSelectable(a)).toBe(true);
+    const sha = entrySha256(a);
+    // Retiring A@1 changes nothing in A@1: its sha (the approval pin) is the same with or without it in the list.
+    expect(isSelectable(a, ["A@1"])).toBe(false);
+    expect(isSelectable(a, ["B@1"])).toBe(true);
+    expect(entrySha256(a)).toBe(sha);
   });
 
   it("entry() finds a published entry and answers null for an unknown one", () => {

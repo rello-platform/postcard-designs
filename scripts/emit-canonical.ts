@@ -18,6 +18,7 @@ export const canonicalFiles = [
   "catalogue/tokens.v1.json",
   "catalogue/designs.json",
   "catalogue/fonts.v1.json",
+  "catalogue/retired.v1.json",
   "published.lock.json",
   "vectors/fill.json",
   "vectors/sanitize.json",
@@ -31,6 +32,7 @@ const EMBEDDED: Array<[string, string]> = [
   ["FONTS_JSON", "catalogue/fonts.v1.json"],
   ["DESIGNS_JSON", "catalogue/designs.json"],
   ["LOCK_JSON", "published.lock.json"],
+  ["RETIRED_JSON", "catalogue/retired.v1.json"],
 ];
 
 const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");

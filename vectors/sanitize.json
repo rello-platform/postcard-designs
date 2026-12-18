@@ -1,5 +1,5 @@
 {
-  "about": "sanitize(text) -> out: NFC is applied last; first every code point in tokens.words.whitespace becomes a space, then every code point in tokens.words.removed is removed, then runs of spaces collapse to one and the ends are trimmed, then NFC. checkWords(entry, field, text): sanitises, then lists problems in this order: empty (alone); too_long ('<count>/<max>', countChars of the sanitised text); unknown_fill (each {...} that is not a fill, in order, once each; the detail is the sanitised token); cannot_print (each code point the slot's font lacks, in order, once each); lender_words (each tokens.words.lenderPhrases entry found, in list order, in the sanitised text folded by tokens.words.lenderFold). lenderFold(text): each code point c in a [lo, hi, to] range of tokens.words.lenderFold becomes to + (c - lo); every other code point is kept. A port folds by the table, not by its own case rules (H-2664): Python's re.IGNORECASE agrees on U+0130, U+0131 and U+017F but does not fold fullwidth letters.",
+  "about": "sanitize(text) -> out: NFC is applied last; first every code point in tokens.words.whitespace becomes a space, then every code point in tokens.words.removed is removed, then runs of spaces collapse to one and the ends are trimmed, then NFC. checkWords(entry, field, text): sanitises, then lists problems in this order: empty (alone); line_break (headline only: the text as typed holds a code point in tokens.words.lineBreaks; detail ''; once); too_long ('<count>/<max>', countChars of the sanitised text); unknown_fill (each {...} that is not a fill, in order, once each; the detail is the sanitised token); stray_brace (each '{' or '}' left after every {...} is removed from the sanitised text, in order, once each; the detail is the brace); cannot_print (each code point the slot's font lacks, in order, once each); lender_words (each tokens.words.lenderPhrases entry found, in list order, in the sanitised text folded by tokens.words.lenderFold). lenderFold(text): each code point c in a [lo, hi, to] range of tokens.words.lenderFold becomes to + (c - lo); every other code point is kept. A port folds by the table, not by its own case rules (H-2664): Python's re.IGNORECASE agrees on U+0130, U+0131 and U+017F but does not fold fullwidth letters.",
   "checkWords": [
     {
       "entry": "A",
@@ -14,10 +14,14 @@
       "entry": "A",
       "field": "headline",
       "in": "Your\nhome​ has its own page.",
-      "name": "sanitised words are returned",
-      "ok": true,
-      "out": "Your home has its own page.",
-      "problems": []
+      "name": "a newline typed in a headline is refused, after sanitising (4c)",
+      "ok": false,
+      "problems": [
+        {
+          "code": "line_break",
+          "detail": ""
+        }
+      ]
     },
     {
       "entry": "A",
@@ -194,10 +198,14 @@
       "entry": "A",
       "field": "note",
       "in": "Hi { there",
-      "name": "a lone brace is text",
-      "ok": true,
-      "out": "Hi { there",
-      "problems": []
+      "name": "a lone brace is refused (4d: a { or } only as part of a whole fill)",
+      "ok": false,
+      "problems": [
+        {
+          "code": "stray_brace",
+          "detail": "{"
+        }
+      ]
     },
     {
       "entry": "A",
@@ -516,6 +524,128 @@
           "detail": "loan officer"
         }
       ]
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "Your\nhome​ has its own page.",
+      "name": "sanitised words are returned",
+      "ok": true,
+      "out": "Your home has its own page.",
+      "problems": []
+    },
+    {
+      "entry": "A",
+      "field": "headline",
+      "in": "Your home\nhas its own page.",
+      "name": "line break: a typed newline in a headline is refused (one line as typed)",
+      "ok": false,
+      "problems": [
+        {
+          "code": "line_break",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "entry": "B",
+      "field": "headline",
+      "in": "Your home\r\nhas its own page.",
+      "name": "line break: CR LF and U+2028 in a headline are refused, once",
+      "ok": false,
+      "problems": [
+        {
+          "code": "line_break",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "entry": "C",
+      "field": "note",
+      "in": "Your home\nhas its own page.",
+      "name": "line break: a newline in a note is a space",
+      "ok": true,
+      "out": "Your home has its own page.",
+      "problems": []
+    },
+    {
+      "entry": "D",
+      "field": "headline",
+      "in": "Your home\thas its own page.",
+      "name": "line break: a tab in a headline is a space, not a line break",
+      "ok": true,
+      "out": "Your home has its own page.",
+      "problems": []
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "Hi {foo{zip}} there.",
+      "name": "braces: {foo{zip}} is refused (a stray { and })",
+      "ok": false,
+      "problems": [
+        {
+          "code": "stray_brace",
+          "detail": "{"
+        },
+        {
+          "code": "stray_brace",
+          "detail": "}"
+        }
+      ]
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "The {zip market.",
+      "name": "braces: {zip without its close is refused",
+      "ok": false,
+      "problems": [
+        {
+          "code": "stray_brace",
+          "detail": "{"
+        }
+      ]
+    },
+    {
+      "entry": "B",
+      "field": "note",
+      "in": "The zip} market.",
+      "name": "braces: zip} without its open is refused",
+      "ok": false,
+      "problems": [
+        {
+          "code": "stray_brace",
+          "detail": "}"
+        }
+      ]
+    },
+    {
+      "entry": "C",
+      "field": "headline",
+      "in": "The {{zip}} market",
+      "name": "braces: {{zip}} is refused",
+      "ok": false,
+      "problems": [
+        {
+          "code": "stray_brace",
+          "detail": "{"
+        },
+        {
+          "code": "stray_brace",
+          "detail": "}"
+        }
+      ]
+    },
+    {
+      "entry": "D",
+      "field": "note",
+      "in": "Hi {first name}, the {zip} market at {street}.",
+      "name": "braces: whole known fills pass",
+      "ok": true,
+      "out": "Hi {first name}, the {zip} market at {street}.",
+      "problems": []
     }
   ],
   "lenderFold": [

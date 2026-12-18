@@ -16,11 +16,21 @@ export { CatalogueError, loadCatalogue } from "./catalogue.js";
 export { canonicalJson, prettyJson } from "./canonical.js";
 export { sha256Hex } from "./sha256.js";
 export { countChars } from "./words.js";
-export { contrastRatio, insideRounded, lockHistoryProblems, lockProblems, publishedFiles, validateEntry } from "./validate.js";
+export { contrastRatio, insideRounded, lockHistoryProblems, lockProblems, publishedFiles, retiredHistoryProblems, retiredProblems, validateEntry } from "./validate.js";
 
 /** One published entry, or null when this catalogue has no (id, version). */
 export function entry(id: string, version: number): DesignEntry | null {
   return entryOf(id, version);
+}
+
+/**
+ * Whether the picker offers this entry: it is not in catalogue/retired.v1.json (4a, KA 14:45Z). Retirement lives outside
+ * the hashed entry, so a retired version keeps its sha and an approved mailing pinned to it still prints. `retired`
+ * defaults to this catalogue's list.
+ */
+export function isSelectable(e: DesignEntry, retired?: readonly string[]): boolean {
+  const list = retired ?? internals().retired;
+  return !list.includes(`${e.id}@${e.version}`);
 }
 
 /** sha256 (hex) of the entry's canonical JSON: what an approved mailing pins and published.lock.json records. */

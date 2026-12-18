@@ -310,8 +310,8 @@
     },
     {
       "name": "default farm note: all present",
-      "out": "Hi Testfirst, your 1482 E Sample Ridge Dr home has its own free page with what's on record for it and the 84121 market. Scan the front to see it.",
-      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it.",
+      "out": "Hi Testfirst, your 1482 E Sample Ridge Dr home has its own free page with what's on record for it. Scan the front to see it.",
+      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it. Scan the front to see it.",
       "values": {
         "firstName": "Testfirst",
         "street": "1482 E Sample Ridge Dr",
@@ -320,8 +320,8 @@
     },
     {
       "name": "default farm note: first name missing",
-      "out": "Hi, your 1482 E Sample Ridge Dr home has its own free page with what's on record for it and the 84121 market. Scan the front to see it.",
-      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it.",
+      "out": "Hi, your 1482 E Sample Ridge Dr home has its own free page with what's on record for it. Scan the front to see it.",
+      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it. Scan the front to see it.",
       "values": {
         "street": "1482 E Sample Ridge Dr",
         "zip": "84121"
@@ -329,8 +329,8 @@
     },
     {
       "name": "default farm note: street missing",
-      "out": "Hi Testfirst, your home has its own free page with what's on record for it and the 84121 market. Scan the front to see it.",
-      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it.",
+      "out": "Hi Testfirst, your home has its own free page with what's on record for it. Scan the front to see it.",
+      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it. Scan the front to see it.",
       "values": {
         "firstName": "Testfirst",
         "zip": "84121"
@@ -338,8 +338,8 @@
     },
     {
       "name": "default farm note: zip missing",
-      "out": "Hi Testfirst, your 1482 E Sample Ridge Dr home has its own free page with what's on record for it and the market. Scan the front to see it.",
-      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it.",
+      "out": "Hi Testfirst, your 1482 E Sample Ridge Dr home has its own free page with what's on record for it. Scan the front to see it.",
+      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it. Scan the front to see it.",
       "values": {
         "firstName": "Testfirst",
         "street": "1482 E Sample Ridge Dr"
@@ -347,8 +347,8 @@
     },
     {
       "name": "default farm note: all missing",
-      "out": "Hi, your home has its own free page with what's on record for it and the market. Scan the front to see it.",
-      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it and the {zip} market. Scan the front to see it.",
+      "out": "Hi, your home has its own free page with what's on record for it. Scan the front to see it.",
+      "text": "Hi {first name}, your {street} home has its own free page with what's on record for it. Scan the front to see it.",
       "values": {}
     },
     {

@@ -115,7 +115,6 @@ export interface DesignEntry {
   version: number;
   /** The tokens version this entry is drawn with: catalogue/tokens.v<cardTokens>.json, pinned in published.lock.json. */
   cardTokens: number;
-  selectable: boolean;
   description: string;
   photoSlot: PhotoSlot;
   colourSets: ColourSet[];
@@ -144,6 +143,8 @@ export interface Tokens {
     lenderPhrases: string[];
     /** The case-fold for lender words, as data (H-2664): each [lo, hi, to] maps a code point c in lo..hi to to + (c - lo); every other code point is kept. */
     lenderFold: Array<[number, number, number]>;
+    /** Code-point ranges [lo, hi] that are a typed line break: refused in a headline (one line as typed), a space in a note. */
+    lineBreaks: Array<[number, number]>;
     lenderSource: string;
     fills: Array<{ token: string; key: FillKey; maxChars: number; pattern?: string }>;
   };
@@ -179,11 +180,21 @@ export interface PublishedLock {
   files: Record<string, string>;
 }
 
+/**
+ * catalogue/retired.v1.json: the "<id>@<version>" the picker no longer offers. Outside the hashed entries, so retiring a
+ * version never changes its sha (an approval's pin). It may only grow (scripts/lock-history.ts, test (2)).
+ */
+export interface Retired {
+  retired: string[];
+}
+
 export interface Catalogue {
   tokens: Tokens;
   fonts: Fonts;
   designs: DesignEntry[];
   lock: PublishedLock;
+  /** catalogue/retired.v1.json's list. */
+  retired: string[];
 }
 
 export interface Problem {

@@ -2,9 +2,9 @@
 // tokens and the fonts are checked against published.lock.json, so a consumer can never load a catalogue that breaks one.
 // Callers get copies.
 
-import { DESIGNS_JSON, FONTS_JSON, LOCK_JSON, TOKENS_JSON } from "./generated/data.js";
-import { lockProblems, validateEntry } from "./validate.js";
-import type { Catalogue, DesignEntry, Fonts, PublishedLock, Tokens } from "./types.js";
+import { DESIGNS_JSON, FONTS_JSON, LOCK_JSON, RETIRED_JSON, TOKENS_JSON } from "./generated/data.js";
+import { lockProblems, retiredProblems, validateEntry } from "./validate.js";
+import type { Catalogue, DesignEntry, Fonts, PublishedLock, Retired, Tokens } from "./types.js";
 
 export class CatalogueError extends Error {
   constructor(public readonly problems: Array<{ code: string; where: string; message: string }>) {
@@ -21,9 +21,14 @@ function load(): Catalogue {
   const fonts = JSON.parse(FONTS_JSON) as Fonts;
   const designs = (JSON.parse(DESIGNS_JSON) as { designs: DesignEntry[] }).designs;
   const lock = JSON.parse(LOCK_JSON) as PublishedLock;
-  const problems = [...designs.flatMap((d) => validateEntry(d, tokens, fonts)), ...lockProblems(designs, lock, { tokens, fonts })];
+  const retired = JSON.parse(RETIRED_JSON) as Retired;
+  const problems = [
+    ...designs.flatMap((d) => validateEntry(d, tokens, fonts)),
+    ...lockProblems(designs, lock, { tokens, fonts }),
+    ...retiredProblems(retired, designs),
+  ];
   if (problems.length > 0) throw new CatalogueError(problems);
-  loaded = { tokens, fonts, designs, lock };
+  loaded = { tokens, fonts, designs, lock, retired: retired.retired };
   return loaded;
 }
 
@@ -40,8 +45,8 @@ export function entry(id: string, version: number): DesignEntry | null {
   return e ? copy(e) : null;
 }
 
-/** The loaded tokens and fonts, uncopied, for this package's own functions. */
-export function internals(): { tokens: Tokens; fonts: Fonts } {
+/** The loaded tokens, fonts and retired list, uncopied, for this package's own functions. */
+export function internals(): { tokens: Tokens; fonts: Fonts; retired: readonly string[] } {
   const c = load();
-  return { tokens: c.tokens, fonts: c.fonts };
+  return { tokens: c.tokens, fonts: c.fonts, retired: c.retired };
 }

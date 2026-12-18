@@ -41,15 +41,15 @@
           "Hi Testfirstabcdefghijklmno, your 14820",
           "W Sample Ridge Mountain View Dr Unit",
           "12000 home has its own free page with",
-          "what's on record for it and the 84121",
-          "market. Scan the front to see it."
+          "what's on record for it. Scan the front to",
+          "see it."
         ],
         "pt": 15,
         "reason": null
       },
       "layer": "note",
       "name": "A farm default note, longest fills",
-      "text": "Hi Testfirstabcdefghijklmno, your 14820 W Sample Ridge Mountain View Dr Unit 12000 home has its own free page with what's on record for it and the 84121 market. Scan the front to see it.",
+      "text": "Hi Testfirstabcdefghijklmno, your 14820 W Sample Ridge Mountain View Dr Unit 12000 home has its own free page with what's on record for it. Scan the front to see it.",
       "version": 1
     },
     {
@@ -235,15 +235,15 @@
           "Hi Testfirstabcdefghijklmno, your 14820",
           "W Sample Ridge Mountain View Dr Unit",
           "12000 home has its own free page with",
-          "what's on record for it and the 84121",
-          "market. Scan the front to see it."
+          "what's on record for it. Scan the front to",
+          "see it."
         ],
         "pt": 15,
         "reason": null
       },
       "layer": "note",
       "name": "B farm default note, longest fills",
-      "text": "Hi Testfirstabcdefghijklmno, your 14820 W Sample Ridge Mountain View Dr Unit 12000 home has its own free page with what's on record for it and the 84121 market. Scan the front to see it.",
+      "text": "Hi Testfirstabcdefghijklmno, your 14820 W Sample Ridge Mountain View Dr Unit 12000 home has its own free page with what's on record for it. Scan the front to see it.",
       "version": 1
     },
     {
@@ -425,15 +425,15 @@
           "Hi Testfirstabcdefghijklmno, your 14820",
           "W Sample Ridge Mountain View Dr Unit",
           "12000 home has its own free page with",
-          "what's on record for it and the 84121",
-          "market. Scan the front to see it."
+          "what's on record for it. Scan the front to",
+          "see it."
         ],
         "pt": 15,
         "reason": null
       },
       "layer": "note",
       "name": "C farm default note, longest fills",
-      "text": "Hi Testfirstabcdefghijklmno, your 14820 W Sample Ridge Mountain View Dr Unit 12000 home has its own free page with what's on record for it and the 84121 market. Scan the front to see it.",
+      "text": "Hi Testfirstabcdefghijklmno, your 14820 W Sample Ridge Mountain View Dr Unit 12000 home has its own free page with what's on record for it. Scan the front to see it.",
       "version": 1
     },
     {
@@ -622,15 +622,15 @@
           "Hi Testfirstabcdefghijklmno, your 14820",
           "W Sample Ridge Mountain View Dr Unit",
           "12000 home has its own free page with",
-          "what's on record for it and the 84121",
-          "market. Scan the front to see it."
+          "what's on record for it. Scan the front to",
+          "see it."
         ],
         "pt": 15,
         "reason": null
       },
       "layer": "note",
       "name": "D farm default note, longest fills",
-      "text": "Hi Testfirstabcdefghijklmno, your 14820 W Sample Ridge Mountain View Dr Unit 12000 home has its own free page with what's on record for it and the 84121 market. Scan the front to see it.",
+      "text": "Hi Testfirstabcdefghijklmno, your 14820 W Sample Ridge Mountain View Dr Unit 12000 home has its own free page with what's on record for it. Scan the front to see it.",
       "version": 1
     },
     {
@@ -776,6 +776,99 @@
       "layer": "note",
       "name": "D note with 東京, a glyph the font lacks: unfit, never a throw",
       "text": "Your home on 東京 has its own page.",
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Front photo: Testphotographer Sample / Unsplash"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "credit",
+      "name": "A credit, a usual name: one 6 pt line",
+      "text": "Front photo: Testphotographer Sample / Unsplash",
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Front photo: Testphotographer Abcdefghijklmnop Qrstuvwxyzabcdef Ghijklmnopqrstuv",
+          "Wxyzabcdefghijkl Sample / Unsplash"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "credit",
+      "name": "A credit, a long name: a second line, never cut",
+      "text": "Front photo: Testphotographer Abcdefghijklmnop Qrstuvwxyzabcdef Ghijklmnopqrstuv Wxyzabcdefghijkl Sample / Unsplash",
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Front photo: Testphotographer Sample / Unsplash"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "credit",
+      "name": "B credit, a usual name: one 6 pt line",
+      "text": "Front photo: Testphotographer Sample / Unsplash",
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Front photo: Testphotographer Abcdefghijklmnop Qrstuvwxyzabcdef Ghijklmnopqrstuv",
+          "Wxyzabcdefghijkl Sample / Unsplash"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "credit",
+      "name": "B credit, a long name: a second line, never cut",
+      "text": "Front photo: Testphotographer Abcdefghijklmnop Qrstuvwxyzabcdef Ghijklmnopqrstuv Wxyzabcdefghijkl Sample / Unsplash",
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Front photo: Testphotographer Sample / Unsplash"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "credit",
+      "name": "C credit, a usual name: one 6 pt line",
+      "text": "Front photo: Testphotographer Sample / Unsplash",
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Front photo: Testphotographer Abcdefghijklmnop Qrstuvwxyzabcdef Ghijklmnopqrstuv",
+          "Wxyzabcdefghijkl Sample / Unsplash"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "credit",
+      "name": "C credit, a long name: a second line, never cut",
+      "text": "Front photo: Testphotographer Abcdefghijklmnop Qrstuvwxyzabcdef Ghijklmnopqrstuv Wxyzabcdefghijkl Sample / Unsplash",
       "version": 1
     }
   ]

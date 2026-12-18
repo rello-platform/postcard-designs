@@ -52,6 +52,12 @@ describe("(1) schema", () => {
     expect(schemaProblems(f).map((x) => x.message).join(" ")).toMatch(/cardTokens/);
   });
 
+  it("refuses a selectable key in an entry (4a: retirement is catalogue/retired.v1.json, outside the hash)", () => {
+    const e = entryFromDisk("C") as unknown as Record<string, unknown>;
+    e.selectable = false;
+    expect(schemaProblems(e).map((x) => x.message).join(" ")).toMatch(/selectable is not a known key/);
+  });
+
   it("refuses defaults missing the sphere note", () => {
     const e = entryFromDisk("C");
     delete (e.defaults.sphere as { note?: string }).note;

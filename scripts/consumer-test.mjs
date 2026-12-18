@@ -36,6 +36,8 @@ if (m.fillWords("Hi {first name}, your page.", {}) !== "Hi, your page.") throw n
 if (!m.checkWords(m.entry("A", 1), "headline", "Your home has its own page.").ok) throw new Error("checkWords");
 if (m.printedWords(m.entry("A", 1), "farm", "headline", "{street}", {}).words !== "default_used") throw new Error("printedWords");
 if (m.lenderFold("LOAN OFF\u0130CER") !== "loan officer") throw new Error("lenderFold");
+if (!m.isSelectable(m.entry("A", 1)) || m.isSelectable(m.entry("A", 1), ["A@1"])) throw new Error("isSelectable");
+if (JSON.stringify(m.loadCatalogue().retired) !== "[]") throw new Error("retired");
 if (m.fitText(m.layoutPoints(m.entry("D", 1)).front.find((l) => l.id === "headline"), "\u6771").reason !== "cannot_print") throw new Error("fitText");
 `;
 

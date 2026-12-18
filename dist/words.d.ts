@@ -14,7 +14,7 @@ export declare function sanitizeWith(text: string, words: Tokens["words"]): stri
  */
 export declare function lenderFoldWith(text: string, fold: Tokens["words"]["lenderFold"]): string;
 export interface WordProblem {
-    code: "empty" | "too_long" | "unknown_fill" | "cannot_print" | "lender_words";
+    code: "empty" | "line_break" | "too_long" | "unknown_fill" | "stray_brace" | "cannot_print" | "lender_words";
     /** The count ("61/60"), the token, the character, or the phrase. */
     detail: string;
     /** Words to show the agent. */

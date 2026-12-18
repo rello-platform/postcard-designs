@@ -27,10 +27,47 @@ describe("(8) vectors", () => {
       expect(names).toContain(must);
     const s = [...san.sanitize, ...san.checkWords].map((c) => c.name).join("\n");
     for (const must of ["control", "bidi", "zero-width", "NFC", "unknown fill", "cannot draw", "lender"]) expect(s).toContain(must);
-    expect(fit.length).toBe(48);
+    expect(fit.length).toBe(54);
     // HA-3758 (1): every fit vector states its reason; the out-of-font probe is there for every entry.
     for (const c of fit) expect(c.expect, c.name).toHaveProperty("reason");
     expect(fit.filter((c) => c.text.includes("東京") && c.expect.reason === "cannot_print").length).toBe(8);
+  });
+
+  it("4b: the credit is one 6 pt line; a second only when the name doesn't fit on one (vectors on every photo entry)", () => {
+    const credit = fit.filter((c) => c.layer === "credit");
+    for (const id of ["A", "B", "C"]) {
+      const mine = credit.filter((c) => c.entry === id);
+      expect(mine.map((c) => c.expect.lines.length).sort(), id).toEqual([1, 2]);
+      for (const c of mine) {
+        expect(c.text, c.name).toMatch(/^Front photo: .+ \/ Unsplash$/);
+        expect([c.expect.fits, c.expect.pt], c.name).toEqual([true, 6]);
+        // Never cut: every word of the credit is printed.
+        expect(c.expect.lines.join(" "), c.name).toBe(c.text);
+        // And the live slot gives the same answer (the slot keeps 2 lines at 6 pt).
+        expect(fitText(layerOf(byId(id), "credit"), c.text), c.name).toEqual(c.expect);
+      }
+      const slot = layerOf(byId(id), "credit") as { maxLines: number; maxPt: number; minPt: number };
+      expect([slot.maxLines, slot.maxPt, slot.minPt], id).toEqual([2, 6, 6]);
+    }
+  });
+
+  it("5 (4c): a typed line break in the headline is refused; in the note it is a space", () => {
+    for (const lb of ["\n", "\r\n", "\u2028", "\u0085"]) {
+      const r = checkWords(byId("A"), "headline", `Your home${lb}has its own page.`);
+      expect(r.problems.map((p) => p.code), JSON.stringify(lb)).toEqual(["line_break"]);
+      expect(checkWords(byId("A"), "note", `Your home${lb}has its own page.`).ok, JSON.stringify(lb)).toBe(true);
+    }
+    expect(checkWords(byId("A"), "headline", "Your home\thas its own page.").ok).toBe(true); // a tab is a space, not a line
+    expect(san.checkWords.filter((c) => c.field === "headline" && c.problems.some((p) => p.code === "line_break")).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("6 (4d): a { or } that is not part of a whole known fill is refused", () => {
+    for (const s of ["Hi {foo{zip}}", "The {zip market", "The zip} market", "The {{zip}} market", "A lone { brace"]) {
+      expect(checkWords(byId("A"), "note", s).problems.map((p) => p.code), s).toContain("stray_brace");
+    }
+    expect(checkWords(byId("A"), "note", "Hi {first name}, the {zip} market at {street}.").ok).toBe(true);
+    const ins = san.checkWords.map((c) => c.in);
+    for (const s of ["{foo{zip}}", "{zip", "zip}", "{{zip}}"]) expect(ins.some((x) => x.includes(s)), s).toBe(true);
   });
 
   it("HA-3758 (1): fitText never throws: a glyph the slot's font lacks is unfit, with a reason", () => {

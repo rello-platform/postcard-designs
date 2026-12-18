@@ -44,7 +44,7 @@ export function lenderFoldWith(text: string, fold: Tokens["words"]["lenderFold"]
 }
 
 export interface WordProblem {
-  code: "empty" | "too_long" | "unknown_fill" | "cannot_print" | "lender_words";
+  code: "empty" | "line_break" | "too_long" | "unknown_fill" | "stray_brace" | "cannot_print" | "lender_words";
   /** The count ("61/60"), the token, the character, or the phrase. */
   detail: string;
   /** Words to show the agent. */
@@ -77,6 +77,11 @@ export function checkWordsWith(
   }
   const problems: WordProblem[] = [];
 
+  // A headline is one line as typed (KA 14:45Z, §4.3): a typed line break is refused there. In a note it is a space.
+  if (field === "headline" && [...(typeof text === "string" ? text : "")].some((ch) => inRanges(ch.codePointAt(0)!, tokens.words.lineBreaks))) {
+    problems.push({ code: "line_break", detail: "", message: "A headline is one line: please remove the line break." });
+  }
+
   const n = countChars(clean);
   if (n > layer.maxChars) {
     problems.push({ code: "too_long", detail: `${n}/${layer.maxChars}`, message: `That's ${n} characters; ${FIELD_NAME[field]} can have ${layer.maxChars}.` });
@@ -89,6 +94,14 @@ export function checkWordsWith(
     if (fills.includes(tok) || seenTokens.has(tok)) continue;
     seenTokens.add(tok);
     problems.push({ code: "unknown_fill", detail: tok, message: `${tok} isn't a fill: use ${fills.join(", ").replace(/, ([^,]*)$/, " or $1")}.` });
+  }
+
+  // A { or } that is not part of a whole {…} is refused (KA 14:45Z, 4d): "{foo{zip}}", "{zip", "zip}", "{{zip}}".
+  const seenBraces = new Set<string>();
+  for (const ch of clean.replace(/\{[^{}]*\}/g, "")) {
+    if ((ch !== "{" && ch !== "}") || seenBraces.has(ch)) continue;
+    seenBraces.add(ch);
+    problems.push({ code: "stray_brace", detail: ch, message: `A ${ch} can only be part of a fill: ${fills.join(", ").replace(/, ([^,]*)$/, " or $1")}.` });
   }
 
   const advances = fonts.fonts[layer.font].advances;

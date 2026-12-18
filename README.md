@@ -21,6 +21,7 @@ The repo is public, so a `github:` install needs no token. `dist/` is committed,
 |---|---|
 | `catalogue/tokens.v1.json` | `cardTokens: 1`, drawn with `fontsVersion: 1`. Geometry in points on Stannp's 9 x 6 in trim (648 x 432 pt, 8.64 pt bleed, 9 pt safe inset). The 6 pt type floor. The fade (black, 0.55 at its dark edge). Contrast 4.5:1 on white card stock. The QR rules (0.9 in, 4 quiet modules, white). The message side's no-art zone (Stannp's address and indicia box). The word rules' character ranges, lender phrases, the lender case-fold table and fills. |
 | `catalogue/designs.json` | The entries, append-only: **A Summit, B Porch, C Canyon, D Bold**, each at version 1, each naming the tokens it is drawn with (`cardTokens: 1`). |
+| `catalogue/retired.v1.json` | The `id@version` the picker no longer offers (empty in v1). Outside the hashed entries; it only grows. |
 | `catalogue/fonts.v1.json` | Per face: the source file and its sha256 (the same files Report-Engine pins), the woff2 sha256, the licence, and every printable code point's advance width. |
 | `published.lock.json` | The sha256 of each published `(id, version)`'s canonical JSON, and of each published tokens and fonts file's (`files`). |
 | `fonts/` | DM Serif Display Regular, Public Sans Regular and Bold (woff2, for Rello's preview), with their SIL OFL licences. |
@@ -35,6 +36,7 @@ import {
   checkWords, sanitize, fillWords, countChars, // the agent's words (§4.3)
   lenderFold,                                  // the lender words' case-fold (tokens.words.lenderFold)
   printedWords,                                // what a slot prints for one home: the final fallback (HA-3758)
+  isSelectable,                                // whether the picker offers an entry (catalogue/retired.v1.json)
   fitText, layoutPoints,                       // sizes and rects for drawing
   validateEntry, lockProblems, lockHistoryProblems, contrastRatio, insideRounded, // the rules themselves
 } from "@rello-platform/postcard-designs";
@@ -77,7 +79,7 @@ Colours are `#RRGGBB`, or `@bg` / `@ink` / `@accent` from the colour set the age
 What every entry must meet (`validateEntry`, run by `loadCatalogue`):
 
 1. **The schema.** Every key is known. A headline and a note need `maxChars`. A QR layer needs its rect. `defaults` holds
-   farm and sphere words. A photo entry has one photo layer and one 6 pt credit line; a photo-less entry has neither.
+   farm and sphere words. A photo entry has one photo layer and one 6 pt credit slot; a photo-less entry has neither.
 2. **Fades.** Words over a photo sit over a fade, drawn after the photo, that covers the words.
 3. **Size.** No printed text below 6 pt, the credit, legal lines and QR caption included. Sizes sit on a 0.5 pt grid.
 4. **The QR code.** It is square and at least 0.9 in. Its quiet zone is 4 of the largest modules (the side over 21).
@@ -96,7 +98,9 @@ What every entry must meet (`validateEntry`, run by `loadCatalogue`):
 8. **Tokens.** Each entry names its `cardTokens` version, and it is the one the catalogue holds.
 
 **v1 rulings (KA 1300, 2026-12-18):**
-- **D-4:** the photo credit prints as one 6 pt line on the message side.
+- **D-4:** the photo credit, "Front photo: {name} / Unsplash", prints on the message side as one line at 6 pt. It takes a
+  second line only when the name doesn't fit on one (the slot holds 2); it is never dropped or cut (KA 14:45Z).
+  `vectors/fit.json` has a usual name (one line) and a long one (two lines) for A-C.
 - **D-5:** A-C have `photoSlot.mode: "required"`; D has `"none"`. With no photo key, only D can be chosen.
 - **D-6:** a mailing with no design prints today's card. There is no neighbourhood-drawing fallback. The default words
   are reworded so every fill drops out whole (KA 1300, 12:56Z): the farm note says "your {street} home", not
@@ -104,9 +108,12 @@ What every entry must meet (`validateEntry`, run by `loadCatalogue`):
   fills present, each missing alone, and all missing.
 - **HA-3756 (KA 1300, AUDIT 120):** no default promises a fact the home may not have. The defaults are a true
   invitation. Farm: "Your home has its own page." / "Hi {first name}, your {street} home has its own free page with
-  what's on record for it and the {zip} market. Scan the front to see it." Sphere: "See your home's own free page." /
-  "I set up a free home page for the people I know. Scan the front to see what's on record for yours." An agent can
-  still write their own words; only the defaults changed.
+  what's on record for it. Scan the front to see it." Sphere: "See your home's own free page." / "I set up a free home
+  page for the people I know. Scan the front to see what's on record for yours." No default names a page section some
+  pages lack either: "the {zip} market" was dropped (KA 14:45Z). An agent can still write their own words; only the
+  defaults changed.
+- **§4.3 "one line" (KA 14:45Z):** the typed headline holds no line break. The printed headline may wrap to its slot's
+  `maxLines`, as most defaults do.
 
 ### Words
 
@@ -121,8 +128,11 @@ data:
 
 **Refused at save:**
 - an empty field;
+- a line break typed in a headline (code points in `tokens.words.lineBreaks`; a tab is a space; in a note a line break is a
+  space);
 - too many characters;
 - an unknown `{...}`;
+- a `{` or `}` that is not part of a whole `{...}` (`{foo{zip}}`, `{zip`, `zip}`, `{{zip}}`), each named once;
 - a character the slot's font cannot print (named);
 - lender words (Report-Engine's `LENDER_VOCABULARY`), matched on the sanitised text folded by `tokens.words.lenderFold`
   (H-2664): A-Z, U+0130 and U+0131 to `i`, U+017F to `s` (the letters Python's `IGNORECASE` also matches), and the
@@ -159,8 +169,11 @@ for every entry.
    sha256 of its canonical JSON. A change to a token or a font metric is a new version file, and the entries drawn with
    it are new entry versions naming it (`cardTokens`).
    - A change is a new entry with the next version.
-   - An old version may be set `selectable: false` only in a release that adds its successor. That hides it from the picker
-     and changes nothing else.
+   - **Retiring** a version (taking it out of the picker) adds its `id@version` to `catalogue/retired.v1.json` (4a,
+     KA 14:45Z). Retirement lives outside the hashed entry, so the entry's sha256, and every approval pinned to it, is
+     unchanged, and Report-Engine still draws it. The list only grows: `scripts/lock-history.ts` refuses a name dropped
+     since any `v*` tag, and every name must be an entry of the catalogue (`loadCatalogue` checks that too). It is not in
+     the lock's `files`, because it must be able to grow. `isSelectable(entry)` is the picker's answer.
    - `published.lock.json` enforces this. Test (2) fails if an entry or file differs from its lock line or a line has
      no entry or file. It also fails if a lock line at any `v*` tag was changed or dropped since, and so does the
      pre-push hook (`scripts/lock-history.ts`: every `v*` tag's lock, latest first; a shallow clone or an unreadable
@@ -188,7 +201,8 @@ This is the same pattern as `app/brand/brand.meta.json`, which comes from `@rell
 
 1. Fetch the tag: `git fetch --tags` in a clone of this repo, then `git rev-parse vX.Y.Z^{commit}` for the tag commit.
 2. Copy these files byte for byte from the tag into Report-Engine's vendored folder:
-   `catalogue/tokens.v1.json`, `catalogue/designs.json`, `catalogue/fonts.v1.json`, `published.lock.json` and
+   `catalogue/tokens.v1.json`, `catalogue/designs.json`, `catalogue/fonts.v1.json`, `catalogue/retired.v1.json`,
+   `published.lock.json` and
    `vectors/*.json` (fill, sanitize, fit, final).
 3. Write the manifest: `{ tag, tagCommit, files: { <path>: <sha256> } }`.
 4. Report-Engine's freshness test re-hashes the vendored files against the manifest. It also checks that each TTF it pins

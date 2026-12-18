@@ -60,7 +60,7 @@ const LAYER_KEYS = {
     qr: { required: ["type", "id", "rect", "tile", "caption"], optional: [] },
     sender: { required: ["type", "id", "content", "rect", "font", "colour", "maxPt", "minPt", "lineHeight", "maxLines"], optional: [] },
 };
-const ENTRY_KEYS = ["id", "key", "name", "version", "cardTokens", "selectable", "description", "photoSlot", "colourSets", "front", "back", "defaults"];
+const ENTRY_KEYS = ["id", "key", "name", "version", "cardTokens", "description", "photoSlot", "colourSets", "front", "back", "defaults"];
 const FONTS = ["display", "text", "textBold"];
 function schema(e, where) {
     const out = [];
@@ -114,8 +114,6 @@ function schema(e, where) {
         out.push("entry.version must be a positive integer");
     if ("cardTokens" in e && !isPosInt(e.cardTokens))
         out.push("entry.cardTokens must be a positive integer (the tokens version the entry is drawn with)");
-    if ("selectable" in e && typeof e.selectable !== "boolean")
-        out.push("entry.selectable must be true or false");
     if ("description" in e && !isText(e.description))
         out.push("entry.description must be words");
     const ps = e.photoSlot;
@@ -535,4 +533,39 @@ export function lockHistoryProblems(older, newer, label) {
         }
     }
     return out;
+}
+// ── the retired list (4a, KA 14:45Z): retirement lives outside the hashed entries ─────────────────────────────────────
+const RETIRED_FILE = "catalogue/retired.v1.json";
+function retiredShape(r) {
+    if (!isObj(r) || !Array.isArray(r.retired) || Object.keys(r).length !== 1 || !r.retired.every((n) => typeof n === "string" && LOCK_KEY.test(n))) {
+        return [{ code: "retired_schema", where: RETIRED_FILE, message: `${RETIRED_FILE} must be {retired: ["<id>@<version>", ...]}` }];
+    }
+    return [];
+}
+/** Every retired name is a published entry of this catalogue, named once. */
+export function retiredProblems(retired, designs) {
+    const shape = retiredShape(retired);
+    if (shape.length > 0)
+        return shape;
+    const have = new Set(designs.map((d) => `${d.id}@${d.version}`));
+    const out = [];
+    const seen = new Set();
+    for (const n of retired.retired) {
+        if (seen.has(n))
+            out.push({ code: "retired_duplicate", where: n, message: `${n} is retired twice in ${RETIRED_FILE}` });
+        else if (!have.has(n))
+            out.push({ code: "retired_unknown", where: n, message: `${n} is retired in ${RETIRED_FILE} and is not an entry of this catalogue` });
+        seen.add(n);
+    }
+    return out;
+}
+/** The retired list only grows: every name in an older list is still in the newer one. Adding a name is allowed. */
+export function retiredHistoryProblems(older, newer, label) {
+    const shape = [...retiredShape(older), ...retiredShape(newer)];
+    if (shape.length > 0)
+        return shape;
+    const n = new Set(newer.retired);
+    return older.retired
+        .filter((k) => !n.has(k))
+        .map((k) => ({ code: "retired_history_dropped", where: k, message: `${k} was retired at ${label} and is gone from ${RETIRED_FILE}: a retired version is never brought back` }));
 }

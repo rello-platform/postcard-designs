@@ -18,7 +18,10 @@ TypeScript 5.9 (ESM, `module: NodeNext`), compiled to a **committed** `dist/`. I
   entry or file. `npm run emit` refuses to change a lock line, and test (2) fails on any drift. It also fails, and so does
   the pre-push hook (`scripts/lock-history.ts`), if a line at any `v*` tag is changed or dropped since. Before the first
   tag only, the lock may be re-issued: `rm published.lock.json && npm run emit`.
-- **No default words promise a fact a home may lack** (HA-3756): no value, worth, estimate or tax bill.
+- **No default words promise a fact a home may lack** (HA-3756): no value, worth, estimate, tax bill, or a page section
+  some pages lack ("market").
+- **Retirement is `catalogue/retired.v1.json`, never a key in an entry** (4a): the list only grows, and each name is an
+  entry of the catalogue (`scripts/lock-history.ts`, `loadCatalogue`).
 - **Every JSON file is canonical** (sorted keys, 2-space indent, LF). Edit it, then run `npm run emit`. Test (9) fails on
   hand formatting.
 - **Release order:** tag, then Report-Engine vendors and deploys, then Rello bumps (README, "Releasing"). Never tag before
