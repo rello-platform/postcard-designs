@@ -175,7 +175,9 @@ Full URLs and hashes are in `catalogue/fonts.v1.json`. The licences, SIL Open Fo
 ## Working on it
 
 ```sh
-npm ci                 # also wires .husky (npm run hooks if it did not)
+npm ci && npm run hooks   # npm ci does NOT wire the hooks (no prepare, as in every rello-platform package: a
+                           # prepare would make each consumer's github: install fetch the devDependencies first);
+                           # `npm run hooks` sets core.hooksPath to the tracked .husky and fails loudly if it can't
 npm test               # tsc of the tests, vitest (the spec's tests 1-9 and more), and the packed-tarball consumer test
 npm run lint
 npm run emit           # after editing any JSON: re-emit canonically, regenerate src/generated/data.ts,

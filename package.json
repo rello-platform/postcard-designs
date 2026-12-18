@@ -37,7 +37,7 @@
     "emit:check": "tsx scripts/emit-canonical.ts --check",
     "test": "tsc -p tsconfig.test.json --noEmit && vitest run && npm run test:consumer",
     "test:consumer": "node scripts/consumer-test.mjs",
-    "hooks": "husky || true; git config core.hooksPath .husky || true"
+    "hooks": "git config core.hooksPath .husky && test \"$(git config core.hooksPath)\" = .husky && echo '[hooks] core.hooksPath = .husky'"
   },
   "devDependencies": {
     "@eslint/js": "9.39.4",

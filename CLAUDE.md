@@ -47,6 +47,10 @@ tarball, installs it fresh, and loads it through ESM, `require`, tsx, the export
 
 ## The hooks (`.husky/`, copied from rello-platform/slugs)
 
+**A fresh clone has NO hooks until you run `npm run hooks`** (`npm ci` does not run it: there is no `prepare`, as in every
+rello-platform package, because a `prepare` makes each consumer's `github:` install fetch the devDependencies). Check
+`git config core.hooksPath` prints `.husky` before any push, and above all before a tag push.
+
 - **pre-commit:** tsc.
 - **pre-push:**
   - the lockfile `git+ssh` gate and GUARD 0 (the hook must be a tracked file);
