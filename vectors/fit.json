@@ -1,0 +1,638 @@
+{
+  "about": "fitText(layer, text): words = text split on single spaces (text is sanitised and filled). Sizes are tried from maxPt down to minPt in steps of 0.5. At a size, words are placed greedily: a word goes on the current line if (lineUnits + spaceUnits + wordUnits) * pt <= rect.w * unitsPerEm, else it starts a new line; a single word whose units * pt > rect.w * unitsPerEm fails that size. The size fits when lines <= maxLines and lines * pt * lineHeight <= rect.h (evaluated left to right). Units are the sum of the font's advances (fonts.v1.json), no kerning. The first size that fits wins; if none does, {fits:false, pt:null, lines:[]}. Expectations computed by an independent Python reference.",
+  "cases": [
+    {
+      "entry": "A",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Your home has its",
+          "own page."
+        ],
+        "pt": 45
+      },
+      "layer": "headline",
+      "name": "A farm default headline",
+      "text": "Your home has its own page.",
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "What is your home",
+          "worth today?"
+        ],
+        "pt": 45
+      },
+      "layer": "headline",
+      "name": "A sphere default headline",
+      "text": "What is your home worth today?",
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Hi Testfirstabcdefghijklmno, your home",
+          "at 14820 W Sample Ridge Mountain",
+          "View Dr Unit 12000 has its own free",
+          "page: its value, your tax bill and the",
+          "84121 market. Scan the front to see it."
+        ],
+        "pt": 15
+      },
+      "layer": "note",
+      "name": "A farm default note, longest fills",
+      "text": "Hi Testfirstabcdefghijklmno, your home at 14820 W Sample Ridge Mountain View Dr Unit 12000 has its own free page: its value, your tax bill and the 84121 market. Scan the front to see it.",
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "I set up a free home page for the people",
+          "I know. Scan the front to see a current",
+          "estimate for your home."
+        ],
+        "pt": 15
+      },
+      "layer": "note",
+      "name": "A sphere default note",
+      "text": "I set up a free home page for the people I know. Scan the front to see a current estimate for your home.",
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null
+      },
+      "layer": "headline",
+      "name": "A headline of 60 W (does not fit)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "W"
+        ],
+        "pt": 45
+      },
+      "layer": "headline",
+      "name": "A headline, one letter",
+      "text": "W",
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Your home on 14820 W Sample",
+          "Ridge Mountain View Dr Unit",
+          "12000 has its own page."
+        ],
+        "pt": 33
+      },
+      "layer": "headline",
+      "name": "A headline with the longest street",
+      "text": "Your home on 14820 W Sample Ridge Mountain View Dr Unit 12000 has its own page.",
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Testfirst, see what",
+          "your home at Sample",
+          "Ridge is worth today"
+        ],
+        "pt": 45
+      },
+      "layer": "headline",
+      "name": "A a realistic 60-character headline",
+      "text": "Testfirst, see what your home at Sample Ridge is worth today",
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow"
+        ],
+        "pt": 14.5
+      },
+      "layer": "note",
+      "name": "A note of 320 characters",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+      "version": 1
+    },
+    {
+      "entry": "A",
+      "expect": {
+        "fits": true,
+        "lines": [],
+        "pt": 45
+      },
+      "layer": "headline",
+      "name": "A empty headline (no lines)",
+      "text": "",
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Your home has its own page."
+        ],
+        "pt": 33
+      },
+      "layer": "headline",
+      "name": "B farm default headline",
+      "text": "Your home has its own page.",
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "What is your home worth",
+          "today?"
+        ],
+        "pt": 33
+      },
+      "layer": "headline",
+      "name": "B sphere default headline",
+      "text": "What is your home worth today?",
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Hi Testfirstabcdefghijklmno, your home",
+          "at 14820 W Sample Ridge Mountain",
+          "View Dr Unit 12000 has its own free",
+          "page: its value, your tax bill and the",
+          "84121 market. Scan the front to see it."
+        ],
+        "pt": 15
+      },
+      "layer": "note",
+      "name": "B farm default note, longest fills",
+      "text": "Hi Testfirstabcdefghijklmno, your home at 14820 W Sample Ridge Mountain View Dr Unit 12000 has its own free page: its value, your tax bill and the 84121 market. Scan the front to see it.",
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "I set up a free home page for the people",
+          "I know. Scan the front to see a current",
+          "estimate for your home."
+        ],
+        "pt": 15
+      },
+      "layer": "note",
+      "name": "B sphere default note",
+      "text": "I set up a free home page for the people I know. Scan the front to see a current estimate for your home.",
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null
+      },
+      "layer": "headline",
+      "name": "B headline of 60 W (does not fit)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "W"
+        ],
+        "pt": 33
+      },
+      "layer": "headline",
+      "name": "B headline, one letter",
+      "text": "W",
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null
+      },
+      "layer": "headline",
+      "name": "B headline with the longest street",
+      "text": "Your home on 14820 W Sample Ridge Mountain View Dr Unit 12000 has its own page.",
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Testfirst, see what your home",
+          "at Sample Ridge is worth today"
+        ],
+        "pt": 32.5
+      },
+      "layer": "headline",
+      "name": "B a realistic 60-character headline",
+      "text": "Testfirst, see what your home at Sample Ridge is worth today",
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow"
+        ],
+        "pt": 14.5
+      },
+      "layer": "note",
+      "name": "B note of 320 characters",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+      "version": 1
+    },
+    {
+      "entry": "B",
+      "expect": {
+        "fits": true,
+        "lines": [],
+        "pt": 33
+      },
+      "layer": "headline",
+      "name": "B empty headline (no lines)",
+      "text": "",
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Your home has its",
+          "own page."
+        ],
+        "pt": 33
+      },
+      "layer": "headline",
+      "name": "C farm default headline",
+      "text": "Your home has its own page.",
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "What is your home",
+          "worth today?"
+        ],
+        "pt": 33
+      },
+      "layer": "headline",
+      "name": "C sphere default headline",
+      "text": "What is your home worth today?",
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Hi Testfirstabcdefghijklmno, your home",
+          "at 14820 W Sample Ridge Mountain",
+          "View Dr Unit 12000 has its own free",
+          "page: its value, your tax bill and the",
+          "84121 market. Scan the front to see it."
+        ],
+        "pt": 15
+      },
+      "layer": "note",
+      "name": "C farm default note, longest fills",
+      "text": "Hi Testfirstabcdefghijklmno, your home at 14820 W Sample Ridge Mountain View Dr Unit 12000 has its own free page: its value, your tax bill and the 84121 market. Scan the front to see it.",
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "I set up a free home page for the people",
+          "I know. Scan the front to see a current",
+          "estimate for your home."
+        ],
+        "pt": 15
+      },
+      "layer": "note",
+      "name": "C sphere default note",
+      "text": "I set up a free home page for the people I know. Scan the front to see a current estimate for your home.",
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null
+      },
+      "layer": "headline",
+      "name": "C headline of 60 W (does not fit)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "W"
+        ],
+        "pt": 33
+      },
+      "layer": "headline",
+      "name": "C headline, one letter",
+      "text": "W",
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Your home on 14820 W",
+          "Sample Ridge",
+          "Mountain View Dr Unit",
+          "12000 has its own page."
+        ],
+        "pt": 27.5
+      },
+      "layer": "headline",
+      "name": "C headline with the longest street",
+      "text": "Your home on 14820 W Sample Ridge Mountain View Dr Unit 12000 has its own page.",
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Testfirst, see what",
+          "your home at",
+          "Sample Ridge is",
+          "worth today"
+        ],
+        "pt": 33
+      },
+      "layer": "headline",
+      "name": "C a realistic 60-character headline",
+      "text": "Testfirst, see what your home at Sample Ridge is worth today",
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow"
+        ],
+        "pt": 14.5
+      },
+      "layer": "note",
+      "name": "C note of 320 characters",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+      "version": 1
+    },
+    {
+      "entry": "C",
+      "expect": {
+        "fits": true,
+        "lines": [],
+        "pt": 33
+      },
+      "layer": "headline",
+      "name": "C empty headline (no lines)",
+      "text": "",
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Your home has its",
+          "own page."
+        ],
+        "pt": 45
+      },
+      "layer": "headline",
+      "name": "D farm default headline",
+      "text": "Your home has its own page.",
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "What is your home",
+          "worth today?"
+        ],
+        "pt": 45
+      },
+      "layer": "headline",
+      "name": "D sphere default headline",
+      "text": "What is your home worth today?",
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Hi Testfirstabcdefghijklmno, your home",
+          "at 14820 W Sample Ridge Mountain",
+          "View Dr Unit 12000 has its own free",
+          "page: its value, your tax bill and the",
+          "84121 market. Scan the front to see it."
+        ],
+        "pt": 15
+      },
+      "layer": "note",
+      "name": "D farm default note, longest fills",
+      "text": "Hi Testfirstabcdefghijklmno, your home at 14820 W Sample Ridge Mountain View Dr Unit 12000 has its own free page: its value, your tax bill and the 84121 market. Scan the front to see it.",
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "I set up a free home page for the people",
+          "I know. Scan the front to see a current",
+          "estimate for your home."
+        ],
+        "pt": 15
+      },
+      "layer": "note",
+      "name": "D sphere default note",
+      "text": "I set up a free home page for the people I know. Scan the front to see a current estimate for your home.",
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null
+      },
+      "layer": "headline",
+      "name": "D headline of 60 W (does not fit)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "W"
+        ],
+        "pt": 45
+      },
+      "layer": "headline",
+      "name": "D headline, one letter",
+      "text": "W",
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Your home on 14820 W",
+          "Sample Ridge",
+          "Mountain View Dr Unit",
+          "12000 has its own page."
+        ],
+        "pt": 44
+      },
+      "layer": "headline",
+      "name": "D headline with the longest street",
+      "text": "Your home on 14820 W Sample Ridge Mountain View Dr Unit 12000 has its own page.",
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Testfirst, see what",
+          "your home at Sample",
+          "Ridge is worth today"
+        ],
+        "pt": 45
+      },
+      "layer": "headline",
+      "name": "D a realistic 60-character headline",
+      "text": "Testfirst, see what your home at Sample Ridge is worth today",
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm",
+          "wow Mmm wow"
+        ],
+        "pt": 14.5
+      },
+      "layer": "note",
+      "name": "D note of 320 characters",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+      "version": 1
+    },
+    {
+      "entry": "D",
+      "expect": {
+        "fits": true,
+        "lines": [],
+        "pt": 45
+      },
+      "layer": "headline",
+      "name": "D empty headline (no lines)",
+      "text": "",
+      "version": 1
+    }
+  ]
+}

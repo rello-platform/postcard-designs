@@ -1,0 +1,921 @@
+{
+  "catalogueVersion": 1,
+  "designs": [
+    {
+      "back": {
+        "layers": [
+          {
+            "bleed": true,
+            "colour": "@accent",
+            "id": "accentBar",
+            "rect": {
+              "h": 6,
+              "w": 60,
+              "x": 24,
+              "y": 0
+            },
+            "type": "fill"
+          },
+          {
+            "colour": "#1C2722",
+            "font": "text",
+            "id": "note",
+            "lineHeight": 1.3,
+            "maxChars": 320,
+            "maxLines": 17,
+            "maxPt": 15,
+            "minPt": 10,
+            "rect": {
+              "h": 228,
+              "w": 285,
+              "x": 24,
+              "y": 24
+            },
+            "slot": "note",
+            "type": "text"
+          },
+          {
+            "colour": "#1C2722",
+            "content": "contact",
+            "font": "text",
+            "id": "contact",
+            "lineHeight": 1.25,
+            "maxLines": 3,
+            "maxPt": 12,
+            "minPt": 8,
+            "rect": {
+              "h": 36,
+              "w": 285,
+              "x": 24,
+              "y": 264
+            },
+            "type": "sender"
+          },
+          {
+            "colour": "#54635B",
+            "font": "text",
+            "id": "credit",
+            "lineHeight": 1.25,
+            "maxLines": 2,
+            "maxPt": 6,
+            "minPt": 6,
+            "rect": {
+              "h": 16,
+              "w": 285,
+              "x": 24,
+              "y": 306
+            },
+            "slot": "credit",
+            "template": "Front photo: {photographer} / Unsplash",
+            "type": "text"
+          },
+          {
+            "colour": "#54635B",
+            "font": "text",
+            "id": "legal",
+            "lineHeight": 1.3,
+            "maxLines": 9,
+            "maxPt": 7,
+            "minPt": 6,
+            "rect": {
+              "h": 86,
+              "w": 285,
+              "x": 24,
+              "y": 328
+            },
+            "slot": "legal",
+            "type": "text"
+          },
+          {
+            "bleed": false,
+            "colour": "#DDD8D0",
+            "id": "divider",
+            "rect": {
+              "h": 390,
+              "w": 0.75,
+              "x": 323,
+              "y": 21
+            },
+            "type": "fill"
+          }
+        ]
+      },
+      "colourSets": [
+        {
+          "accent": "#0F3325",
+          "bg": "#0F3325",
+          "id": "standard",
+          "ink": "#FFFFFF",
+          "name": "Standard"
+        }
+      ],
+      "defaults": {
+        "farm": {
+          "headline": "Your home has its own page.",
+          "note": "Hi {first name}, your home at {street} has its own free page: its value, your tax bill and the {zip} market. Scan the front to see it."
+        },
+        "sphere": {
+          "headline": "What is your home worth today?",
+          "note": "I set up a free home page for the people I know. Scan the front to see a current estimate for your home."
+        }
+      },
+      "description": "The photo fills the card. Your headline sits over it, top left.",
+      "front": {
+        "layers": [
+          {
+            "bleed": true,
+            "id": "photo",
+            "rect": {
+              "h": 432,
+              "w": 648,
+              "x": 0,
+              "y": 0
+            },
+            "type": "photo"
+          },
+          {
+            "bleed": true,
+            "edge": "top",
+            "id": "fadeTop",
+            "rect": {
+              "h": 200,
+              "w": 648,
+              "x": 0,
+              "y": 0
+            },
+            "type": "fade"
+          },
+          {
+            "bleed": true,
+            "edge": "bottom",
+            "id": "fadeBottom",
+            "rect": {
+              "h": 130,
+              "w": 648,
+              "x": 0,
+              "y": 302
+            },
+            "type": "fade"
+          },
+          {
+            "colour": "@ink",
+            "font": "display",
+            "id": "headline",
+            "lineHeight": 1.12,
+            "maxChars": 60,
+            "maxLines": 3,
+            "maxPt": 45,
+            "minPt": 27,
+            "rect": {
+              "h": 152,
+              "w": 450,
+              "x": 27,
+              "y": 27
+            },
+            "slot": "headline",
+            "type": "text"
+          },
+          {
+            "caption": {
+              "colour": "#54635B",
+              "font": "text",
+              "pt": 9,
+              "rect": {
+                "h": 12,
+                "w": 100,
+                "x": 521,
+                "y": 127
+              },
+              "text": "Scan me"
+            },
+            "id": "qr",
+            "rect": {
+              "h": 72,
+              "w": 72,
+              "x": 535,
+              "y": 41
+            },
+            "tile": {
+              "colour": "#FFFFFF",
+              "radius": 9,
+              "rect": {
+                "h": 112,
+                "w": 100,
+                "x": 521,
+                "y": 27
+              }
+            },
+            "type": "qr"
+          },
+          {
+            "colour": "@ink",
+            "content": "nameAndBrokerage",
+            "font": "textBold",
+            "id": "sender",
+            "lineHeight": 1.2,
+            "maxLines": 1,
+            "maxPt": 13,
+            "minPt": 9,
+            "rect": {
+              "h": 18,
+              "w": 450,
+              "x": 27,
+              "y": 390
+            },
+            "type": "sender"
+          }
+        ]
+      },
+      "id": "A",
+      "key": "summit",
+      "name": "Summit",
+      "photoSlot": {
+        "fallbackColour": "@bg",
+        "minEffectivePpi": 200,
+        "mode": "required"
+      },
+      "selectable": true,
+      "version": 1
+    },
+    {
+      "back": {
+        "layers": [
+          {
+            "bleed": true,
+            "colour": "@accent",
+            "id": "accentBar",
+            "rect": {
+              "h": 6,
+              "w": 60,
+              "x": 24,
+              "y": 0
+            },
+            "type": "fill"
+          },
+          {
+            "colour": "#1C2722",
+            "font": "text",
+            "id": "note",
+            "lineHeight": 1.3,
+            "maxChars": 320,
+            "maxLines": 17,
+            "maxPt": 15,
+            "minPt": 10,
+            "rect": {
+              "h": 228,
+              "w": 285,
+              "x": 24,
+              "y": 24
+            },
+            "slot": "note",
+            "type": "text"
+          },
+          {
+            "colour": "#1C2722",
+            "content": "contact",
+            "font": "text",
+            "id": "contact",
+            "lineHeight": 1.25,
+            "maxLines": 3,
+            "maxPt": 12,
+            "minPt": 8,
+            "rect": {
+              "h": 36,
+              "w": 285,
+              "x": 24,
+              "y": 264
+            },
+            "type": "sender"
+          },
+          {
+            "colour": "#54635B",
+            "font": "text",
+            "id": "credit",
+            "lineHeight": 1.25,
+            "maxLines": 2,
+            "maxPt": 6,
+            "minPt": 6,
+            "rect": {
+              "h": 16,
+              "w": 285,
+              "x": 24,
+              "y": 306
+            },
+            "slot": "credit",
+            "template": "Front photo: {photographer} / Unsplash",
+            "type": "text"
+          },
+          {
+            "colour": "#54635B",
+            "font": "text",
+            "id": "legal",
+            "lineHeight": 1.3,
+            "maxLines": 9,
+            "maxPt": 7,
+            "minPt": 6,
+            "rect": {
+              "h": 86,
+              "w": 285,
+              "x": 24,
+              "y": 328
+            },
+            "slot": "legal",
+            "type": "text"
+          },
+          {
+            "bleed": false,
+            "colour": "#DDD8D0",
+            "id": "divider",
+            "rect": {
+              "h": 390,
+              "w": 0.75,
+              "x": 323,
+              "y": 21
+            },
+            "type": "fill"
+          }
+        ]
+      },
+      "colourSets": [
+        {
+          "accent": "#0F3325",
+          "bg": "#0F3325",
+          "id": "standard",
+          "ink": "#FFFFFF",
+          "name": "Standard"
+        }
+      ],
+      "defaults": {
+        "farm": {
+          "headline": "Your home has its own page.",
+          "note": "Hi {first name}, your home at {street} has its own free page: its value, your tax bill and the {zip} market. Scan the front to see it."
+        },
+        "sphere": {
+          "headline": "What is your home worth today?",
+          "note": "I set up a free home page for the people I know. Scan the front to see a current estimate for your home."
+        }
+      },
+      "description": "The photo across the top, your headline on a deep green panel below.",
+      "front": {
+        "layers": [
+          {
+            "bleed": true,
+            "id": "photo",
+            "rect": {
+              "h": 264,
+              "w": 648,
+              "x": 0,
+              "y": 0
+            },
+            "type": "photo"
+          },
+          {
+            "bleed": true,
+            "colour": "@bg",
+            "id": "panel",
+            "rect": {
+              "h": 168,
+              "w": 648,
+              "x": 0,
+              "y": 264
+            },
+            "type": "fill"
+          },
+          {
+            "colour": "@ink",
+            "font": "display",
+            "id": "headline",
+            "lineHeight": 1.12,
+            "maxChars": 60,
+            "maxLines": 2,
+            "maxPt": 33,
+            "minPt": 22,
+            "rect": {
+              "h": 74,
+              "w": 450,
+              "x": 27,
+              "y": 285
+            },
+            "slot": "headline",
+            "type": "text"
+          },
+          {
+            "caption": {
+              "colour": "#54635B",
+              "font": "text",
+              "pt": 9,
+              "rect": {
+                "h": 12,
+                "w": 100,
+                "x": 521,
+                "y": 379
+              },
+              "text": "Scan me"
+            },
+            "id": "qr",
+            "rect": {
+              "h": 72,
+              "w": 72,
+              "x": 535,
+              "y": 293
+            },
+            "tile": {
+              "colour": "#FFFFFF",
+              "radius": 9,
+              "rect": {
+                "h": 112,
+                "w": 100,
+                "x": 521,
+                "y": 279
+              }
+            },
+            "type": "qr"
+          },
+          {
+            "colour": "@ink",
+            "content": "nameAndBrokerage",
+            "font": "textBold",
+            "id": "sender",
+            "lineHeight": 1.2,
+            "maxLines": 1,
+            "maxPt": 13,
+            "minPt": 9,
+            "rect": {
+              "h": 18,
+              "w": 450,
+              "x": 27,
+              "y": 392
+            },
+            "type": "sender"
+          }
+        ]
+      },
+      "id": "B",
+      "key": "porch",
+      "name": "Porch",
+      "photoSlot": {
+        "fallbackColour": "#C9D3C4",
+        "minEffectivePpi": 200,
+        "mode": "required"
+      },
+      "selectable": true,
+      "version": 1
+    },
+    {
+      "back": {
+        "layers": [
+          {
+            "bleed": true,
+            "colour": "@accent",
+            "id": "accentBar",
+            "rect": {
+              "h": 6,
+              "w": 60,
+              "x": 24,
+              "y": 0
+            },
+            "type": "fill"
+          },
+          {
+            "colour": "#1C2722",
+            "font": "text",
+            "id": "note",
+            "lineHeight": 1.3,
+            "maxChars": 320,
+            "maxLines": 17,
+            "maxPt": 15,
+            "minPt": 10,
+            "rect": {
+              "h": 228,
+              "w": 285,
+              "x": 24,
+              "y": 24
+            },
+            "slot": "note",
+            "type": "text"
+          },
+          {
+            "colour": "#1C2722",
+            "content": "contact",
+            "font": "text",
+            "id": "contact",
+            "lineHeight": 1.25,
+            "maxLines": 3,
+            "maxPt": 12,
+            "minPt": 8,
+            "rect": {
+              "h": 36,
+              "w": 285,
+              "x": 24,
+              "y": 264
+            },
+            "type": "sender"
+          },
+          {
+            "colour": "#54635B",
+            "font": "text",
+            "id": "credit",
+            "lineHeight": 1.25,
+            "maxLines": 2,
+            "maxPt": 6,
+            "minPt": 6,
+            "rect": {
+              "h": 16,
+              "w": 285,
+              "x": 24,
+              "y": 306
+            },
+            "slot": "credit",
+            "template": "Front photo: {photographer} / Unsplash",
+            "type": "text"
+          },
+          {
+            "colour": "#54635B",
+            "font": "text",
+            "id": "legal",
+            "lineHeight": 1.3,
+            "maxLines": 9,
+            "maxPt": 7,
+            "minPt": 6,
+            "rect": {
+              "h": 86,
+              "w": 285,
+              "x": 24,
+              "y": 328
+            },
+            "slot": "legal",
+            "type": "text"
+          },
+          {
+            "bleed": false,
+            "colour": "#DDD8D0",
+            "id": "divider",
+            "rect": {
+              "h": 390,
+              "w": 0.75,
+              "x": 323,
+              "y": 21
+            },
+            "type": "fill"
+          }
+        ]
+      },
+      "colourSets": [
+        {
+          "accent": "#7A3E1D",
+          "bg": "#FBF7EE",
+          "id": "standard",
+          "ink": "#7A3E1D",
+          "name": "Standard"
+        }
+      ],
+      "defaults": {
+        "farm": {
+          "headline": "Your home has its own page.",
+          "note": "Hi {first name}, your home at {street} has its own free page: its value, your tax bill and the {zip} market. Scan the front to see it."
+        },
+        "sphere": {
+          "headline": "What is your home worth today?",
+          "note": "I set up a free home page for the people I know. Scan the front to see a current estimate for your home."
+        }
+      },
+      "description": "The photo on the left half, your headline and the code on the right.",
+      "front": {
+        "layers": [
+          {
+            "bleed": true,
+            "colour": "@bg",
+            "id": "background",
+            "rect": {
+              "h": 432,
+              "w": 648,
+              "x": 0,
+              "y": 0
+            },
+            "type": "fill"
+          },
+          {
+            "bleed": true,
+            "id": "photo",
+            "rect": {
+              "h": 432,
+              "w": 309,
+              "x": 0,
+              "y": 0
+            },
+            "type": "photo"
+          },
+          {
+            "bleed": true,
+            "edge": "bottom",
+            "id": "fadeBottom",
+            "rect": {
+              "h": 130,
+              "w": 309,
+              "x": 0,
+              "y": 302
+            },
+            "type": "fade"
+          },
+          {
+            "colour": "@ink",
+            "font": "display",
+            "id": "headline",
+            "lineHeight": 1.12,
+            "maxChars": 60,
+            "maxLines": 4,
+            "maxPt": 33,
+            "minPt": 22,
+            "rect": {
+              "h": 148,
+              "w": 285,
+              "x": 336,
+              "y": 33
+            },
+            "slot": "headline",
+            "type": "text"
+          },
+          {
+            "caption": {
+              "colour": "#54635B",
+              "font": "text",
+              "pt": 9,
+              "rect": {
+                "h": 12,
+                "w": 100,
+                "x": 521,
+                "y": 396
+              },
+              "text": "Scan me"
+            },
+            "id": "qr",
+            "rect": {
+              "h": 72,
+              "w": 72,
+              "x": 535,
+              "y": 310
+            },
+            "tile": {
+              "colour": "#FFFFFF",
+              "radius": 9,
+              "rect": {
+                "h": 112,
+                "w": 100,
+                "x": 521,
+                "y": 296
+              }
+            },
+            "type": "qr"
+          },
+          {
+            "colour": "#FFFFFF",
+            "content": "nameAndBrokerage",
+            "font": "textBold",
+            "id": "sender",
+            "lineHeight": 1.2,
+            "maxLines": 2,
+            "maxPt": 13,
+            "minPt": 9,
+            "rect": {
+              "h": 30,
+              "w": 270,
+              "x": 24,
+              "y": 378
+            },
+            "type": "sender"
+          }
+        ]
+      },
+      "id": "C",
+      "key": "canyon",
+      "name": "Canyon",
+      "photoSlot": {
+        "fallbackColour": "@accent",
+        "minEffectivePpi": 200,
+        "mode": "required"
+      },
+      "selectable": true,
+      "version": 1
+    },
+    {
+      "back": {
+        "layers": [
+          {
+            "bleed": true,
+            "colour": "@accent",
+            "id": "accentBar",
+            "rect": {
+              "h": 6,
+              "w": 60,
+              "x": 24,
+              "y": 0
+            },
+            "type": "fill"
+          },
+          {
+            "colour": "#1C2722",
+            "font": "text",
+            "id": "note",
+            "lineHeight": 1.3,
+            "maxChars": 320,
+            "maxLines": 17,
+            "maxPt": 15,
+            "minPt": 10,
+            "rect": {
+              "h": 228,
+              "w": 285,
+              "x": 24,
+              "y": 24
+            },
+            "slot": "note",
+            "type": "text"
+          },
+          {
+            "colour": "#1C2722",
+            "content": "contact",
+            "font": "text",
+            "id": "contact",
+            "lineHeight": 1.25,
+            "maxLines": 3,
+            "maxPt": 12,
+            "minPt": 8,
+            "rect": {
+              "h": 36,
+              "w": 285,
+              "x": 24,
+              "y": 264
+            },
+            "type": "sender"
+          },
+          {
+            "colour": "#54635B",
+            "font": "text",
+            "id": "legal",
+            "lineHeight": 1.3,
+            "maxLines": 9,
+            "maxPt": 7,
+            "minPt": 6,
+            "rect": {
+              "h": 86,
+              "w": 285,
+              "x": 24,
+              "y": 328
+            },
+            "slot": "legal",
+            "type": "text"
+          },
+          {
+            "bleed": false,
+            "colour": "#DDD8D0",
+            "id": "divider",
+            "rect": {
+              "h": 390,
+              "w": 0.75,
+              "x": 323,
+              "y": 21
+            },
+            "type": "fill"
+          }
+        ]
+      },
+      "colourSets": [
+        {
+          "accent": "#B5651D",
+          "bg": "#F3E6CC",
+          "id": "sand",
+          "ink": "#2A2116",
+          "name": "Sand"
+        },
+        {
+          "accent": "#2F7D5B",
+          "bg": "#DCE6D9",
+          "id": "sage",
+          "ink": "#14301F",
+          "name": "Sage"
+        },
+        {
+          "accent": "#3B5998",
+          "bg": "#DCE7F3",
+          "id": "sky",
+          "ink": "#14263F",
+          "name": "Sky"
+        }
+      ],
+      "defaults": {
+        "farm": {
+          "headline": "Your home has its own page.",
+          "note": "Hi {first name}, your home at {street} has its own free page: its value, your tax bill and the {zip} market. Scan the front to see it."
+        },
+        "sphere": {
+          "headline": "What is your home worth today?",
+          "note": "I set up a free home page for the people I know. Scan the front to see a current estimate for your home."
+        }
+      },
+      "description": "No photo. A strong colour and a big headline. Pick one of three colours.",
+      "front": {
+        "layers": [
+          {
+            "bleed": true,
+            "colour": "@bg",
+            "id": "background",
+            "rect": {
+              "h": 432,
+              "w": 648,
+              "x": 0,
+              "y": 0
+            },
+            "type": "fill"
+          },
+          {
+            "bleed": false,
+            "colour": "@accent",
+            "id": "colourBar",
+            "radius": 4.5,
+            "rect": {
+              "h": 9,
+              "w": 69,
+              "x": 27,
+              "y": 27
+            },
+            "type": "fill"
+          },
+          {
+            "colour": "@ink",
+            "font": "display",
+            "id": "headline",
+            "lineHeight": 1.12,
+            "maxChars": 60,
+            "maxLines": 4,
+            "maxPt": 45,
+            "minPt": 27,
+            "rect": {
+              "h": 202,
+              "w": 450,
+              "x": 27,
+              "y": 57
+            },
+            "slot": "headline",
+            "type": "text"
+          },
+          {
+            "caption": {
+              "colour": "#54635B",
+              "font": "text",
+              "pt": 9,
+              "rect": {
+                "h": 12,
+                "w": 100,
+                "x": 521,
+                "y": 127
+              },
+              "text": "Scan me"
+            },
+            "id": "qr",
+            "rect": {
+              "h": 72,
+              "w": 72,
+              "x": 535,
+              "y": 41
+            },
+            "tile": {
+              "colour": "#FFFFFF",
+              "radius": 9,
+              "rect": {
+                "h": 112,
+                "w": 100,
+                "x": 521,
+                "y": 27
+              }
+            },
+            "type": "qr"
+          },
+          {
+            "colour": "@ink",
+            "content": "nameAndBrokerage",
+            "font": "textBold",
+            "id": "sender",
+            "lineHeight": 1.2,
+            "maxLines": 1,
+            "maxPt": 13,
+            "minPt": 9,
+            "rect": {
+              "h": 18,
+              "w": 450,
+              "x": 27,
+              "y": 390
+            },
+            "type": "sender"
+          }
+        ]
+      },
+      "id": "D",
+      "key": "bold",
+      "name": "Bold",
+      "photoSlot": {
+        "mode": "none"
+      },
+      "selectable": true,
+      "version": 1
+    }
+  ]
+}

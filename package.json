@@ -1,0 +1,60 @@
+{
+  "name": "@rello-platform/postcard-designs",
+  "version": "0.1.0",
+  "description": "The postcard design catalogue for the Rello platform (RE-36): tokens, design entries, fonts, the word rules and their test vectors.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./catalogue/*": "./catalogue/*",
+    "./vectors/*": "./vectors/*",
+    "./fonts/*": "./fonts/*",
+    "./published.lock.json": "./published.lock.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "catalogue",
+    "fonts",
+    "vectors",
+    "published.lock.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "compile": "tsc",
+    "build": "npm run compile",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "lint": "eslint .",
+    "emit": "tsx scripts/emit-canonical.ts --write",
+    "emit:check": "tsx scripts/emit-canonical.ts --check",
+    "test": "tsc -p tsconfig.test.json --noEmit && vitest run && npm run test:consumer",
+    "test:consumer": "node scripts/consumer-test.mjs",
+    "hooks": "husky || true; git config core.hooksPath .husky || true"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.4",
+    "@types/node": "20.19.41",
+    "eslint": "9.39.4",
+    "husky": "9.1.7",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.60.1",
+    "vitest": "4.1.10"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "github:rello-platform/postcard-designs"
+  },
+  "license": "UNLICENSED"
+}

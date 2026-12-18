@@ -1,0 +1,269 @@
+{
+  "about": "fillWords(text, values) -> out. A value that is missing, empty after sanitising, longer than its cap (countChars), or not matching its pattern counts as no value, and its token drops out: for each fill in tokens.words.fills order, every ', '+token, then ' '+token, then token+' ', then token is removed. Then each present token is replaced by its sanitised value in one pass (values are never read again). Then the tidy, on single-space text: ' +([,.!?;:])' -> '$1'; ', *,' -> ','; ' {2,}' -> ' '; trim; a leading run of ',', ';' or ':' and the spaces after it is removed. The text itself is sanitised first.",
+  "cases": [
+    {
+      "name": "all three present",
+      "out": "Hi Testfirst, your home at 1482 E Sample Ridge Dr has its own free page: its value, your tax bill and the 84121 market. Scan the front to see it.",
+      "text": "Hi {first name}, your home at {street} has its own free page: its value, your tax bill and the {zip} market. Scan the front to see it.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "first name missing",
+      "out": "Hi, your home at 1482 E Sample Ridge Dr has its own free page: its value, your tax bill and the 84121 market. Scan the front to see it.",
+      "text": "Hi {first name}, your home at {street} has its own free page: its value, your tax bill and the {zip} market. Scan the front to see it.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "street missing (the mockup's rule leaves 'at has')",
+      "out": "Hi Testfirst, your home at has its own free page: its value, your tax bill and the 84121 market. Scan the front to see it.",
+      "text": "Hi {first name}, your home at {street} has its own free page: its value, your tax bill and the {zip} market. Scan the front to see it.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "zip missing",
+      "out": "Hi Testfirst, your home at 1482 E Sample Ridge Dr has its own free page: its value, your tax bill and the market. Scan the front to see it.",
+      "text": "Hi {first name}, your home at {street} has its own free page: its value, your tax bill and the {zip} market. Scan the front to see it.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "name": "all three missing",
+      "out": "Hi, your home at has its own free page: its value, your tax bill and the market. Scan the front to see it.",
+      "text": "Hi {first name}, your home at {street} has its own free page: its value, your tax bill and the {zip} market. Scan the front to see it.",
+      "values": {}
+    },
+    {
+      "name": "fill at the start, present",
+      "out": "Testfirst, your page is ready.",
+      "text": "{first name}, your page is ready.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "fill at the start, missing: the comma left at the start goes",
+      "out": "your page is ready.",
+      "text": "{first name}, your page is ready.",
+      "values": {}
+    },
+    {
+      "name": "fill at the end after a comma, missing",
+      "out": "This page was made for you.",
+      "text": "This page was made for you, {first name}.",
+      "values": {}
+    },
+    {
+      "name": "fill at the end after a comma, present",
+      "out": "This page was made for you, Testfirst.",
+      "text": "This page was made for you, {first name}.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "fill twice, present",
+      "out": "1482 E Sample Ridge Dr is yours. Visit 1482 E Sample Ridge Dr today.",
+      "text": "{street} is yours. Visit {street} today.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "fill twice, missing",
+      "out": "is yours. Visit today.",
+      "text": "{street} is yours. Visit {street} today.",
+      "values": {}
+    },
+    {
+      "name": "beside a full stop",
+      "out": "Hi.",
+      "text": "Hi {first name}.",
+      "values": {}
+    },
+    {
+      "name": "beside an exclamation mark",
+      "out": "Hi!",
+      "text": "Hi {first name}!",
+      "values": {}
+    },
+    {
+      "name": "beside a question mark",
+      "out": "Ready?",
+      "text": "Ready, {first name}?",
+      "values": {}
+    },
+    {
+      "name": "beside a semicolon",
+      "out": "Hi; welcome",
+      "text": "Hi {first name}; welcome",
+      "values": {}
+    },
+    {
+      "name": "beside a colon",
+      "out": "For: your page",
+      "text": "For {first name}: your page",
+      "values": {}
+    },
+    {
+      "name": "beside a comma, mid-sentence",
+      "out": "Hi, welcome",
+      "text": "Hi {first name}, welcome",
+      "values": {}
+    },
+    {
+      "name": "two missing fills between commas",
+      "out": "Hi, welcome",
+      "text": "Hi {first name}, {street}, welcome",
+      "values": {}
+    },
+    {
+      "name": "inside brackets (not tidied)",
+      "out": "The market () report",
+      "text": "The market ({zip}) report",
+      "values": {}
+    },
+    {
+      "name": "first name at the cap (24) is a value",
+      "out": "Hi Testfirstabcdefghijklmno.",
+      "text": "Hi {first name}.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno"
+      }
+    },
+    {
+      "name": "first name over the cap (25) is no value",
+      "out": "Hi.",
+      "text": "Hi {first name}.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmnop"
+      }
+    },
+    {
+      "name": "street at the cap (48) is a value",
+      "out": "At 1482 E Sample Ridge Drive Building Seven Unit 12.",
+      "text": "At {street}.",
+      "values": {
+        "street": "1482 E Sample Ridge Drive Building Seven Unit 12"
+      }
+    },
+    {
+      "name": "street over the cap (49) is no value",
+      "out": "At.",
+      "text": "At {street}.",
+      "values": {
+        "street": "1482 E Sample Ridge Drive Building Seven Unit 120"
+      }
+    },
+    {
+      "name": "zip of four digits is no value",
+      "out": "The market",
+      "text": "The {zip} market",
+      "values": {
+        "zip": "8412"
+      }
+    },
+    {
+      "name": "zip plus four is no value",
+      "out": "The market",
+      "text": "The {zip} market",
+      "values": {
+        "zip": "84121-1234"
+      }
+    },
+    {
+      "name": "empty value is no value",
+      "out": "Hi.",
+      "text": "Hi {first name}.",
+      "values": {
+        "firstName": ""
+      }
+    },
+    {
+      "name": "null value is no value",
+      "out": "Hi.",
+      "text": "Hi {first name}.",
+      "values": {
+        "firstName": null
+      }
+    },
+    {
+      "name": "whitespace-only value is no value",
+      "out": "Hi.",
+      "text": "Hi {first name}.",
+      "values": {
+        "firstName": " \n\t "
+      }
+    },
+    {
+      "name": "a value is sanitised before use",
+      "out": "Hi Test first.",
+      "text": "Hi {first name}.",
+      "values": {
+        "firstName": " Test\nfirst​ "
+      }
+    },
+    {
+      "name": "a value is inserted as is, never read again for fills",
+      "out": "At {zip} Way.",
+      "text": "At {street}.",
+      "values": {
+        "street": "{zip} Way",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "fills are case-sensitive: {First Name} is not a fill",
+      "out": "Hi {First Name}.",
+      "text": "Hi {First Name}.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "text is sanitised too",
+      "out": "Hi Testfirst, your page.",
+      "text": "Hi {first name},\nyour page.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "no fills: words kept as typed except the tidy",
+      "out": "Your home has its own page.",
+      "text": "Your home has its own page.",
+      "values": {}
+    },
+    {
+      "name": "the tidy runs on every text: space before punctuation",
+      "out": "Hello!",
+      "text": "Hello !",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    }
+  ]
+}

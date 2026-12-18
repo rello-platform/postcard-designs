@@ -1,0 +1,91 @@
+// Consumer test: install the PACKED package into a fresh project and load it every way a consumer does. Run by
+// `npm test` (and so by .husky/pre-push, which compiles dist/ first). Copied in shape from rello-platform/slugs'
+// scripts/consumer-test.mjs: unit tests (vitest, which bundles) and tsc of the source can both be green while the real
+// artifact a github: install delivers is broken; only installing the tarball and loading it shows that.
+//
+// In a temp dir, removed in `finally`:
+//   1. `npm pack` this repo (the files a git install gets) and install the tarball into a project with no "type" field;
+//   2. load it with plain Node ESM, with require() from a .cjs file (Node >= 22.12), and with tsx from a .ts file;
+//      each must see loadCatalogue() give A-D, every entry's sha equal its lock line, and the shipped files readable;
+//   3. tsc --noEmit tiny consumers under nodenext and bundler resolution;
+//   4. the tarball holds the data, fonts, licences, vectors and dist, and no tests, scripts or node_modules.
+// Any failure exits 1.
+
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const PKG = "@rello-platform/postcard-designs";
+const TSC = join(REPO, "node_modules", "typescript", "bin", "tsc");
+const TSX = join(REPO, "node_modules", "tsx", "dist", "cli.mjs");
+const LOCK = JSON.parse(readFileSync(join(REPO, "published.lock.json"), "utf8")).entries;
+
+const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+
+const ASSERT = `
+const c = m.loadCatalogue();
+const ids = c.designs.map((d) => d.id + "@" + d.version).join(",");
+if (ids !== "A@1,B@1,C@1,D@1") throw new Error("designs: " + ids);
+const lock = ${JSON.stringify(LOCK)};
+for (const d of c.designs) if (m.entrySha256(d) !== lock[d.id + "@" + d.version]) throw new Error("sha " + d.id);
+if (m.entry("D", 1).photoSlot.mode !== "none") throw new Error("entry()");
+if (m.fillWords("Hi {first name}, your page.", {}) !== "Hi, your page.") throw new Error("fillWords");
+if (!m.checkWords(m.entry("A", 1), "headline", "Your home has its own page.").ok) throw new Error("checkWords");
+`;
+
+const dir = mkdtempSync(join(tmpdir(), "postcard-designs-consumer-"));
+let failed = false;
+try {
+  const packed = JSON.parse(run("npm", ["pack", "--json", "--pack-destination", dir], REPO))[0];
+  const files = packed.files.map((f) => f.path).sort();
+  const must = [
+    "dist/index.js", "dist/index.d.ts", "catalogue/designs.json", "catalogue/tokens.v1.json", "catalogue/fonts.v1.json",
+    "published.lock.json", "vectors/fill.json", "vectors/sanitize.json", "vectors/fit.json",
+    "fonts/DMSerifDisplay-Regular.woff2", "fonts/PublicSans-Regular.woff2", "fonts/PublicSans-Bold.woff2",
+    "fonts/OFL-DMSerifDisplay.txt", "fonts/OFL-PublicSans.md", "LICENSE", "README.md", "package.json",
+  ];
+  for (const f of must) if (!files.includes(f)) throw new Error(`the tarball lacks ${f}`);
+  for (const f of files) if (/^(tests|scripts|node_modules|\.husky)\//.test(f)) throw new Error(`the tarball carries ${f}`);
+
+  const app = join(dir, "app");
+  run("mkdir", ["-p", app], dir);
+  writeFileSync(join(app, "package.json"), JSON.stringify({ name: "consumer", version: "0.0.0", private: true }));
+  run("npm", ["install", "--no-audit", "--no-fund", "--ignore-scripts", join(dir, packed.filename)], app);
+
+  // (a) plain Node ESM
+  run("node", ["--input-type=module", "-e", `const m = await import("${PKG}");${ASSERT}`], app);
+  // (b) require() from a .cjs file
+  writeFileSync(join(app, "req.cjs"), `const m = require("${PKG}");${ASSERT}`);
+  run("node", ["req.cjs"], app);
+  // (c) tsx from a .ts file
+  writeFileSync(join(app, "use.ts"), `import * as m from "${PKG}";${ASSERT}`);
+  run("node", [TSX, "use.ts"], app);
+  // (d) the shipped JSON and fonts resolve through the package's exports map
+  run("node", ["--input-type=module", "-e", `
+    import { createRequire } from "node:module"; import { readFileSync } from "node:fs";
+    const req = createRequire(process.cwd() + "/x.js");
+    const d = JSON.parse(readFileSync(req.resolve("${PKG}/catalogue/designs.json"), "utf8"));
+    if (d.designs.length !== 4) throw new Error("designs.json");
+    const w = readFileSync(req.resolve("${PKG}/fonts/PublicSans-Regular.woff2"));
+    if (w.subarray(0, 4).toString("latin1") !== "wOF2") throw new Error("woff2");
+    JSON.parse(readFileSync(req.resolve("${PKG}/vectors/fit.json"), "utf8"));`], app);
+  // (e) types under nodenext and bundler resolution
+  const consumerTs = `import { loadCatalogue, type DesignEntry, type Layout, layoutPoints } from "${PKG}";
+const e: DesignEntry = loadCatalogue().designs[0]!; const l: Layout = layoutPoints(e); export const n: number = l.front.length;\n`;
+  writeFileSync(join(app, "types.mts"), consumerTs);
+  for (const [mod, res] of [["nodenext", "nodenext"], ["esnext", "bundler"]]) {
+    run("node", [TSC, "--noEmit", "--strict", "--skipLibCheck", "false", "--module", mod, "--moduleResolution", res, "--target", "es2022", "types.mts"], app);
+  }
+  console.warn(`[consumer-test] OK: ${packed.filename}, ${files.length} files; ESM, require, tsx, exports map, tsc nodenext + bundler`);
+} catch (err) {
+  failed = true;
+  console.error(`[consumer-test] FAILED: ${err.message}`);
+  if (err.stdout) console.error(String(err.stdout));
+  if (err.stderr) console.error(String(err.stderr));
+} finally {
+  rmSync(dir, { recursive: true, force: true });
+}
+process.exit(failed ? 1 : 0);

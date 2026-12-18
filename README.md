@@ -1,4 +1,193 @@
 # @rello-platform/postcard-designs
 
-The postcard design catalogue for the Rello platform (RE-36). The first commit holds only this file; the package lands in its
-first pull request.
+The postcard design catalogue for the Rello platform (RE-36). It holds the shared tokens, the design entries an agent picks
+from, the fonts, the word rules, and the test vectors that let Report-Engine's Python port prove it follows the same rules.
+
+- **Rello** imports it (the designer, the word checks, the preview, the approval pin).
+- **Report-Engine** vendors its JSON with a manifest and a freshness test, and draws each card from the pinned entry.
+- No runtime call goes either way: both hold the same bytes at build time.
+
+Spec: `RELLO TO BE BUILT/BUILD-|-WORKSTREAM/RELLO-HOME-INSIGHT/RE-36-DESIGNER-BUILD-SPEC-261218.md` (§4.1-§4.4, §6 U-1).
+
+```sh
+npm install "@rello-platform/postcard-designs@github:rello-platform/postcard-designs#v0.1.0"
+```
+
+The repo is public, so a `github:` install needs no token. `dist/` is committed, so an install builds nothing.
+
+## What is in it
+
+| Path | What |
+|---|---|
+| `catalogue/tokens.v1.json` | `cardTokens: 1`. Geometry in points on Stannp's 9 x 6 in trim (648 x 432 pt, 8.64 pt bleed, 9 pt safe inset). The 6 pt type floor. The fade (black, 0.55 at its dark edge). Contrast 4.5:1 on white card stock. The QR rules (0.9 in, 4 quiet modules, white). The message side's no-art zone (Stannp's address and indicia box). The word rules' character ranges, lender phrases and fills. |
+| `catalogue/designs.json` | The entries, append-only: **A Summit, B Porch, C Canyon, D Bold**, each at version 1. |
+| `catalogue/fonts.v1.json` | Per face: the source file and its sha256 (the same files Report-Engine pins), the woff2 sha256, the licence, and every printable code point's advance width. |
+| `published.lock.json` | The sha256 of each published `(id, version)`'s canonical JSON. |
+| `fonts/` | DM Serif Display Regular, Public Sans Regular and Bold (woff2, for Rello's preview), with their SIL OFL licences. |
+| `vectors/fill.json`, `vectors/sanitize.json`, `vectors/fit.json` | The rules as cases with expected answers. A port passes them all. |
+| `src/` | The TypeScript (it runs in Node, a bundler or a browser: no `node:` import, no global but `JSON`). |
+
+## The API
+
+```ts
+import {
+  loadCatalogue, entry, entrySha256,          // the data, checked: every rule below, and every entry against the lock
+  checkWords, sanitize, fillWords, countChars, // the agent's words (§4.3)
+  fitText, layoutPoints,                       // sizes and rects for drawing
+  validateEntry, lockProblems, contrastRatio,  // the rules themselves
+} from "@rello-platform/postcard-designs";
+
+const a = entry("A", 1);                         // null when this catalogue has no such (id, version)
+const pin = { designId: "A", designVersion: 1, entrySha256: entrySha256(a!) };
+const r = checkWords(a!, "headline", text);      // { ok, text (sanitised), problems: [{ code, detail, message }] }
+const filled = fillWords(r.text, { firstName: "Testfirst", street: "1482 E Sample Ridge Dr", zip: "84121" });
+const fit = fitText(layoutPoints(a!).front.find((l) => l.id === "headline")!, filled); // { fits, pt, lines }
+```
+
+`loadCatalogue()` throws `CatalogueError` if any rule fails. The package's own tests make that impossible for a released
+tag. Every function hands out copies, so a caller cannot change the catalogue.
+
+## The design system
+
+All numbers are points. Every rect is placed on the trim, with its origin at the trim's top-left and y growing downward.
+
+A layer with `bleed: true` keeps its rect on the trim. Each edge that lies on the trim edge is pushed out to the bleed edge
+when drawn (`layoutPoints` gives the `drawRect`).
+
+**Six layer types, and nothing else**:
+
+| Type | What it draws |
+|---|---|
+| `fill` | a colour |
+| `photo` | the agent's photo, cover-cropped |
+| `fade` | black from 0.55 at its `edge` down to 0 |
+| `text` | a slot: `headline`, `note`, `credit` or `legal` |
+| `qr` | the code on a white tile, with a caption |
+| `sender` | the agent's name and brokerage, or the contact lines |
+
+Layers draw in list order. **A new design is a new entry, never new code.**
+
+Colours are `#RRGGBB`, or `@bg` / `@ink` / `@accent` from the colour set the agent picked.
+
+What every entry must meet (`validateEntry`, run by `loadCatalogue`):
+
+1. **The schema.** Every key is known. A headline and a note need `maxChars`. A QR layer needs its rect. `defaults` holds
+   farm and sphere words. A photo entry has one photo layer and one 6 pt credit line; a photo-less entry has neither.
+2. **Fades.** Words over a photo sit over a fade, drawn after the photo, that covers the words.
+3. **Size.** No printed text below 6 pt, the credit, legal lines and QR caption included. Sizes sit on a 0.5 pt grid.
+4. **The QR code.** It is square and at least 0.9 in. Its quiet zone is 4 of the largest modules (the side over 21).
+   It sits on white, inside the safe inset, and nothing is drawn over it.
+5. **Placement.** Every non-bleed layer is inside the safe inset. Every bleed layer is on the trim. Nothing on the message
+   side touches Stannp's address and indicia box.
+6. **Contrast.** Each colour set's ink against its background is at least 4.5:1. So is every text colour against each
+   solid colour it can land on: a fill, a photo's fallback colour (the photo may be left out), or the white card stock.
+7. **Default words.** Each entry's default words pass the word rules and fit their slots.
+
+**v1 rulings (KA 1300, 2026-12-18):**
+- **D-4:** the photo credit prints as one 6 pt line on the message side.
+- **D-5:** A-C have `photoSlot.mode: "required"`; D has `"none"`. With no photo key, only D can be chosen.
+- **D-6:** a mailing with no design prints today's card. A's default words are today's words. There is no
+  neighbourhood-drawing fallback.
+
+### Words
+
+There are two fields: `headline` (60 characters) and `note` (320). A character is a Unicode code point after NFC, and a
+fill counts as typed.
+
+**Sanitising.** NFC, then the following, all done with the code-point ranges in `tokens.words`, so a port reads the same
+data:
+- every whitespace character becomes one space;
+- controls, zero-width characters, bidi controls, the BOM and the soft hyphen are removed;
+- `<`, `>` and `&` are kept as text.
+
+**Refused at save:**
+- an empty field;
+- too many characters;
+- an unknown `{...}`;
+- a character the slot's font cannot print (named);
+- lender words (Report-Engine's `LENDER_VOCABULARY`, matched on the sanitised text with ASCII letters lower-cased).
+
+Nothing else is checked (D-7).
+
+**Fills.** `{first name}` (24 characters at most), `{street}` (48) and `{zip}` (5 digits). A fill with no value drops
+out, with its joining space and a comma that only served it. This is the mockup's rule, plus one addition: a comma left at
+the very start is removed. `vectors/fill.json` states the rule in full.
+
+**Fitting.** Sizes step down 0.5 pt from `maxPt` to `minPt`, with greedy line breaks. Width is the sum of advance widths
+with no kerning (ReportLab doesn't kern). `vectors/fit.json` states it in full; its expectations were computed by an
+independent Python reference.
+
+## Versioning: published entries are immutable
+
+1. **A published `(id, version)` never changes and is never removed.**
+   - A change is a new entry with the next version.
+   - An old version may be set `selectable: false` only in a release that adds its successor. That hides it from the picker
+     and changes nothing else.
+   - `published.lock.json` enforces this. Test (2) fails if an entry differs from its lock line or a line has no entry.
+     It also fails if a lock line at any `v*` tag was changed or dropped since.
+2. **An approved mailing pins `{designId, designVersion, entrySha256}`.** Every card of that approval is drawn from
+   exactly that entry.
+3. **Package version:** a release that adds entries or versions is a minor bump. A breaking API change is a major bump.
+   Each release tag is `vX.Y.Z` and matches `package.json`.
+
+## Releasing: receiver before caller, every time
+
+1. Merge the PR (main is PR-only). Tag `vX.Y.Z` on the merge commit and push the tag. The pre-push hook's tag-dist-gate
+   refuses a stale `dist/`.
+2. **Report-Engine vendors the tag and deploys** (the re-vendor steps below). Wait for its deploy to be live.
+3. **Rello bumps its pin** to `github:rello-platform/postcard-designs#vX.Y.Z`. Then run
+   `npx rello-scripts check-lockfile-ssh --fix`. The lockfile must say `git+https`.
+
+Rello can then offer only versions Report-Engine already holds, and Report-Engine never drops one. If the order is broken,
+Report-Engine answers `422 design_unknown` to the proof, before anything is approved (spec §4.1 rule 4).
+
+### Re-vendoring into Report-Engine
+
+This is the same pattern as `app/brand/brand.meta.json`, which comes from `@rello-platform/slugs` through
+`scripts/vendor_platform_brand.py`. The vendoring script itself lands in U-3.
+
+1. Fetch the tag: `git fetch --tags` in a clone of this repo, then `git rev-parse vX.Y.Z^{commit}` for the tag commit.
+2. Copy these files byte for byte from the tag into Report-Engine's vendored folder:
+   `catalogue/tokens.v1.json`, `catalogue/designs.json`, `catalogue/fonts.v1.json`, `published.lock.json` and
+   `vectors/*.json`.
+3. Write the manifest: `{ tag, tagCommit, files: { <path>: <sha256> } }`.
+4. Report-Engine's freshness test re-hashes the vendored files against the manifest. It also checks that each TTF it pins
+   has the `sourceSha256` in `fonts.v1.json`, so the preview's woff2 and the print's TTF are the same font.
+5. Run Report-Engine's port tests against the vectors (fill, sanitise, fit, and each entry's sha256 by
+   `json.dumps(entry, sort_keys=True, separators=(",", ":"), ensure_ascii=False)`), then deploy.
+
+## Fonts
+
+Each face is the exact file Report-Engine pins (`app/templates/base.py` @ `ba93a25ab`), checked by sha256 before
+conversion. `scripts/build-fonts.py` turns each into woff2. It is reproducible: two runs give the same bytes. It needs
+`fonttools` and `brotli`, and only a maintainer runs it, when a font changes.
+
+| Face | Source (pinned commit) | Source sha256 |
+|---|---|---|
+| DM Serif Display Regular | `google/fonts@e634b72c…/ofl/dmserifdisplay/DMSerifDisplay-Regular.ttf` | `8cc36435…5ab616` |
+| Public Sans Regular | `uswds/public-sans@e40fcf56…/fonts/ttf/PublicSans-Regular.ttf` | `b577e9bc…d88379` |
+| Public Sans Bold | `uswds/public-sans@e40fcf56…/fonts/ttf/PublicSans-Bold.ttf` | `bddd96a0…b863a6` |
+
+Full URLs and hashes are in `catalogue/fonts.v1.json`. The licences, SIL Open Font License 1.1, are
+`fonts/OFL-DMSerifDisplay.txt` (from `google/fonts@e634b72c…/ofl/dmserifdisplay/OFL.txt`) and `fonts/OFL-PublicSans.md`
+(Report-Engine's `app/fonts/licenses/PublicSans-LICENSE.md`).
+
+## Working on it
+
+```sh
+npm ci                 # also wires .husky (npm run hooks if it did not)
+npm test               # tsc of the tests, vitest (the spec's tests 1-9 and more), and the packed-tarball consumer test
+npm run lint
+npm run emit           # after editing any JSON: re-emit canonically, regenerate src/generated/data.ts,
+                       # and publish (add the lock line of) any new entry; refuses if a published entry changed
+```
+
+- **Adding a design or a version:** append the entry to `catalogue/designs.json`, run `npm run emit`, then `npm test`.
+- **The pre-push hook** runs tsc, the compile, a check that `dist/` matches it, eslint and `npm test`. It never takes
+  `--no-verify`.
+- **No GitHub Actions workflow** exists here and none may be added.
+- **Test data is synthetic only:** "Testfirst" and "Sample Ridge Dr", never a real person, photographer or customer.
+
+## Licence
+
+The code and data are UNLICENSED (see `LICENSE`). The fonts are under the SIL Open Font License 1.1 (see `fonts/`).

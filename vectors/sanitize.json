@@ -1,0 +1,555 @@
+{
+  "about": "sanitize(text) -> out: NFC is applied last; first every code point in tokens.words.whitespace becomes a space, then every code point in tokens.words.removed is removed, then runs of spaces collapse to one and the ends are trimmed, then NFC. checkWords(entry, field, text): sanitises, then lists problems in this order: empty (alone); too_long ('<count>/<max>', countChars of the sanitised text); unknown_fill (each {...} that is not a fill, in order, once each; the detail is the sanitised token); cannot_print (each code point the slot's font lacks, in order, once each); lender_words (each tokens.words.lenderPhrases entry found, in list order).",
+  "checkWords": [
+    {
+      "entry": "A",
+      "field": "headline",
+      "in": "Your home has its own page.",
+      "name": "the default headline passes",
+      "ok": true,
+      "out": "Your home has its own page.",
+      "problems": []
+    },
+    {
+      "entry": "A",
+      "field": "headline",
+      "in": "Your\nhome​ has its own page.",
+      "name": "sanitised words are returned",
+      "ok": true,
+      "out": "Your home has its own page.",
+      "problems": []
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "Tom & Jerry <3 your street",
+      "name": "< > & are kept",
+      "ok": true,
+      "out": "Tom & Jerry <3 your street",
+      "problems": []
+    },
+    {
+      "entry": "A",
+      "field": "headline",
+      "in": "",
+      "name": "an empty headline is refused",
+      "ok": false,
+      "problems": [
+        {
+          "code": "empty",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "entry": "A",
+      "field": "headline",
+      "in": " ​\n ",
+      "name": "a headline of only spaces and invisibles is refused as empty",
+      "ok": false,
+      "problems": [
+        {
+          "code": "empty",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "entry": "D",
+      "field": "note",
+      "in": "",
+      "name": "an empty note is refused",
+      "ok": false,
+      "problems": [
+        {
+          "code": "empty",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "entry": "A",
+      "field": "headline",
+      "in": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "name": "60 characters is the headline limit",
+      "ok": true,
+      "out": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "problems": []
+    },
+    {
+      "entry": "A",
+      "field": "headline",
+      "in": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "name": "61 characters is refused",
+      "ok": false,
+      "problems": [
+        {
+          "code": "too_long",
+          "detail": "61/60"
+        }
+      ]
+    },
+    {
+      "entry": "B",
+      "field": "note",
+      "in": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "name": "320 characters is the note limit",
+      "ok": true,
+      "out": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "problems": []
+    },
+    {
+      "entry": "B",
+      "field": "note",
+      "in": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "name": "321 characters is refused",
+      "ok": false,
+      "problems": [
+        {
+          "code": "too_long",
+          "detail": "321/320"
+        }
+      ]
+    },
+    {
+      "entry": "A",
+      "field": "headline",
+      "in": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "name": "characters are counted after NFC, as code points",
+      "ok": true,
+      "out": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "problems": []
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "Hi 🏠",
+      "name": "an emoji counts as one character (one code point)",
+      "ok": false,
+      "problems": [
+        {
+          "code": "cannot_print",
+          "detail": "🏠"
+        }
+      ]
+    },
+    {
+      "entry": "A",
+      "field": "headline",
+      "in": "Your home at {street} has its own page, {first name}!",
+      "name": "a fill counts as typed",
+      "ok": true,
+      "out": "Your home at {street} has its own page, {first name}!",
+      "problems": []
+    },
+    {
+      "entry": "A",
+      "field": "headline",
+      "in": "Hi {name}",
+      "name": "an unknown fill is refused",
+      "ok": false,
+      "problems": [
+        {
+          "code": "unknown_fill",
+          "detail": "{name}"
+        }
+      ]
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "Hi {First Name}",
+      "name": "fills are case-sensitive",
+      "ok": false,
+      "problems": [
+        {
+          "code": "unknown_fill",
+          "detail": "{First Name}"
+        }
+      ]
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "Hi {}",
+      "name": "an empty pair of braces is an unknown fill",
+      "ok": false,
+      "problems": [
+        {
+          "code": "unknown_fill",
+          "detail": "{}"
+        }
+      ]
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "Hi {first  name}",
+      "name": "a fill typed with a doubled space is the fill once sanitised",
+      "ok": true,
+      "out": "Hi {first name}",
+      "problems": []
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "Hi { there",
+      "name": "a lone brace is text",
+      "ok": true,
+      "out": "Hi { there",
+      "problems": []
+    },
+    {
+      "entry": "A",
+      "field": "headline",
+      "in": "Sold ✨",
+      "name": "a character the fonts cannot draw is refused, named",
+      "ok": false,
+      "problems": [
+        {
+          "code": "cannot_print",
+          "detail": "✨"
+        }
+      ]
+    },
+    {
+      "entry": "D",
+      "field": "note",
+      "in": "家",
+      "name": "CJK is refused",
+      "ok": false,
+      "problems": [
+        {
+          "code": "cannot_print",
+          "detail": "家"
+        }
+      ]
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "✨ and ✨ and 家",
+      "name": "each character named once, in order",
+      "ok": false,
+      "problems": [
+        {
+          "code": "cannot_print",
+          "detail": "✨"
+        },
+        {
+          "code": "cannot_print",
+          "detail": "家"
+        }
+      ]
+    },
+    {
+      "entry": "A",
+      "field": "headline",
+      "in": "Señor Müller",
+      "name": "Latin-1 letters print",
+      "ok": true,
+      "out": "Señor Müller",
+      "problems": []
+    },
+    {
+      "entry": "A",
+      "field": "headline",
+      "in": "“Home” — it’s yours… €",
+      "name": "curly quotes, dashes, ellipsis and the euro print",
+      "ok": true,
+      "out": "“Home” — it’s yours… €",
+      "problems": []
+    },
+    {
+      "entry": "A",
+      "field": "headline",
+      "in": "Ĝ",
+      "name": "a letter the note's font has and the headline's lacks: refused in the headline",
+      "ok": false,
+      "problems": [
+        {
+          "code": "cannot_print",
+          "detail": "Ĝ"
+        }
+      ]
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "Ĝ",
+      "name": "the same letter prints in the note",
+      "ok": true,
+      "out": "Ĝ",
+      "problems": []
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "nmlſ",
+      "name": "long s cannot print",
+      "ok": false,
+      "problems": [
+        {
+          "code": "cannot_print",
+          "detail": "ſ"
+        },
+        {
+          "code": "lender_words",
+          "detail": "nmls"
+        }
+      ]
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "NMLS #12345",
+      "name": "lender words: nmls in any case",
+      "ok": false,
+      "problems": [
+        {
+          "code": "lender_words",
+          "detail": "nmls"
+        }
+      ]
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "mynmls",
+      "name": "lender words: nmls inside a word",
+      "ok": false,
+      "problems": [
+        {
+          "code": "lender_words",
+          "detail": "nmls"
+        }
+      ]
+    },
+    {
+      "entry": "A",
+      "field": "headline",
+      "in": "Your local lender",
+      "name": "lender words: local lender",
+      "ok": false,
+      "problems": [
+        {
+          "code": "lender_words",
+          "detail": "local lender"
+        }
+      ]
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "Your Loan\nOfficer",
+      "name": "lender words across a newline",
+      "ok": false,
+      "problems": [
+        {
+          "code": "lender_words",
+          "detail": "loan officer"
+        }
+      ]
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "loan    officer",
+      "name": "lender words across a run of spaces",
+      "ok": false,
+      "problems": [
+        {
+          "code": "lender_words",
+          "detail": "loan officer"
+        }
+      ]
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "A Commitment To Lend",
+      "name": "lender words: commitment to lend",
+      "ok": false,
+      "problems": [
+        {
+          "code": "lender_words",
+          "detail": "commitment to lend"
+        }
+      ]
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "loan​ officer",
+      "name": "lender words hidden by a zero-width space are still found",
+      "ok": false,
+      "problems": [
+        {
+          "code": "lender_words",
+          "detail": "loan officer"
+        }
+      ]
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "a loan offer",
+      "name": "lender: a near miss passes",
+      "ok": true,
+      "out": "a loan offer",
+      "problems": []
+    },
+    {
+      "entry": "A",
+      "field": "headline",
+      "in": "Hi {name} ✨ local lenderxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "name": "several problems are all listed, in order",
+      "ok": false,
+      "problems": [
+        {
+          "code": "too_long",
+          "detail": "64/60"
+        },
+        {
+          "code": "unknown_fill",
+          "detail": "{name}"
+        },
+        {
+          "code": "cannot_print",
+          "detail": "✨"
+        },
+        {
+          "code": "lender_words",
+          "detail": "local lender"
+        }
+      ]
+    }
+  ],
+  "sanitize": [
+    {
+      "in": "Your\u0007 home",
+      "name": "a control character is removed",
+      "out": "Your home"
+    },
+    {
+      "in": "Your\n\thome",
+      "name": "newline and tab become one space",
+      "out": "Your home"
+    },
+    {
+      "in": "Your\r\nhome",
+      "name": "carriage return and newline become one space",
+      "out": "Your home"
+    },
+    {
+      "in": "Your    home",
+      "name": "a run of spaces becomes one",
+      "out": "Your home"
+    },
+    {
+      "in": "  Your home  ",
+      "name": "leading and trailing space is trimmed",
+      "out": "Your home"
+    },
+    {
+      "in": "Your home",
+      "name": "a no-break space becomes a space",
+      "out": "Your home"
+    },
+    {
+      "in": "Your　home",
+      "name": "an ideographic space becomes a space",
+      "out": "Your home"
+    },
+    {
+      "in": "Your home",
+      "name": "a line separator becomes a space",
+      "out": "Your home"
+    },
+    {
+      "in": "Yourhome",
+      "name": "next line (U+0085) becomes a space",
+      "out": "Your home"
+    },
+    {
+      "in": "Your ‮home",
+      "name": "a bidi override is removed",
+      "out": "Your home"
+    },
+    {
+      "in": "Your‬ home",
+      "name": "a bidi embedding pop is removed",
+      "out": "Your home"
+    },
+    {
+      "in": "Your‎ home",
+      "name": "a left-to-right mark is removed",
+      "out": "Your home"
+    },
+    {
+      "in": "Your​ home",
+      "name": "a zero-width space is removed",
+      "out": "Your home"
+    },
+    {
+      "in": "Ho‍me",
+      "name": "a zero-width joiner inside a word is removed",
+      "out": "Home"
+    },
+    {
+      "in": "Ho⁠me",
+      "name": "a word joiner is removed",
+      "out": "Home"
+    },
+    {
+      "in": "﻿Your home",
+      "name": "a byte-order mark is removed",
+      "out": "Your home"
+    },
+    {
+      "in": "Home­owner",
+      "name": "a soft hyphen is removed",
+      "out": "Homeowner"
+    },
+    {
+      "in": "Your ​ home",
+      "name": "a removed character between spaces leaves one space",
+      "out": "Your home"
+    },
+    {
+      "in": "Yourhome",
+      "name": "C1 control removed",
+      "out": "Yourhome"
+    },
+    {
+      "in": "Yourhome",
+      "name": "DEL removed",
+      "out": "Yourhome"
+    },
+    {
+      "in": "Café open",
+      "name": "decomposed accent is composed (NFC)",
+      "out": "Café open"
+    },
+    {
+      "in": "Cafe​́",
+      "name": "removing a zero-width character lets NFC compose",
+      "out": "Café"
+    },
+    {
+      "in": "Tom & Jerry <3 > 2",
+      "name": "< > & are kept as text",
+      "out": "Tom & Jerry <3 > 2"
+    },
+    {
+      "in": "",
+      "name": "empty stays empty",
+      "out": ""
+    },
+    {
+      "in": "​﻿ \n",
+      "name": "only invisible characters becomes empty",
+      "out": ""
+    }
+  ]
+}

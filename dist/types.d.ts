@@ -1,0 +1,212 @@
+/**
+ * Types for the postcard design catalogue (RE-36 §4.1).
+ *
+ * Units are PDF points (1/72 in). Every rect is placed on the TRIM (9 x 6 in = 648 x 432 pt), origin at the trim's
+ * top-left corner, y growing downward. A layer with `bleed: true` has each edge that lies on the trim edge extended out to
+ * the bleed edge when drawn (tokens.geometry.bleed); its rect itself stays inside the trim.
+ */
+/** "#RRGGBB" (upper-case hex), or a reference to the chosen colour set: "@bg", "@ink", "@accent". */
+export type Colour = string;
+export interface Rect {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+}
+export type FontKey = "display" | "text" | "textBold";
+export interface FillLayer {
+    type: "fill";
+    id: string;
+    rect: Rect;
+    colour: Colour;
+    bleed: boolean;
+    radius?: number;
+}
+export interface PhotoLayer {
+    type: "photo";
+    id: string;
+    rect: Rect;
+    bleed: boolean;
+}
+/** Black (tokens.fade.colour), alpha tokens.fade.maxAlpha at `edge`, falling linearly to 0 at the opposite edge. */
+export interface FadeLayer {
+    type: "fade";
+    id: string;
+    rect: Rect;
+    edge: "top" | "bottom";
+    bleed: boolean;
+}
+export type TextSlotName = "headline" | "note" | "credit" | "legal";
+interface SizedText {
+    rect: Rect;
+    font: FontKey;
+    colour: Colour;
+    /** Largest size tried, in pt; sizes step down by 0.5 pt to minPt. Both are multiples of 0.5. */
+    maxPt: number;
+    minPt: number;
+    /** Line advance as a multiple of the size. */
+    lineHeight: number;
+    maxLines: number;
+}
+export interface TextLayer extends SizedText {
+    type: "text";
+    id: string;
+    slot: TextSlotName;
+    /** headline and note only: the agent's words, counted by countChars as typed (a fill token counts as typed). */
+    maxChars?: number;
+    /** credit only: the words drawn, with {photographer} replaced by the photographer's name. */
+    template?: string;
+}
+export interface QrLayer {
+    type: "qr";
+    id: string;
+    /** The code's modules (a square). */
+    rect: Rect;
+    /** The white tile behind the code: the code plus its quiet zone on every side, plus the caption band below. */
+    tile: {
+        rect: Rect;
+        colour: Colour;
+        radius: number;
+    };
+    caption: {
+        text: string;
+        rect: Rect;
+        font: FontKey;
+        pt: number;
+        colour: Colour;
+    };
+}
+/** The agent's identity: "nameAndBrokerage" ("{name} · {brokerage}") on the picture side, "contact" (that, then the phone) on the message side. */
+export interface SenderLayer extends SizedText {
+    type: "sender";
+    id: string;
+    content: "nameAndBrokerage" | "contact";
+}
+export type Layer = FillLayer | PhotoLayer | FadeLayer | TextLayer | QrLayer | SenderLayer;
+export type LayerType = Layer["type"];
+export interface ColourSet {
+    id: string;
+    name: string;
+    bg: string;
+    ink: string;
+    accent: string;
+}
+export type PhotoSlot = {
+    mode: "none";
+} | {
+    mode: "required" | "optional";
+    fallbackColour: Colour;
+    minEffectivePpi: number;
+};
+export interface Words {
+    headline: string;
+    note: string;
+}
+export interface DesignEntry {
+    id: string;
+    key: string;
+    name: string;
+    version: number;
+    selectable: boolean;
+    description: string;
+    photoSlot: PhotoSlot;
+    colourSets: ColourSet[];
+    front: {
+        layers: Layer[];
+    };
+    back: {
+        layers: Layer[];
+    };
+    defaults: {
+        farm: Words;
+        sphere: Words;
+    };
+}
+export interface Tokens {
+    cardTokens: number;
+    units: "pt";
+    geometry: {
+        trimW: number;
+        trimH: number;
+        bleed: number;
+        safeInset: number;
+        textMargin: number;
+    };
+    type: {
+        minPt: number;
+    };
+    fade: {
+        colour: string;
+        maxAlpha: number;
+    };
+    contrast: {
+        minRatio: number;
+        cardStock: string;
+    };
+    qr: {
+        minIn: number;
+        quietZoneModules: number;
+        fewestModules: number;
+        tileColour: string;
+    };
+    noArtZones: {
+        back: Array<{
+            name: string;
+            rect: Rect;
+            source: string;
+        }>;
+    };
+    words: {
+        /** Code-point ranges [lo, hi] that sanitising turns into one space (runs collapse). */
+        whitespace: Array<[number, number]>;
+        /** Code-point ranges [lo, hi] that sanitising removes (after whitespace is mapped). */
+        removed: Array<[number, number]>;
+        /** Refused in an agent's words, matched in the sanitised text with ASCII letters folded to lower case and ſ (U+017F) to s (NFC has already turned the Kelvin sign into K). */
+        lenderPhrases: string[];
+        lenderSource: string;
+        fills: Array<{
+            token: string;
+            key: FillKey;
+            maxChars: number;
+            pattern?: string;
+        }>;
+    };
+}
+export type FillKey = "firstName" | "street" | "zip";
+export type FillValues = Partial<Record<FillKey, string | null | undefined>>;
+export interface FontFace {
+    family: string;
+    weight: number;
+    reportEngineName: string;
+    sourceUrl: string;
+    sourceSha256: string;
+    woff2: string;
+    woff2Sha256: string;
+    licence: string;
+    unitsPerEm: number;
+    /** Code point (decimal string) → advance width in font units. Only these code points can be printed. */
+    advances: Record<string, number>;
+}
+export interface Fonts {
+    fontsVersion: number;
+    fonts: Record<FontKey, FontFace>;
+}
+export interface PublishedLock {
+    lockVersion: number;
+    /** "<id>@<version>" → sha256 (hex) of the entry's canonical JSON. */
+    entries: Record<string, string>;
+}
+export interface Catalogue {
+    tokens: Tokens;
+    fonts: Fonts;
+    designs: DesignEntry[];
+    lock: PublishedLock;
+}
+export interface Problem {
+    code: string;
+    /** Where: "A@1 front headline", "tokens", … */
+    where: string;
+    message: string;
+}
+export {};
+//# sourceMappingURL=types.d.ts.map

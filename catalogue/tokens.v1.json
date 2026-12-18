@@ -1,0 +1,141 @@
+{
+  "cardTokens": 1,
+  "contrast": {
+    "cardStock": "#FFFFFF",
+    "minRatio": 4.5
+  },
+  "fade": {
+    "colour": "#000000",
+    "maxAlpha": 0.55
+  },
+  "geometry": {
+    "bleed": 8.64,
+    "safeInset": 9,
+    "textMargin": 18,
+    "trimH": 432,
+    "trimW": 648
+  },
+  "noArtZones": {
+    "back": [
+      {
+        "name": "stannpAddressAndIndicia",
+        "rect": {
+          "h": 202.32,
+          "w": 288.72,
+          "x": 359.28,
+          "y": 229.68
+        },
+        "source": "Stannp 6x9 Postcard Design Guide: address box 4.13 x 2.93 in (bleed included) from the file's right and bottom edges; Stannp prints the indicia inside it and publishes no separate indicia zone. Copied from Report-Engine tests/stannp_6x9_fixture.py and app/templates/farm_postcard.py:23-27 @ ba93a25ab. Rect on the trim; the zone continues into the bleed."
+      }
+    ]
+  },
+  "qr": {
+    "fewestModules": 21,
+    "minIn": 0.9,
+    "quietZoneModules": 4,
+    "tileColour": "#FFFFFF"
+  },
+  "type": {
+    "minPt": 6
+  },
+  "units": "pt",
+  "words": {
+    "fills": [
+      {
+        "key": "firstName",
+        "maxChars": 24,
+        "token": "{first name}"
+      },
+      {
+        "key": "street",
+        "maxChars": 48,
+        "token": "{street}"
+      },
+      {
+        "key": "zip",
+        "maxChars": 5,
+        "pattern": "^[0-9]{5}$",
+        "token": "{zip}"
+      }
+    ],
+    "lenderPhrases": [
+      "nmls",
+      "commitment to lend",
+      "local lender",
+      "loan officer"
+    ],
+    "lenderSource": "Report-Engine app/templates/farm_mailers.py:136-139 @ ba93a25ab, LENDER_VOCABULARY (nmls|commitment\\s+to\\s+lend|local\\s+lender|loan\\s+officer, IGNORECASE). Matched here on sanitised text, where every whitespace run is one space.",
+    "removed": [
+      [
+        0,
+        31
+      ],
+      [
+        127,
+        159
+      ],
+      [
+        173,
+        173
+      ],
+      [
+        8203,
+        8207
+      ],
+      [
+        8234,
+        8238
+      ],
+      [
+        8288,
+        8292
+      ],
+      [
+        65279,
+        65279
+      ]
+    ],
+    "whitespace": [
+      [
+        9,
+        13
+      ],
+      [
+        32,
+        32
+      ],
+      [
+        133,
+        133
+      ],
+      [
+        160,
+        160
+      ],
+      [
+        5760,
+        5760
+      ],
+      [
+        8192,
+        8202
+      ],
+      [
+        8232,
+        8233
+      ],
+      [
+        8239,
+        8239
+      ],
+      [
+        8287,
+        8287
+      ],
+      [
+        12288,
+        12288
+      ]
+    ]
+  }
+}
