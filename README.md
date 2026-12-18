@@ -86,8 +86,10 @@ What every entry must meet (`validateEntry`, run by `loadCatalogue`):
 **v1 rulings (KA 1300, 2026-12-18):**
 - **D-4:** the photo credit prints as one 6 pt line on the message side.
 - **D-5:** A-C have `photoSlot.mode: "required"`; D has `"none"`. With no photo key, only D can be chosen.
-- **D-6:** a mailing with no design prints today's card. A's default words are today's words. There is no
-  neighbourhood-drawing fallback.
+- **D-6:** a mailing with no design prints today's card. There is no neighbourhood-drawing fallback. The default words
+  are today's, reworded so every fill drops out whole (KA 1300, 12:56Z): the farm note says "your {street} home", not
+  "your home at {street}", so a missing street reads "your home". `vectors/fill.json` asserts each default with all
+  fills present, each missing alone, and all missing.
 
 ### Words
 

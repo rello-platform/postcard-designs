@@ -36,17 +36,17 @@
       "expect": {
         "fits": true,
         "lines": [
-          "Hi Testfirstabcdefghijklmno, your home",
-          "at 14820 W Sample Ridge Mountain",
-          "View Dr Unit 12000 has its own free",
-          "page: its value, your tax bill and the",
-          "84121 market. Scan the front to see it."
+          "Hi Testfirstabcdefghijklmno, your 14820",
+          "W Sample Ridge Mountain View Dr Unit",
+          "12000 home has its own free page: its",
+          "value, your tax bill and the 84121 market.",
+          "Scan the front to see it."
         ],
         "pt": 15
       },
       "layer": "note",
       "name": "A farm default note, longest fills",
-      "text": "Hi Testfirstabcdefghijklmno, your home at 14820 W Sample Ridge Mountain View Dr Unit 12000 has its own free page: its value, your tax bill and the 84121 market. Scan the front to see it.",
+      "text": "Hi Testfirstabcdefghijklmno, your 14820 W Sample Ridge Mountain View Dr Unit 12000 home has its own free page: its value, your tax bill and the 84121 market. Scan the front to see it.",
       "version": 1
     },
     {
@@ -194,17 +194,17 @@
       "expect": {
         "fits": true,
         "lines": [
-          "Hi Testfirstabcdefghijklmno, your home",
-          "at 14820 W Sample Ridge Mountain",
-          "View Dr Unit 12000 has its own free",
-          "page: its value, your tax bill and the",
-          "84121 market. Scan the front to see it."
+          "Hi Testfirstabcdefghijklmno, your 14820",
+          "W Sample Ridge Mountain View Dr Unit",
+          "12000 home has its own free page: its",
+          "value, your tax bill and the 84121 market.",
+          "Scan the front to see it."
         ],
         "pt": 15
       },
       "layer": "note",
       "name": "B farm default note, longest fills",
-      "text": "Hi Testfirstabcdefghijklmno, your home at 14820 W Sample Ridge Mountain View Dr Unit 12000 has its own free page: its value, your tax bill and the 84121 market. Scan the front to see it.",
+      "text": "Hi Testfirstabcdefghijklmno, your 14820 W Sample Ridge Mountain View Dr Unit 12000 home has its own free page: its value, your tax bill and the 84121 market. Scan the front to see it.",
       "version": 1
     },
     {
@@ -348,17 +348,17 @@
       "expect": {
         "fits": true,
         "lines": [
-          "Hi Testfirstabcdefghijklmno, your home",
-          "at 14820 W Sample Ridge Mountain",
-          "View Dr Unit 12000 has its own free",
-          "page: its value, your tax bill and the",
-          "84121 market. Scan the front to see it."
+          "Hi Testfirstabcdefghijklmno, your 14820",
+          "W Sample Ridge Mountain View Dr Unit",
+          "12000 home has its own free page: its",
+          "value, your tax bill and the 84121 market.",
+          "Scan the front to see it."
         ],
         "pt": 15
       },
       "layer": "note",
       "name": "C farm default note, longest fills",
-      "text": "Hi Testfirstabcdefghijklmno, your home at 14820 W Sample Ridge Mountain View Dr Unit 12000 has its own free page: its value, your tax bill and the 84121 market. Scan the front to see it.",
+      "text": "Hi Testfirstabcdefghijklmno, your 14820 W Sample Ridge Mountain View Dr Unit 12000 home has its own free page: its value, your tax bill and the 84121 market. Scan the front to see it.",
       "version": 1
     },
     {
@@ -509,17 +509,17 @@
       "expect": {
         "fits": true,
         "lines": [
-          "Hi Testfirstabcdefghijklmno, your home",
-          "at 14820 W Sample Ridge Mountain",
-          "View Dr Unit 12000 has its own free",
-          "page: its value, your tax bill and the",
-          "84121 market. Scan the front to see it."
+          "Hi Testfirstabcdefghijklmno, your 14820",
+          "W Sample Ridge Mountain View Dr Unit",
+          "12000 home has its own free page: its",
+          "value, your tax bill and the 84121 market.",
+          "Scan the front to see it."
         ],
         "pt": 15
       },
       "layer": "note",
       "name": "D farm default note, longest fills",
-      "text": "Hi Testfirstabcdefghijklmno, your home at 14820 W Sample Ridge Mountain View Dr Unit 12000 has its own free page: its value, your tax bill and the 84121 market. Scan the front to see it.",
+      "text": "Hi Testfirstabcdefghijklmno, your 14820 W Sample Ridge Mountain View Dr Unit 12000 home has its own free page: its value, your tax bill and the 84121 market. Scan the front to see it.",
       "version": 1
     },
     {

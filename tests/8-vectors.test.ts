@@ -56,6 +56,25 @@ describe("(8) vectors", () => {
       });
   });
 
+  it("every entry's default words have a vector for all fills present, each missing alone, and all missing (KA 1300 12:56Z)", () => {
+    const combos = [["firstName", "street", "zip"], ["street", "zip"], ["firstName", "zip"], ["firstName", "street"], []].map((k) => k.join(","));
+    let n = 0;
+    for (const e of loadCatalogue().designs)
+      for (const kind of ["farm", "sphere"] as const)
+        for (const field of ["headline", "note"] as const) {
+          const text = e.defaults[kind][field];
+          const have = fill.filter((c) => c.text === text).map((c) => Object.keys(c.values).sort().join(","));
+          for (const want of combos) expect(have, `${e.id} ${kind} ${field}: values {${want}}`).toContain(want);
+          for (const c of fill.filter((x) => x.text === text)) {
+            // A correct sentence: no token left, no empty slot ("at has"), no stray spacing or leading punctuation.
+            expect(c.out, c.name).not.toMatch(/[{}]| {2}| [,.!?;:]|^[,;:]| at has /);
+            expect(c.out, c.name).toMatch(/^[A-Z].*[.?!]$/);
+            n++;
+          }
+        }
+    expect(n).toBeGreaterThanOrEqual(4 * 4 * 5);
+  });
+
   it("countChars counts code points after NFC", () => {
     expect(countChars("e\u0301")).toBe(1);
     expect(countChars("\u{1F3E0}")).toBe(1);
