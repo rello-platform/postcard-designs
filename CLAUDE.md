@@ -60,7 +60,7 @@ tarball, installs it fresh, and loads it through ESM, `require`, tsx, the export
 `tests/catalogue.test.ts` covers the API, the rulings (HA-3756 among them), the fonts and sha256.
 
 **Vectors come from an independent Python reference**, not from the TypeScript. AUDIT 132's is now
-`/Volumes/Agents/archive/home-insight/a5-1316m/ref_port.py` (`python3 -I ref_port.py <repo> verify|gen|prop|unicode`): it must
+`/Volumes/Agents/archive/home-insight/a1-1450/ref/ref_port.py` (1450's copy of a5-1316m's, with the greeting rule; its `regen.sh` and `seeds.sh` sit beside it) (`python3 -I ref_port.py <repo> verify|gen|prop|unicode`): it must
 reproduce every existing vector before it writes new ones. Its `prop` mode runs the same generated cases as
 `tests/12-drop-rule.test.ts` and prints the SHA-256 that test pins: change the drop rule in both ports, then re-pin.
 

@@ -180,7 +180,14 @@ the comma goes ("Your address: {street}, Salt Lake City" with no street gives "Y
 nothing follows the comma, the space goes too); a comma
 between two details is a list separator and goes with whichever is missing ("Call {agent name}, {brokerage}, at
 801-555-0123." with no name gives "Call West Co., at 801-555-0123."). A greeting keeps its comma ("Hi {first name}, your
-home" gives "Hi, your home"), and so does "Visit {street}, Salt Lake City", which no rule can tell from a greeting. A piece
+home" gives "Hi, your home"), and so does "Visit {street}, Salt Lake City", which no rule can tell from a greeting.
+**AUDIT 132, 1450 (HA-3934):** the list rule does not apply when all that stands between the start of the piece and the
+missing detail is a greeting: "Hi {first name}, {street} is ready." with the street only gives "Hi, 12 Main St. is ready.",
+not "Hi 12 Main St. is ready.". A piece starts at the start of the text, after an end mark, after a typed colon, or after an
+opening quote or bracket. The greetings, in any ASCII letter case, are one list kept beside the rule in each port: Hi, Hello,
+Hey, Dear, Good morning, Good afternoon, Good evening, Thanks, Thank you, Congratulations, Congrats, Welcome, Welcome back.
+A word that only starts like one ("Hiking") is not a greeting, and neither is "Welcome to" ("Welcome to {street},
+{first name}!" with no street gives "Welcome to Jo!"). A piece
 the drop emptied between two runs of "." "!" "?" goes with its end, so no printed run joins two typed runs
 ("Wow!{zip}!Really." gives "Wow!Really."), the sentence's last end included ("Wow!{zip}." gives "Wow!"). **AUDIT 132,
 1316l:** every step reads a present fill as its value's own characters. A value ending in "." "!" or "?" with that one

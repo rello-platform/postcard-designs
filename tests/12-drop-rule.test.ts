@@ -320,6 +320,69 @@ describe("AUDIT 132 phase 3 (1316m): HA-3909 an address or contact line with a m
   });
 });
 
+describe("AUDIT 132 phase 4 (1450): HA-3934 a greeting keeps its comma when the list partner after it prints", () => {
+  const STREET = { street: "12 Main St." };
+  const ZIP = { zip: "84121" };
+  /** The ruling's list, typed here on its own: the tests never read src/words.ts's. */
+  const GREETINGS = ["Hi", "Hello", "Hey", "Dear", "Good morning", "Good afternoon", "Good evening", "Thanks", "Thank you", "Congratulations", "Congrats", "Welcome", "Welcome back"];
+  const LINES = [
+    { tail: "is ready.", key: "street", val: "12 Main St." },
+    { tail: "home prices are up.", key: "zip", val: "84121" },
+  ] as const;
+
+  it("every greeting, with a street and with a zip next: no name keeps the comma; a name prints as typed (13 x 2 x 2)", () => {
+    for (const g of GREETINGS) {
+      for (const { tail, key, val } of LINES) {
+        const text = `${g} {first name}, {${key}} ${tail}`;
+        expect(fillWords(text, { [key]: val }), `${g} ${key}: no name`).toBe(`${g}, ${val} ${tail}`);
+        expect(fillWords(text, { [key]: val, firstName: "Jo" }), `${g} ${key}: a name`).toBe(`${g} Jo, ${val} ${tail}`);
+      }
+    }
+  });
+
+  it("the auditor's two lines print the ruled text on A-D, farm and sphere", () => {
+    for (const id of IDS) for (const kind of ["farm", "sphere"] as const) {
+      for (const [text, values, want] of [
+        ["Hi {first name}, {street} is ready.", STREET, "Hi, 12 Main St. is ready."],
+        ["Hello {first name}, {zip} home prices are up.", ZIP, "Hello, 84121 home prices are up."],
+      ] as const) {
+        const p = printedWords(byId(id), kind, "note", text, values);
+        expect([p.text, p.words, p.why], `${id} ${kind}`).toEqual([want, "as_sent", null]);
+      }
+    }
+  });
+
+  const rows: Array<[string, string, FillValues, string]> = [
+    ["any letter case: HI", "HI {first name}, {street} is ready.", STREET, "HI, 12 Main St. is ready."],
+    ["any letter case: hello", "hello {first name}, {zip} home prices are up.", ZIP, "hello, 84121 home prices are up."],
+    ["any letter case: gOOD mOrNiNg", "gOOD mOrNiNg {first name}, {street} is ready.", STREET, "gOOD mOrNiNg, 12 Main St. is ready."],
+    ["typed with no space after the comma, the typed spacing stays", "Hi {first name},{street} is ready.", STREET, "Hi,12 Main St. is ready."],
+    ["a piece after an end mark", "Wow! Hi {first name}, {street} is ready.", STREET, "Wow! Hi, 12 Main St. is ready."],
+    ["a piece after a typed colon", "Note: Hi {first name}, {street} is ready.", STREET, "Note: Hi, 12 Main St. is ready."],
+    ["a piece after a typed colon, no space", "Note:Hi {first name}, {street} is ready.", STREET, "Note:Hi, 12 Main St. is ready."],
+    ["a piece after an opening bracket", "(Hi {first name}, {street} is ready.)", STREET, "(Hi, 12 Main St. is ready.)"],
+    ["a piece after an opening quote", "\u201cHi {first name}, {street} is ready.\u201d", STREET, "\u201cHi, 12 Main St. is ready.\u201d"],
+    ["a piece after an end mark inside a bracket", "(Wow! Hi {first name}, {zip} home prices are up.)", ZIP, "(Wow! Hi, 84121 home prices are up.)"],
+    ["the second of two sentences", "Hello there. Hello {first name}, {street} is ready.", STREET, "Hello there. Hello, 12 Main St. is ready."],
+    ["a time after the street", "Hi {first name}, {street} is open at 3:30.", STREET, "Hi, 12 Main St. is open at 3:30."],
+    ["a typed word after the comma needed no list rule", "Hi {first name}, your home at {street} has a page.", STREET, "Hi, your home at 12 Main St. has a page."],
+    // controls: not a greeting alone, so the list rule (HA-3909 b) still takes the comma
+    ["control: a word that only starts like a greeting", "Hiking {first name}, {street} is ready.", STREET, "Hiking 12 Main St. is ready."],
+    ["control: a word that only ends like a greeting", "Chi {first name}, {street} is ready.", STREET, "Chi 12 Main St. is ready."],
+    ["control: a greeting after another word", "Say Hi {first name}, {street} is ready.", STREET, "Say Hi 12 Main St. is ready."],
+    ["control: a greeting and another word", "Hi there {first name}, {street} is ready.", STREET, "Hi there 12 Main St. is ready."],
+    ["control: Welcome to is not a greeting alone", "Welcome to {street}, {first name}!", { firstName: "Jo" }, "Welcome to Jo!"],
+    ["control: the label rule is unchanged (HA-3909 a)", "Your address: {street}, Salt Lake City, UT {zip}.", ZIP, "Your address: Salt Lake City, UT 84121."],
+    ["control: a typed greeting before a label is still a label", "Hi: {first name}, {street} is ready.", STREET, "Hi: 12 Main St. is ready."],
+  ];
+  for (const [name, text, values, want] of rows) it(name, () => expect(fillWords(text, values)).toBe(want));
+
+  it("the legal-words lists are unchanged: a contact line and a call line", () => {
+    expect(fillWords("Contact: {agent name}, {brokerage}.", { brokerage: "West Co." }, "legal")).toBe("Contact: West Co.");
+    expect(fillWords("Call {agent name}, {brokerage}, at 801-555-0123.", { brokerage: "West Co." }, "legal")).toBe("Call West Co., at 801-555-0123.");
+  });
+});
+
 // ---- Ruling 4: the generated property test. The generator, its PRNG (mulberry32) and the case order are ref_port.py's.
 const SEED = 1349;
 const TEXTS = 2500;
@@ -717,8 +780,11 @@ function pairLost(seg: string, o: string, present: string[]): boolean {
   if (PAIR_CHARS.every((ch) => holds(o, ch) >= holds(seg, ch))) return false;
   const need = new Map<string, number>();
   const spans = pairSpans(seg);
+  // AUDIT 132 phase 4 (1450): a pair is skipped only when a STRAIGHT quote or apostrophe pair crosses it (a stray one makes
+  // those); two bracket or curly-quote pairs that cross ("Go (home [now) {zip}] today.") are both read.
+  const straight = ([a, b]: [number, number]) => seg[a] === seg[b];
   for (const [a, b] of spans) {
-    if (spans.some(([c, d]) => (a < c && c < b && b < d) || (c < a && a < d && d < b))) continue;
+    if (spans.some(([c, d]) => ((a < c && c < b && b < d) || (c < a && a < d && d < b)) && (straight([a, b]) || straight([c, d])))) continue;
     if (!holdsSurvivor(seg.slice(a + 1, b), present)) continue;
     for (const ch of [seg[a]!, seg[b]!]) need.set(ch, (need.get(ch) ?? 0) + 1);
   }
@@ -760,6 +826,13 @@ it("AUDIT 132 HA-3911: the checkers catch the auditor's two injected outputs, an
   expect(pairLost('Go ({zip} on) now.', 'Go (on now.', [])).toBe(true);
   // seed 2: a stray apostrophe pairs across the quotes a missing street empties, so its lost mark is no finding
   expect(pairLost("'Tis hi \"'{street}!?'\"", "'Tis hi!?", [])).toBe(false);
+  // 1450: two bracket pairs that cross are read. The auditor's probe loses the "]" and is caught; the real output keeps it.
+  expect(pairLost("Go (home [now) {zip}] today.", "Go (home [now) today.", [])).toBe(true);
+  expect(pairLost("Go (home [now) {zip}] today.", "Go (home [now)] today.", [])).toBe(false);
+  expect(pairLost("Go (home [now) {zip}] today.", "Go (home now) today.", [])).toBe(true);
+  expect(pairLost("Go (home [now) {zip}] today.", "Go home [now] today.", [])).toBe(true);
+  // a straight quote that crosses a bracket pair is still no finding
+  expect(pairLost("Go (home 'now) {zip}' today.", "Go (home now) today.", [])).toBe(false);
   // a typed empty pair accounts for no lost space: Go "" now. without its zip
   expect(gapLost('""', ' \u0000 "" ')).toBe(true);
   expect(gapLost(' "" ', ' \u0000 "" ')).toBe(false);

@@ -151,6 +151,15 @@ const TERMINATORS = ".!?";
 /** U+2019: the closer of ‘…’, and the curly apostrophe; between two letters it is always the apostrophe (1316j). */
 const CURLY_APOSTROPHE = "\u2019";
 const JOINERS = ",;:";
+/**
+ * AUDIT 132 HA-3934 (KA 1440): the greetings, any ASCII letter case. A comma after one of these, with only the greeting
+ * between it and the start of its piece, is the greeting's own comma, never a list separator (HA-3909 b): "Hi {first name},
+ * {street} is ready." with no name prints "Hi, 12 Main St. is ready.". The same list is kept beside the rule in the Python
+ * reference (GREETINGS). A word that only starts or ends like one ("Hiking", "Chi") is not one.
+ */
+const GREETINGS = ["hi", "hello", "hey", "dear", "good morning", "good afternoon", "good evening", "thanks", "thank you", "congratulations", "congrats", "welcome", "welcome back"];
+/** ASCII-only case folding, so the two ports cannot differ on a letter that folds oddly (Kelvin sign, dotted I). */
+const foldAscii = (ch) => (ch >= "A" && ch <= "Z" ? ch.toLowerCase() : ch);
 const isPunctuation = (ch) => /^\p{P}$/u.test(ch);
 /** A letter or a digit, Unicode-aware (\p{L}\p{N}, not ASCII \w): what a word boundary is between (HA-3830, HA-3831). */
 const isWordChar = (ch) => ch !== undefined && /^[\p{L}\p{N}]$/u.test(ch);
@@ -392,6 +401,30 @@ function dropInSentence(b, spans, missing, present, pairs) {
     };
     /** A detail that prints: a present value's first cell. */
     const detail = (c) => c !== undefined && c.kind === "t" && c.fill;
+    /** HA-3934: a piece starts at the start of the sentence (a sentence starts at the start of the text or after an end mark),
+     *  after a typed colon, after an opening character, or after an end mark inside a pair; its space does not count. */
+    const pieceStartsAt = (s) => {
+        let m = s - 1;
+        if (m >= 0 && out[m].ch === " " && !out[m].fill)
+            m -= 1;
+        const p = m >= 0 ? out[m] : undefined;
+        if (p === undefined)
+            return true;
+        if (p.opens || typedIn(p, ":"))
+            return true;
+        if (s - 1 === m)
+            return false; // no space between: only an opening character or a colon starts a piece
+        let e = m;
+        while (e >= 0 && !out[e].fill && closers.has(out[e].ch))
+            e -= 1;
+        return e >= 0 && terminal(out[e]);
+    };
+    /** HA-3934: the printed cells before out[m] (the space after the greeting) are a greeting and nothing else of its piece. */
+    const greetingBefore = (m) => GREETINGS.some((g) => {
+        const cps = [...g];
+        const s = m - cps.length;
+        return s >= 0 && cps.every((ch, q) => !out[s + q].fill && foldAscii(out[s + q].ch) === ch) && pieceStartsAt(s);
+    });
     /** Something a label still introduces at k: not the sentence's end, an end mark or a closing character. A straight quote
      *  typed after a space, or before a word, opens what follows even when no pair matched it. */
     const goesOn = (k) => {
@@ -465,8 +498,9 @@ function dropInSentence(b, spans, missing, present, pairs) {
                         cells[j++].kind = "x";
                 }
             }
-            else if (L !== undefined && L.ch === " " && typedIn(R, ",") && detail(cells[j + 1]?.ch === " " ? cells[j + 2] : cells[j + 1])) {
+            else if (L !== undefined && L.ch === " " && typedIn(R, ",") && detail(cells[j + 1]?.ch === " " ? cells[j + 2] : cells[j + 1]) && !greetingBefore(out.length - 1)) {
                 // HA-3909 b: a comma between two details is a list separator and goes with the missing one; the next one prints.
+                // HA-3934: not after a greeting alone ("Hi {first name}, {street} is ready." keeps the greeting's comma).
                 cells[j++].kind = "x";
                 if (cells[j].ch === " ")
                     cells[j++].kind = "x";

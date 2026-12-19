@@ -1,5 +1,5 @@
 {
-  "about": "fillWords(text, values) -> out. The text is sanitised first. A value that is missing, empty after sanitising, longer than its cap (countChars), or not matching its pattern counts as no value, and its fill is missing. The fills are tokens.words.fills for a headline or note, and tokens.words.legalFills (the agent's) for the legal words (a case with field \"legal\"). AUDIT 120 P4-P5 (KA 1349): the rule never changes a letter's case, never touches a sentence no drop touched, and never removes or glues a typed letter, digit or the space between two words. (0) Pairs: the tokens.words.dropPairs characters are matched once, on the sanitised text: one stack per pair; a closing character closes its pair's latest open one; a pair whose two characters are the same (a straight quote) is no quote at all between two letters (an apostrophe: \"what's\"), and neither is a curly ’ between two letters (an apostrophe: \"O’Neil\", never the close of a ‘...’ pair; AUDIT 132), otherwise closes only before the end, a space or punctuation (Unicode category P) and opens only at the start, after a space or after the opening character of a pair whose two characters differ, and one that may do both with a non-space after it opens; an opening character that never closes is in no pair. (1) THE boundary, used by every step: in a stretch (the whole text, or the inside of a matched pair) a piece ends at k when a run of '.', '!' or '?' and any closing characters ends at k, a space or the stretch's end follows, and no pair that opens inside the stretch is open at k. The text's pieces are its sentences; the space before a sentence is its separator. (2) In each sentence, for each missing fill in order, each of its phrases longest first (code points; equal lengths in list order), then its token: a phrase that starts (ends) with a letter or digit (\\p{L}\\p{N}) matches only where the typed character before (after) it is not one, so \"with {brokerage}\" never matches inside \"Beckwith\"; tokens have no such edge and drop inside words too. A phrase with \"replace\" is replaced by that text only where the sentence starts with it; any other phrase, and the token, is dropped at every ', '+text, then text (the space next to it stays for step 5). (3) Each present token then becomes its sanitised value (a value is never read again), and every later step reads the value's own characters. A sentence with nothing dropped goes to (6). Otherwise its own end (the run of '.', '!' or '?' before any closing characters at its end) is marked, and the matched pairs are read inner first: each piece of a pair's inside that a drop left only drops, spaces and punctuation is dropped (keeping the sentence's own end only while what prints just before it, past spaces and opening and closing characters, is not a typed '.', '!' or '?', AUDIT 132 HA-3882), so \"(First. {zip}. Last.)\" gives \"(First. Last.)\"; then a pair whose inside a drop left only that is dropped with it, keeping the sentence's end. A pair with no drop in it is never touched, so a typed '()' prints. (4) A sentence that is now only drops, spaces and punctuation is removed with its separator. (5) Each span of touching drops, left to right, with L the character kept before it and R the character after it: the first ', ' the span took outside every pair step 3 dropped (punctuation inside a dropped pair goes with it) comes back, only that one, where it was typed, and the span takes no space, when L is not none, a space or an opening character (one that opens a pair matched by (0), or an unmatched opening character of a pair whose two characters differ: AUDIT 132 HA-3883) and R is a letter, digit or present fill, or L and R are both '.', '!' or '?' (AUDIT 132 HA-3852: \"Hi ({zip}, {first name})today.\" gives \"Hi today.\", \"Hi, {zip}, {first name}today.\" gives \"Hi, today.\"); otherwise, if L and R are both '.', '!' or '?', R's run of '.', '!' or '?' goes, the sentence's own end included (the first run stays and the emptied piece goes with its end, so no printed run joins two typed runs anywhere: AUDIT 132 HA-3851, \"Wow!{zip}!Really.\" gives \"Wow!Really.\", \"Wow!{zip}.\" gives \"Wow!\"); else if the span starts a piece (L is none, an opening character, or the typed space before the span follows a piece end by (1)) and R is ',', ';' or ':', that run goes, then one space after it; a typed ':' as L, or a typed ':' before the space that is L, makes the span start a piece too, and with the ':' as L no space goes (AUDIT 132 HA-3909: \"Your address: {street}, Salt Lake City\" gives \"Your address: Salt Lake City\"; where L is the space and only the end, a '.', '!' or '?' or a closing character follows that run and its space, L goes too (a straight quote after a typed space, or before a word, is no closing one): \"(Home: {street},) ok.\" gives \"(Home:) ok.\"); else if L is a space, R is ',' and a present fill follows it (with or without one space), the ',' and that space go, a list separator going with the missing detail (\"Call {agent name}, {brokerage}\" with no name gives \"Call West Co.\"); else if L is ',' with a present fill before it and R is not a letter, digit or present fill, that ',' goes; else if it starts a piece and R is a space, R goes; else if L is a space and R is none, a space, the end, one of ',', ';', ':', '.', '!', '?' or a closing character, L goes. So a span beside a letter, digit or fill takes no space (\"Hi {first name}{zip} today.\" with neither gives \"Hi today.\", with the zip only \"Hi 84121 today.\"). (6) A value ending in '.', '!' or '?' with exactly that one mark typed against it (no longer run) prints one mark: the typed one goes (AUDIT 132 HA-3881: \"Visit {street}.\" with \"12 Main St.\" gives \"Visit 12 Main St.\"; \"St.?\" and \"St...\" stay). The kept sentences are joined by their separators, the first without one. Cases named 'default …' cover every entry's default words: all fills present, each missing alone, all missing; each output is a correct sentence.",
+  "about": "fillWords(text, values) -> out. The text is sanitised first. A value that is missing, empty after sanitising, longer than its cap (countChars), or not matching its pattern counts as no value, and its fill is missing. The fills are tokens.words.fills for a headline or note, and tokens.words.legalFills (the agent's) for the legal words (a case with field \"legal\"). AUDIT 120 P4-P5 (KA 1349): the rule never changes a letter's case, never touches a sentence no drop touched, and never removes or glues a typed letter, digit or the space between two words. (0) Pairs: the tokens.words.dropPairs characters are matched once, on the sanitised text: one stack per pair; a closing character closes its pair's latest open one; a pair whose two characters are the same (a straight quote) is no quote at all between two letters (an apostrophe: \"what's\"), and neither is a curly ’ between two letters (an apostrophe: \"O’Neil\", never the close of a ‘...’ pair; AUDIT 132), otherwise closes only before the end, a space or punctuation (Unicode category P) and opens only at the start, after a space or after the opening character of a pair whose two characters differ, and one that may do both with a non-space after it opens; an opening character that never closes is in no pair. (1) THE boundary, used by every step: in a stretch (the whole text, or the inside of a matched pair) a piece ends at k when a run of '.', '!' or '?' and any closing characters ends at k, a space or the stretch's end follows, and no pair that opens inside the stretch is open at k. The text's pieces are its sentences; the space before a sentence is its separator. (2) In each sentence, for each missing fill in order, each of its phrases longest first (code points; equal lengths in list order), then its token: a phrase that starts (ends) with a letter or digit (\\p{L}\\p{N}) matches only where the typed character before (after) it is not one, so \"with {brokerage}\" never matches inside \"Beckwith\"; tokens have no such edge and drop inside words too. A phrase with \"replace\" is replaced by that text only where the sentence starts with it; any other phrase, and the token, is dropped at every ', '+text, then text (the space next to it stays for step 5). (3) Each present token then becomes its sanitised value (a value is never read again), and every later step reads the value's own characters. A sentence with nothing dropped goes to (6). Otherwise its own end (the run of '.', '!' or '?' before any closing characters at its end) is marked, and the matched pairs are read inner first: each piece of a pair's inside that a drop left only drops, spaces and punctuation is dropped (keeping the sentence's own end only while what prints just before it, past spaces and opening and closing characters, is not a typed '.', '!' or '?', AUDIT 132 HA-3882), so \"(First. {zip}. Last.)\" gives \"(First. Last.)\"; then a pair whose inside a drop left only that is dropped with it, keeping the sentence's end. A pair with no drop in it is never touched, so a typed '()' prints. (4) A sentence that is now only drops, spaces and punctuation is removed with its separator. (5) Each span of touching drops, left to right, with L the character kept before it and R the character after it: the first ', ' the span took outside every pair step 3 dropped (punctuation inside a dropped pair goes with it) comes back, only that one, where it was typed, and the span takes no space, when L is not none, a space or an opening character (one that opens a pair matched by (0), or an unmatched opening character of a pair whose two characters differ: AUDIT 132 HA-3883) and R is a letter, digit or present fill, or L and R are both '.', '!' or '?' (AUDIT 132 HA-3852: \"Hi ({zip}, {first name})today.\" gives \"Hi today.\", \"Hi, {zip}, {first name}today.\" gives \"Hi, today.\"); otherwise, if L and R are both '.', '!' or '?', R's run of '.', '!' or '?' goes, the sentence's own end included (the first run stays and the emptied piece goes with its end, so no printed run joins two typed runs anywhere: AUDIT 132 HA-3851, \"Wow!{zip}!Really.\" gives \"Wow!Really.\", \"Wow!{zip}.\" gives \"Wow!\"); else if the span starts a piece (L is none, an opening character, or the typed space before the span follows a piece end by (1)) and R is ',', ';' or ':', that run goes, then one space after it; a typed ':' as L, or a typed ':' before the space that is L, makes the span start a piece too, and with the ':' as L no space goes (AUDIT 132 HA-3909: \"Your address: {street}, Salt Lake City\" gives \"Your address: Salt Lake City\"; where L is the space and only the end, a '.', '!' or '?' or a closing character follows that run and its space, L goes too (a straight quote after a typed space, or before a word, is no closing one): \"(Home: {street},) ok.\" gives \"(Home:) ok.\"); else if L is a space, R is ',' and a present fill follows it (with or without one space), the ',' and that space go, a list separator going with the missing detail (\"Call {agent name}, {brokerage}\" with no name gives \"Call West Co.\"), except when all that stands between the start of L's piece and the span is a greeting (Hi, Hello, Hey, Dear, Good morning, Good afternoon, Good evening, Thanks, Thank you, Congratulations, Congrats, Welcome, Welcome back; any ASCII letter case; a piece starts at the text's start, after an end mark, after a typed ':' or after an opening character): then the greeting's comma stays (AUDIT 132 HA-3934: \"Hi {first name}, {street} is ready.\" with the street only gives \"Hi, 12 Main St. is ready.\"); else if L is ',' with a present fill before it and R is not a letter, digit or present fill, that ',' goes; else if it starts a piece and R is a space, R goes; else if L is a space and R is none, a space, the end, one of ',', ';', ':', '.', '!', '?' or a closing character, L goes. So a span beside a letter, digit or fill takes no space (\"Hi {first name}{zip} today.\" with neither gives \"Hi today.\", with the zip only \"Hi 84121 today.\"). (6) A value ending in '.', '!' or '?' with exactly that one mark typed against it (no longer run) prints one mark: the typed one goes (AUDIT 132 HA-3881: \"Visit {street}.\" with \"12 Main St.\" gives \"Visit 12 Main St.\"; \"St.?\" and \"St...\" stay). The kept sentences are joined by their separators, the first without one. Cases named 'default …' cover every entry's default words: all fills present, each missing alone, all missing; each output is a correct sentence.",
   "cases": [
     {
       "name": "rule on a non-default text (the old mockup note): all three present",
@@ -1624,6 +1624,644 @@
       "text": "Unit {zip},{street}north.",
       "values": {
         "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934: 'Hi' then a street, no first name: the greeting keeps its comma (1450)",
+      "out": "Hi, 12 Main St. is ready.",
+      "text": "Hi {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Hi' then a street, with a first name: as typed (1450)",
+      "out": "Hi Jo, 12 Main St. is ready.",
+      "text": "Hi {first name}, {street} is ready.",
+      "values": {
+        "firstName": "Jo",
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: 'Hi' then a zip, no first name: the greeting keeps its comma (1450)",
+      "out": "Hi, 84121 home prices are up.",
+      "text": "Hi {first name}, {zip} home prices are up.",
+      "values": {
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Hi' then a zip, with a first name: as typed (1450)",
+      "out": "Hi Jo, 84121 home prices are up.",
+      "text": "Hi {first name}, {zip} home prices are up.",
+      "values": {
+        "firstName": "Jo",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934: 'Hello' then a street, no first name: the greeting keeps its comma (1450)",
+      "out": "Hello, 12 Main St. is ready.",
+      "text": "Hello {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Hello' then a street, with a first name: as typed (1450)",
+      "out": "Hello Jo, 12 Main St. is ready.",
+      "text": "Hello {first name}, {street} is ready.",
+      "values": {
+        "firstName": "Jo",
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: 'Hello' then a zip, no first name: the greeting keeps its comma (1450)",
+      "out": "Hello, 84121 home prices are up.",
+      "text": "Hello {first name}, {zip} home prices are up.",
+      "values": {
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Hello' then a zip, with a first name: as typed (1450)",
+      "out": "Hello Jo, 84121 home prices are up.",
+      "text": "Hello {first name}, {zip} home prices are up.",
+      "values": {
+        "firstName": "Jo",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934: 'Hey' then a street, no first name: the greeting keeps its comma (1450)",
+      "out": "Hey, 12 Main St. is ready.",
+      "text": "Hey {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Hey' then a street, with a first name: as typed (1450)",
+      "out": "Hey Jo, 12 Main St. is ready.",
+      "text": "Hey {first name}, {street} is ready.",
+      "values": {
+        "firstName": "Jo",
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: 'Hey' then a zip, no first name: the greeting keeps its comma (1450)",
+      "out": "Hey, 84121 home prices are up.",
+      "text": "Hey {first name}, {zip} home prices are up.",
+      "values": {
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Hey' then a zip, with a first name: as typed (1450)",
+      "out": "Hey Jo, 84121 home prices are up.",
+      "text": "Hey {first name}, {zip} home prices are up.",
+      "values": {
+        "firstName": "Jo",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934: 'Dear' then a street, no first name: the greeting keeps its comma (1450)",
+      "out": "Dear, 12 Main St. is ready.",
+      "text": "Dear {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Dear' then a street, with a first name: as typed (1450)",
+      "out": "Dear Jo, 12 Main St. is ready.",
+      "text": "Dear {first name}, {street} is ready.",
+      "values": {
+        "firstName": "Jo",
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: 'Dear' then a zip, no first name: the greeting keeps its comma (1450)",
+      "out": "Dear, 84121 home prices are up.",
+      "text": "Dear {first name}, {zip} home prices are up.",
+      "values": {
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Dear' then a zip, with a first name: as typed (1450)",
+      "out": "Dear Jo, 84121 home prices are up.",
+      "text": "Dear {first name}, {zip} home prices are up.",
+      "values": {
+        "firstName": "Jo",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934: 'Good morning' then a street, no first name: the greeting keeps its comma (1450)",
+      "out": "Good morning, 12 Main St. is ready.",
+      "text": "Good morning {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Good morning' then a street, with a first name: as typed (1450)",
+      "out": "Good morning Jo, 12 Main St. is ready.",
+      "text": "Good morning {first name}, {street} is ready.",
+      "values": {
+        "firstName": "Jo",
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: 'Good morning' then a zip, no first name: the greeting keeps its comma (1450)",
+      "out": "Good morning, 84121 home prices are up.",
+      "text": "Good morning {first name}, {zip} home prices are up.",
+      "values": {
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Good morning' then a zip, with a first name: as typed (1450)",
+      "out": "Good morning Jo, 84121 home prices are up.",
+      "text": "Good morning {first name}, {zip} home prices are up.",
+      "values": {
+        "firstName": "Jo",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934: 'Good afternoon' then a street, no first name: the greeting keeps its comma (1450)",
+      "out": "Good afternoon, 12 Main St. is ready.",
+      "text": "Good afternoon {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Good afternoon' then a street, with a first name: as typed (1450)",
+      "out": "Good afternoon Jo, 12 Main St. is ready.",
+      "text": "Good afternoon {first name}, {street} is ready.",
+      "values": {
+        "firstName": "Jo",
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: 'Good afternoon' then a zip, no first name: the greeting keeps its comma (1450)",
+      "out": "Good afternoon, 84121 home prices are up.",
+      "text": "Good afternoon {first name}, {zip} home prices are up.",
+      "values": {
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Good afternoon' then a zip, with a first name: as typed (1450)",
+      "out": "Good afternoon Jo, 84121 home prices are up.",
+      "text": "Good afternoon {first name}, {zip} home prices are up.",
+      "values": {
+        "firstName": "Jo",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934: 'Good evening' then a street, no first name: the greeting keeps its comma (1450)",
+      "out": "Good evening, 12 Main St. is ready.",
+      "text": "Good evening {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Good evening' then a street, with a first name: as typed (1450)",
+      "out": "Good evening Jo, 12 Main St. is ready.",
+      "text": "Good evening {first name}, {street} is ready.",
+      "values": {
+        "firstName": "Jo",
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: 'Good evening' then a zip, no first name: the greeting keeps its comma (1450)",
+      "out": "Good evening, 84121 home prices are up.",
+      "text": "Good evening {first name}, {zip} home prices are up.",
+      "values": {
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Good evening' then a zip, with a first name: as typed (1450)",
+      "out": "Good evening Jo, 84121 home prices are up.",
+      "text": "Good evening {first name}, {zip} home prices are up.",
+      "values": {
+        "firstName": "Jo",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934: 'Thanks' then a street, no first name: the greeting keeps its comma (1450)",
+      "out": "Thanks, 12 Main St. is ready.",
+      "text": "Thanks {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Thanks' then a street, with a first name: as typed (1450)",
+      "out": "Thanks Jo, 12 Main St. is ready.",
+      "text": "Thanks {first name}, {street} is ready.",
+      "values": {
+        "firstName": "Jo",
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: 'Thanks' then a zip, no first name: the greeting keeps its comma (1450)",
+      "out": "Thanks, 84121 home prices are up.",
+      "text": "Thanks {first name}, {zip} home prices are up.",
+      "values": {
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Thanks' then a zip, with a first name: as typed (1450)",
+      "out": "Thanks Jo, 84121 home prices are up.",
+      "text": "Thanks {first name}, {zip} home prices are up.",
+      "values": {
+        "firstName": "Jo",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934: 'Thank you' then a street, no first name: the greeting keeps its comma (1450)",
+      "out": "Thank you, 12 Main St. is ready.",
+      "text": "Thank you {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Thank you' then a street, with a first name: as typed (1450)",
+      "out": "Thank you Jo, 12 Main St. is ready.",
+      "text": "Thank you {first name}, {street} is ready.",
+      "values": {
+        "firstName": "Jo",
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: 'Thank you' then a zip, no first name: the greeting keeps its comma (1450)",
+      "out": "Thank you, 84121 home prices are up.",
+      "text": "Thank you {first name}, {zip} home prices are up.",
+      "values": {
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Thank you' then a zip, with a first name: as typed (1450)",
+      "out": "Thank you Jo, 84121 home prices are up.",
+      "text": "Thank you {first name}, {zip} home prices are up.",
+      "values": {
+        "firstName": "Jo",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934: 'Congratulations' then a street, no first name: the greeting keeps its comma (1450)",
+      "out": "Congratulations, 12 Main St. is ready.",
+      "text": "Congratulations {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Congratulations' then a street, with a first name: as typed (1450)",
+      "out": "Congratulations Jo, 12 Main St. is ready.",
+      "text": "Congratulations {first name}, {street} is ready.",
+      "values": {
+        "firstName": "Jo",
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: 'Congratulations' then a zip, no first name: the greeting keeps its comma (1450)",
+      "out": "Congratulations, 84121 home prices are up.",
+      "text": "Congratulations {first name}, {zip} home prices are up.",
+      "values": {
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Congratulations' then a zip, with a first name: as typed (1450)",
+      "out": "Congratulations Jo, 84121 home prices are up.",
+      "text": "Congratulations {first name}, {zip} home prices are up.",
+      "values": {
+        "firstName": "Jo",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934: 'Congrats' then a street, no first name: the greeting keeps its comma (1450)",
+      "out": "Congrats, 12 Main St. is ready.",
+      "text": "Congrats {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Congrats' then a street, with a first name: as typed (1450)",
+      "out": "Congrats Jo, 12 Main St. is ready.",
+      "text": "Congrats {first name}, {street} is ready.",
+      "values": {
+        "firstName": "Jo",
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: 'Congrats' then a zip, no first name: the greeting keeps its comma (1450)",
+      "out": "Congrats, 84121 home prices are up.",
+      "text": "Congrats {first name}, {zip} home prices are up.",
+      "values": {
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Congrats' then a zip, with a first name: as typed (1450)",
+      "out": "Congrats Jo, 84121 home prices are up.",
+      "text": "Congrats {first name}, {zip} home prices are up.",
+      "values": {
+        "firstName": "Jo",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934: 'Welcome' then a street, no first name: the greeting keeps its comma (1450)",
+      "out": "Welcome, 12 Main St. is ready.",
+      "text": "Welcome {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Welcome' then a street, with a first name: as typed (1450)",
+      "out": "Welcome Jo, 12 Main St. is ready.",
+      "text": "Welcome {first name}, {street} is ready.",
+      "values": {
+        "firstName": "Jo",
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: 'Welcome' then a zip, no first name: the greeting keeps its comma (1450)",
+      "out": "Welcome, 84121 home prices are up.",
+      "text": "Welcome {first name}, {zip} home prices are up.",
+      "values": {
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Welcome' then a zip, with a first name: as typed (1450)",
+      "out": "Welcome Jo, 84121 home prices are up.",
+      "text": "Welcome {first name}, {zip} home prices are up.",
+      "values": {
+        "firstName": "Jo",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934: 'Welcome back' then a street, no first name: the greeting keeps its comma (1450)",
+      "out": "Welcome back, 12 Main St. is ready.",
+      "text": "Welcome back {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Welcome back' then a street, with a first name: as typed (1450)",
+      "out": "Welcome back Jo, 12 Main St. is ready.",
+      "text": "Welcome back {first name}, {street} is ready.",
+      "values": {
+        "firstName": "Jo",
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: 'Welcome back' then a zip, no first name: the greeting keeps its comma (1450)",
+      "out": "Welcome back, 84121 home prices are up.",
+      "text": "Welcome back {first name}, {zip} home prices are up.",
+      "values": {
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Welcome back' then a zip, with a first name: as typed (1450)",
+      "out": "Welcome back Jo, 84121 home prices are up.",
+      "text": "Welcome back {first name}, {zip} home prices are up.",
+      "values": {
+        "firstName": "Jo",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934: any letter case: HI (1450)",
+      "out": "HI, 12 Main St. is ready.",
+      "text": "HI {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: any letter case: hello (1450)",
+      "out": "hello, 84121 home prices are up.",
+      "text": "hello {first name}, {zip} home prices are up.",
+      "values": {
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934: any letter case: gOOD mOrNiNg (1450)",
+      "out": "gOOD mOrNiNg, 12 Main St. is ready.",
+      "text": "gOOD mOrNiNg {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: typed with no space after the comma (1450)",
+      "out": "Hi,12 Main St. is ready.",
+      "text": "Hi {first name},{street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: two spaces cannot be typed (the words are sanitised), so one space after the comma (1450)",
+      "out": "Hi, 12 Main St. is ready.",
+      "text": "Hi {first name},  {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: a piece after an end mark (1450)",
+      "out": "Wow! Hi, 12 Main St. is ready.",
+      "text": "Wow! Hi {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: a piece after a typed colon (1450)",
+      "out": "Note: Hi, 12 Main St. is ready.",
+      "text": "Note: Hi {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: a piece after a typed colon, no space (1450)",
+      "out": "Note:Hi, 12 Main St. is ready.",
+      "text": "Note:Hi {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: a piece after an opening bracket (1450)",
+      "out": "(Hi, 12 Main St. is ready.)",
+      "text": "(Hi {first name}, {street} is ready.)",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: a piece after an opening quote (1450)",
+      "out": "“Hi, 12 Main St. is ready.”",
+      "text": "“Hi {first name}, {street} is ready.”",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: a piece after an end mark inside a bracket (1450)",
+      "out": "(Wow! Hi, 84121 home prices are up.)",
+      "text": "(Wow! Hi {first name}, {zip} home prices are up.)",
+      "values": {
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934: the second sentence of two, the first untouched (1450)",
+      "out": "Hello there. Hello, 12 Main St. is ready.",
+      "text": "Hello there. Hello {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934 control: a word that only starts like a greeting (1450)",
+      "out": "Hiking 12 Main St. is ready.",
+      "text": "Hiking {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934 control: a word that only ends like a greeting (1450)",
+      "out": "Chi 12 Main St. is ready.",
+      "text": "Chi {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934 control: a greeting that is not alone before the missing detail (1450)",
+      "out": "Say Hi 12 Main St. is ready.",
+      "text": "Say Hi {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934 control: a greeting and another word (1450)",
+      "out": "Hi there 12 Main St. is ready.",
+      "text": "Hi there {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934 control: 'Welcome to' is not a greeting alone (1450)",
+      "out": "Welcome to Jo!",
+      "text": "Welcome to {street}, {first name}!",
+      "values": {
+        "firstName": "Jo"
+      }
+    },
+    {
+      "name": "HA-3934 control: a greeting after an earlier printed value is not alone before the detail (1450)",
+      "out": "84121 Hi 12 Main St. is ready.",
+      "text": "{zip} Hi {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St.",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934 control: a value that spells a greeting is not a typed greeting (1450)",
+      "out": "Hi 84121 home prices are up.",
+      "text": "{street}i {first name}, {zip} home prices are up.",
+      "values": {
+        "street": "H",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "HA-3934 control: an end mark glued to the greeting starts no piece (1450)",
+      "out": "Wow!Hi 12 Main St. is ready.",
+      "text": "Wow!Hi {first name}, {street} is ready.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934: a piece after an end mark and its closing bracket, inside a pair (1450)",
+      "out": "[(Wow!) Hi, 12 Main St. is ready.]",
+      "text": "[(Wow!) Hi {first name}, {street} is ready.]",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "HA-3934 control: a typed word after the greeting's comma needs it anyway (1450)",
+      "out": "Hi, your home at 12 Main St. has a page.",
+      "text": "Hi {first name}, your home at {street} has a page.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "field": "legal",
+      "name": "HA-3934 control: a list after a label, the first missing (1450)",
+      "out": "Contact: West Co.",
+      "text": "Contact: {agent name}, {brokerage}.",
+      "values": {
+        "brokerage": "West Co."
+      }
+    },
+    {
+      "field": "legal",
+      "name": "HA-3934 control: a list in the middle of a sentence (1450)",
+      "out": "Call West Co., at 801-555-0123.",
+      "text": "Call {agent name}, {brokerage}, at 801-555-0123.",
+      "values": {
+        "brokerage": "West Co."
       }
     }
   ]
