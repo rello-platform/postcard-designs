@@ -1,5 +1,5 @@
 {
-  "about": "sanitize(text) -> out: NFC is applied last; first every code point in tokens.words.whitespace becomes a space, then every code point in tokens.words.removed is removed, then runs of spaces collapse to one and the ends are trimmed, then NFC. checkWords(entry, field, text): sanitises, then lists problems in this order: empty (alone); line_break (headline only: the text as typed holds a code point in tokens.words.lineBreaks; detail ''; once); line_break (headline only: the text as typed holds a code point in tokens.words.lineBreaks; detail ''; once); too_long ('<count>/<max>', countChars of the sanitised text); unknown_fill (each {...} that is not a fill, in order, once each; the detail is the sanitised token); stray_brace (each '{' or '}' left after every {...} is removed from the sanitised text, in order, once each; the detail is the brace); stray_brace (each '{' or '}' left after every {...} is removed from the sanitised text, in order, once each; the detail is the brace); cannot_print (each code point the slot's font lacks, in order, once each); lender_words (each tokens.words.lenderPhrases entry found, in list order, in the sanitised text folded by tokens.words.lenderFold). lenderFold(text): each code point c in a [lo, hi, to] range of tokens.words.lenderFold becomes to + (c - lo); every other code point is kept. A port folds by the table, not by its own case rules (H-2664): Python's re.IGNORECASE agrees on U+0130, U+0131 and U+017F but does not fold fullwidth letters. HA-3772: lender_words reads the sanitised text as typed and, for each non-empty subset of the fills (tokens.words.fills) whose tokens it holds, as the fill rule prints it with that subset missing and every other token left as typed; each phrase is listed once, in list order, if any reading holds it. The legal words (field \"legal\", RO-5/RE-37): cleared words (empty after sanitising) are ok with no problems; the limit is tokens.words.legalMaxChars; the fills are tokens.words.legalFills; there is no lender_words check; line breaks are spaces, as in a note.",
+  "about": "sanitize(text) -> out: NFC is applied last; first every code point in tokens.words.whitespace becomes a space, then every code point in tokens.words.removed is removed, then runs of spaces collapse to one and the ends are trimmed, then NFC. checkWords(entry, field, text): sanitises, then lists problems in this order: empty (alone); line_break (headline only: the text as typed holds a code point in tokens.words.lineBreaks; detail ''; once); line_break (headline only: the text as typed holds a code point in tokens.words.lineBreaks; detail ''; once); too_long ('<count>/<max>', countChars of the sanitised text); unknown_fill (each {...} that is not a fill, in order, once each; the detail is the sanitised token); stray_brace (each '{' or '}' left after every {...} is removed from the sanitised text, in order, once each; the detail is the brace); stray_brace (each '{' or '}' left after every {...} is removed from the sanitised text, in order, once each; the detail is the brace); cannot_print (each code point the slot's font lacks, in order, once each); lender_words (each tokens.words.lenderPhrases entry found, in list order, in the sanitised text folded by tokens.words.lenderFold). lenderFold(text): each code point c in a [lo, hi, to] range of tokens.words.lenderFold becomes to + (c - lo); every other code point is kept. A port folds by the table, not by its own case rules (H-2664): Python's re.IGNORECASE agrees on U+0130, U+0131 and U+017F but does not fold fullwidth letters. HA-3772: lender_words reads the sanitised text as typed and, for each non-empty subset of the fills (tokens.words.fills) whose tokens it holds, as the fill rule prints it with that subset missing and every other token left as typed; each phrase is listed once, in list order, if any reading holds it. The legal words (field \"legal\", RO-5/RE-37): cleared words (empty after sanitising) are ok with no problems; the limit is tokens.words.legalMaxChars; the fills are tokens.words.legalFills; there is no lender_words check; line breaks are spaces, as in a note. a5-1498 (KA 1494, USPS): a case may name `version` (absent = 1): the entry is read with ITS cardTokens' tokens file (catalogue/tokens.v<n>.json). zip_low is the last problem: when that tokens file has a zipRule, the slot is on the entry's back (message side) and its rect's y + h is greater than tokens.zipRule.belowY, the text is refused if it holds {zip} (detail \"{zip}\", first) and for each run of exactly five ASCII digits [0-9] (not touching another digit; a ZIP+4 or 'UT 84121' holds one) in the sanitised text as typed and then in each reading with a subset of its present fills missing (the readings of HA-3772, in their order): the detail is the five digits, once each. It applies to the note and the legal words (a slot that is low); the headline is on the front and never refused for it. The message, in tokens.zipRule.message, is for the agent: ports compare code and detail. Tokens v1 has no zipRule, so A@1-D@1 never refuse a ZIP. Nothing here holds a card: printedWords prints the default for refused words.",
   "checkWords": [
     {
       "entry": "A",
@@ -834,6 +834,178 @@
           "detail": "{agent name}"
         }
       ]
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "Hi {first name}, see {zip} homes.",
+      "name": "zip rule: {zip} in the A@2 note (its slot ends below y 234) is refused",
+      "ok": false,
+      "problems": [
+        {
+          "code": "zip_low",
+          "detail": "{zip}"
+        }
+      ],
+      "version": 2
+    },
+    {
+      "entry": "B",
+      "field": "note",
+      "in": "Homes near 84121 are moving.",
+      "name": "zip rule: a typed 5-digit ZIP in the B@2 note is refused",
+      "ok": false,
+      "problems": [
+        {
+          "code": "zip_low",
+          "detail": "84121"
+        }
+      ],
+      "version": 2
+    },
+    {
+      "entry": "C",
+      "field": "note",
+      "in": "Homes in Salt Lake City, UT 84121.",
+      "name": "zip rule: 'UT 84121' in the C@2 note is refused",
+      "ok": false,
+      "problems": [
+        {
+          "code": "zip_low",
+          "detail": "84121"
+        }
+      ],
+      "version": 2
+    },
+    {
+      "entry": "D",
+      "field": "note",
+      "in": "Call about 84121-1234 today",
+      "name": "zip rule: ZIP+4 in the D@2 note is refused (the five digits are named)",
+      "ok": false,
+      "problems": [
+        {
+          "code": "zip_low",
+          "detail": "84121"
+        }
+      ],
+      "version": 2
+    },
+    {
+      "entry": "A",
+      "field": "legal",
+      "in": "Jane Agent, 1 Sample Ridge Rd, Salt Lake City, UT 84101.",
+      "name": "zip rule: a typed ZIP in the legal words is refused too (the legal slot is on the message side, y 328-414)",
+      "ok": false,
+      "problems": [
+        {
+          "code": "zip_low",
+          "detail": "84101"
+        }
+      ],
+      "version": 2
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "84121 {zip} 84121 UT 84122",
+      "name": "zip rule: each distinct thing is named once, in this order: {zip} first, then the runs as read (typed, then with fills missing)",
+      "ok": false,
+      "problems": [
+        {
+          "code": "zip_low",
+          "detail": "{zip}"
+        },
+        {
+          "code": "zip_low",
+          "detail": "84121"
+        },
+        {
+          "code": "zip_low",
+          "detail": "84122"
+        }
+      ],
+      "version": 2
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "Code 8412{first name}1 here",
+      "name": "zip rule: a ZIP made by a missing fill ('8412{first name}1' prints 84121 with no first name) is refused",
+      "ok": false,
+      "problems": [
+        {
+          "code": "zip_low",
+          "detail": "84121"
+        }
+      ],
+      "version": 2
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "Call your loan officer near 84121.",
+      "name": "zip rule: beside the other problems, after lender_words (the lender problem comes first)",
+      "ok": false,
+      "problems": [
+        {
+          "code": "lender_words",
+          "detail": "loan officer"
+        },
+        {
+          "code": "zip_low",
+          "detail": "84121"
+        }
+      ],
+      "version": 2
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "Since 2019 call 801-555-0123 about 123456 or 841211234, license 12345678-SA00.",
+      "name": "zip rule control: 4, 6 and 9 digit runs, a phone number and a licence number are not ZIP codes",
+      "ok": true,
+      "out": "Since 2019 call 801-555-0123 about 123456 or 841211234, license 12345678-SA00.",
+      "problems": [],
+      "version": 2
+    },
+    {
+      "entry": "A",
+      "field": "headline",
+      "in": "See {zip} and UT 84121",
+      "name": "zip rule control: the A@2 headline is on the front: {zip} and a typed ZIP are accepted",
+      "ok": true,
+      "out": "See {zip} and UT 84121",
+      "problems": [],
+      "version": 2
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "Hi {first name}, see {zip} homes in UT 84121.",
+      "name": "zip rule control: A@1's note is on tokens v1, which has no rule: {zip} and a typed ZIP are accepted",
+      "ok": true,
+      "out": "Hi {first name}, see {zip} homes in UT 84121.",
+      "problems": []
+    },
+    {
+      "entry": "A",
+      "field": "legal",
+      "in": "Jane Agent, 1 Sample Ridge Rd, Salt Lake City, UT 84101.",
+      "name": "zip rule control: A@1's legal words are accepted with a typed ZIP",
+      "ok": true,
+      "out": "Jane Agent, 1 Sample Ridge Rd, Salt Lake City, UT 84101.",
+      "problems": []
+    },
+    {
+      "entry": "A",
+      "field": "note",
+      "in": "Hi {first name}, your {street} home has its own free page.",
+      "name": "zip rule control: A@2's note without a ZIP is accepted",
+      "ok": true,
+      "out": "Hi {first name}, your {street} home has its own free page.",
+      "problems": [],
+      "version": 2
     }
   ],
   "lenderFold": [

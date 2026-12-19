@@ -1,13 +1,18 @@
 {
   "entries": {
     "A@1": "44f240a9b6c990152be6a15bebb929b567e3c2bb639dfea193bf6390b18dacb1",
+    "A@2": "74128edd59dc43c678169a8fad9dcb10bb1550b4941bb5d1baba647f4ba0dc51",
     "B@1": "79d28ead16999467b0fa75a1901ea2286372199b7d0765e23a3026e1f920bd93",
+    "B@2": "a11a94995caa676a7164ef6e2fe0f2445f8e6035c3cab2708436bb72b35feb55",
     "C@1": "289a1b50587110190eeaceb7faedd82ccc18ae393c50a46e526252e85a8c154d",
-    "D@1": "c15886c49cdec8eb0d9edf1dbd7cac7c58ac48df4ba623b67e153ed3624a9f04"
+    "C@2": "786e28ac06d39239a177bfaceb7dc0c843486275b82b2bd62dd80da6dfbb7f9e",
+    "D@1": "c15886c49cdec8eb0d9edf1dbd7cac7c58ac48df4ba623b67e153ed3624a9f04",
+    "D@2": "e3df0acbb5f43d1a98eeb5ce88341b8de6293abf47f39bf82b97f0bb32652ebe"
   },
   "files": {
     "catalogue/fonts.v1.json": "796d9cd79623fdcae790c256c1b17f339fbfd89c5300e992fd1fe2440b7f9110",
-    "catalogue/tokens.v1.json": "51b1aca728040b6fcacea3d403aac97df17b9501206dbf9f043f08afc0242254"
+    "catalogue/tokens.v1.json": "51b1aca728040b6fcacea3d403aac97df17b9501206dbf9f043f08afc0242254",
+    "catalogue/tokens.v2.json": "b5472ac3bddd54096acca0c275805590de14bb9eeae9517299b1fcc7f42679f7"
   },
   "lockVersion": 1
 }

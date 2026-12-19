@@ -430,8 +430,11 @@ function lockShape(lock: unknown): Problem[] {
 }
 
 /** The published files an entry is drawn with, keyed by their lock path (H-2665). */
-export function publishedFiles(f: { tokens: Tokens; fonts: Fonts }): Record<string, unknown> {
-  return { [`catalogue/tokens.v${f.tokens.cardTokens}.json`]: f.tokens, [`catalogue/fonts.v${f.fonts.fontsVersion}.json`]: f.fonts };
+export function publishedFiles(f: { tokens: Tokens | Tokens[]; fonts: Fonts }): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const t of Array.isArray(f.tokens) ? f.tokens : [f.tokens]) out[`catalogue/tokens.v${t.cardTokens}.json`] = t;
+  out[`catalogue/fonts.v${f.fonts.fontsVersion}.json`] = f.fonts;
+  return out;
 }
 
 /**
@@ -439,7 +442,7 @@ export function publishedFiles(f: { tokens: Tokens; fonts: Fonts }): Record<stri
  * tokens and fonts files (H-2665): each has a line holding the sha256 of its canonical JSON, and every files line names a
  * file given here. Tokens must name the fonts version they draw with.
  */
-export function lockProblems(designs: DesignEntry[], lock: unknown, files: { tokens: Tokens; fonts: Fonts }): Problem[] {
+export function lockProblems(designs: DesignEntry[], lock: unknown, files: { tokens: Tokens | Tokens[]; fonts: Fonts }): Problem[] {
   const shape = lockShape(lock);
   if (shape.length > 0) return shape;
   const { entries, files: fileLines } = lock as PublishedLock;
@@ -464,8 +467,10 @@ export function lockProblems(designs: DesignEntry[], lock: unknown, files: { tok
   for (const path of Object.keys(given)) {
     if (!(path in fileLines)) out.push({ code: "lock_file_unpublished", where: path, message: `${path} has no line in published.lock.json; publishing it adds its line (npm run emit)` });
   }
-  if (files.tokens.fontsVersion !== files.fonts.fontsVersion) {
-    out.push({ code: "fonts_version", where: `catalogue/tokens.v${files.tokens.cardTokens}.json`, message: `tokens draw with fonts v${files.tokens.fontsVersion}; the catalogue loads fonts v${files.fonts.fontsVersion}` });
+  for (const t of Array.isArray(files.tokens) ? files.tokens : [files.tokens]) {
+    if (t.fontsVersion !== files.fonts.fontsVersion) {
+      out.push({ code: "fonts_version", where: `catalogue/tokens.v${t.cardTokens}.json`, message: `tokens draw with fonts v${t.fontsVersion}; the catalogue loads fonts v${files.fonts.fontsVersion}` });
+    }
   }
   return out;
 }

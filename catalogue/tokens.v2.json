@@ -1,0 +1,268 @@
+{
+  "cardTokens": 2,
+  "contrast": {
+    "cardStock": "#FFFFFF",
+    "minRatio": 4.5
+  },
+  "fade": {
+    "colour": "#000000",
+    "maxAlpha": 0.55
+  },
+  "fontsVersion": 1,
+  "geometry": {
+    "bleed": 8.64,
+    "safeInset": 9,
+    "textMargin": 18,
+    "trimH": 432,
+    "trimW": 648
+  },
+  "noArtZones": {
+    "back": [
+      {
+        "name": "stannpAddressAndIndicia",
+        "rect": {
+          "h": 202.32,
+          "w": 288.72,
+          "x": 359.28,
+          "y": 229.68
+        },
+        "source": "Stannp 6x9 Postcard Design Guide: address box 4.13 x 2.93 in (bleed included) from the file's right and bottom edges; Stannp prints the indicia inside it and publishes no separate indicia zone. Copied from Report-Engine tests/stannp_6x9_fixture.py and app/templates/farm_postcard.py:23-27 @ ba93a25ab. Rect on the trim; the zone continues into the bleed."
+      },
+      {
+        "name": "uspsBarcodeClearStrip",
+        "rect": {
+          "h": 45,
+          "w": 342,
+          "x": 306,
+          "y": 387
+        },
+        "source": "USPS barcode clear zone on the message side: the bottom 5/8 in (45 pt) from 4.75 in (342 pt) in from the right edge, so x >= 306 and y >= 387 on the 648 x 432 pt trim (KA 1494, measured 2026-12-19). It is wider than Stannp's address box, which stays listed above. Rect on the trim; the zone continues into the bleed."
+      }
+    ]
+  },
+  "qr": {
+    "fewestModules": 21,
+    "minIn": 0.9,
+    "quietZoneModules": 4,
+    "tileColour": "#FFFFFF"
+  },
+  "type": {
+    "minPt": 6
+  },
+  "units": "pt",
+  "words": {
+    "dropPairs": [
+      [
+        "(",
+        ")"
+      ],
+      [
+        "[",
+        "]"
+      ],
+      [
+        "“",
+        "”"
+      ],
+      [
+        "‘",
+        "’"
+      ],
+      [
+        "«",
+        "»"
+      ],
+      [
+        "\"",
+        "\""
+      ],
+      [
+        "'",
+        "'"
+      ]
+    ],
+    "fills": [
+      {
+        "key": "firstName",
+        "maxChars": 24,
+        "token": "{first name}"
+      },
+      {
+        "key": "street",
+        "maxChars": 48,
+        "token": "{street}"
+      },
+      {
+        "key": "zip",
+        "maxChars": 5,
+        "pattern": "^[0-9]{5}$",
+        "token": "{zip}"
+      }
+    ],
+    "legalDefault": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+    "legalFills": [
+      {
+        "key": "agentName",
+        "maxChars": 64,
+        "phrases": [
+          {
+            "replace": "Real estate agent",
+            "text": "{agent name}, real estate agent"
+          }
+        ],
+        "token": "{agent name}"
+      },
+      {
+        "key": "brokerage",
+        "maxChars": 96,
+        "phrases": [
+          {
+            "text": "with {brokerage}"
+          }
+        ],
+        "token": "{brokerage}"
+      },
+      {
+        "key": "licenseNumber",
+        "maxChars": 32,
+        "phrases": [
+          {
+            "text": "License #{number}"
+          }
+        ],
+        "token": "{number}"
+      }
+    ],
+    "legalMaxChars": 575,
+    "lenderFold": [
+      [
+        65,
+        90,
+        97
+      ],
+      [
+        304,
+        304,
+        105
+      ],
+      [
+        305,
+        305,
+        105
+      ],
+      [
+        383,
+        383,
+        115
+      ],
+      [
+        65313,
+        65338,
+        97
+      ],
+      [
+        65345,
+        65370,
+        97
+      ]
+    ],
+    "lenderPhrases": [
+      "nmls",
+      "commitment to lend",
+      "local lender",
+      "loan officer"
+    ],
+    "lenderSource": "Report-Engine app/templates/farm_mailers.py:136-139 @ ba93a25ab, LENDER_VOCABULARY (nmls|commitment\\s+to\\s+lend|local\\s+lender|loan\\s+officer, IGNORECASE). Matched here on sanitised text, where every whitespace run is one space, folded by lenderFold: each [lo, hi, to] maps a code point c in lo..hi to to + (c - lo), and every other code point is kept. The table holds A-Z, the four non-ASCII letters Python's IGNORECASE matches to ASCII letters except the Kelvin sign (NFC has already made it K): U+0130 and U+0131 to i, U+017F to s; and the fullwidth Latin letters. Nothing else is folded: U+00DF stays itself. A port folds by this table, not by its own case rules (H-2664, KA 1300).",
+    "lineBreaks": [
+      [
+        10,
+        13
+      ],
+      [
+        133,
+        133
+      ],
+      [
+        8232,
+        8233
+      ]
+    ],
+    "removed": [
+      [
+        0,
+        31
+      ],
+      [
+        127,
+        159
+      ],
+      [
+        173,
+        173
+      ],
+      [
+        8203,
+        8207
+      ],
+      [
+        8234,
+        8238
+      ],
+      [
+        8288,
+        8292
+      ],
+      [
+        65279,
+        65279
+      ]
+    ],
+    "whitespace": [
+      [
+        9,
+        13
+      ],
+      [
+        32,
+        32
+      ],
+      [
+        133,
+        133
+      ],
+      [
+        160,
+        160
+      ],
+      [
+        5760,
+        5760
+      ],
+      [
+        8192,
+        8202
+      ],
+      [
+        8232,
+        8233
+      ],
+      [
+        8239,
+        8239
+      ],
+      [
+        8287,
+        8287
+      ],
+      [
+        12288,
+        12288
+      ]
+    ]
+  },
+  "zipRule": {
+    "belowY": 234,
+    "message": "ZIP codes go on the front or the top of the back: the post office reads the lower back for addresses.",
+    "source": "USPS: no state or ZIP lower than 2 3/4 in from the bottom edge of the message side, so y 234 on the 432 pt trim (KA 1494, 2026-12-19). A message-side text slot whose rect reaches below this line may not carry {zip}, a typed 5-digit ZIP or 'XX 12345' (checkWords refuses it at save; printedWords never holds a card)."
+  }
+}

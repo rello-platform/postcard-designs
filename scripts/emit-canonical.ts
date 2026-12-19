@@ -16,6 +16,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 export const canonicalFiles = [
   "catalogue/tokens.v1.json",
+  "catalogue/tokens.v2.json",
   "catalogue/designs.json",
   "catalogue/fonts.v1.json",
   "catalogue/retired.v1.json",
@@ -29,6 +30,7 @@ export const canonicalFiles = [
 const GENERATED = "src/generated/data.ts";
 const EMBEDDED: Array<[string, string]> = [
   ["TOKENS_JSON", "catalogue/tokens.v1.json"],
+  ["TOKENS_V2_JSON", "catalogue/tokens.v2.json"],
   ["FONTS_JSON", "catalogue/fonts.v1.json"],
   ["DESIGNS_JSON", "catalogue/designs.json"],
   ["LOCK_JSON", "published.lock.json"],
@@ -88,13 +90,25 @@ function write(): number {
   }
   lock.files ??= {};
   const refused: string[] = [];
-  const tokens = JSON.parse(read("catalogue/tokens.v1.json")) as { cardTokens: number };
+  // Every tokens file holds the cardTokens its own name says (tokens.v<n>.json holds cardTokens n), and the fonts file its number.
+  const tokenFiles = canonicalFiles.filter((f) => /^catalogue\/tokens\.v[1-9][0-9]*\.json$/.test(f));
   const fonts = JSON.parse(read("catalogue/fonts.v1.json")) as { fontsVersion: number };
-  if (tokens.cardTokens !== 1 || fonts.fontsVersion !== 1) {
-    console.error("[emit] refused: catalogue/tokens.v1.json must hold cardTokens 1 and catalogue/fonts.v1.json fontsVersion 1; a new version is a new file");
+  const files: Array<[string, unknown]> = [];
+  for (const rel of tokenFiles) {
+    const tokens = JSON.parse(read(rel)) as { cardTokens: number };
+    const n = Number(/tokens\.v([0-9]+)\.json$/.exec(rel)![1]);
+    if (tokens.cardTokens !== n) {
+      console.error(`[emit] refused: ${rel} must hold cardTokens ${n}, the number in its own name; a new version is a new file`);
+      return 1;
+    }
+    files.push([rel, tokens]);
+  }
+  if (fonts.fontsVersion !== 1) {
+    console.error("[emit] refused: catalogue/fonts.v1.json must hold fontsVersion 1; a new version is a new file");
     return 1;
   }
-  for (const [rel, v] of [["catalogue/tokens.v1.json", tokens], ["catalogue/fonts.v1.json", fonts]] as const) {
+  files.push(["catalogue/fonts.v1.json", fonts]);
+  for (const [rel, v] of files) {
     const sha = sha256Hex(canonicalJson(v));
     if (!(rel in lock.files)) {
       lock.files[rel] = sha;

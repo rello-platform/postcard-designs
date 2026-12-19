@@ -175,6 +175,16 @@ export interface Tokens {
             source: string;
         }>;
     };
+    /**
+     * USPS: no state or ZIP lower than 2.75 in from the bottom of the message side (tokens v2 on; v1 has none). A message-side text
+     * slot whose rect reaches below `belowY` (y > belowY, on the trim) may not carry {zip}, a typed 5-digit ZIP or "XX 12345":
+     * checkWords refuses it at save with `message`. Data, so a design moves its slot and the rule follows; never per-design code.
+     */
+    zipRule?: {
+        belowY: number;
+        message: string;
+        source: string;
+    };
     words: {
         /** Code-point ranges [lo, hi] that sanitising turns into one space (runs collapse). */
         whitespace: Array<[number, number]>;
@@ -261,7 +271,10 @@ export interface Retired {
     retired: string[];
 }
 export interface Catalogue {
+    /** The LATEST tokens file. An entry is drawn, validated and checked with `tokenSets[entry.cardTokens]`, never with this. */
     tokens: Tokens;
+    /** Every tokens file the catalogue holds, by its cardTokens number. */
+    tokenSets: Record<number, Tokens>;
     fonts: Fonts;
     designs: DesignEntry[];
     lock: PublishedLock;

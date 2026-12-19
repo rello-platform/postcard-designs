@@ -13,6 +13,9 @@ TypeScript 5.9 (ESM, `module: NodeNext`), compiled to a **committed** `dist/`. I
 
 ## Rules that are not negotiable
 
+- **A new USPS or geometry rule is a new tokens file** (tokens v2 holds the USPS barcode strip and the ZIP line, KA 1494): new
+  `catalogue/tokens.v<n>.json`, new entries naming it (`cardTokens`), the old entries retired in `retired.v1.json`. Each entry
+  is validated, worded and laid out with ITS OWN tokens (`tokensFor(entry.cardTokens)`), never the latest. Never edit v1.
 - **Published entries, tokens and fonts are immutable.** Never edit or remove an entry, `catalogue/tokens.v<n>.json`,
   `catalogue/fonts.v<n>.json`, or their lock lines in `published.lock.json` (`entries`, `files`). A change is a new version
   entry or file. `npm run emit` refuses to change a lock line, and test (2) fails on any drift. It also fails, and so does
@@ -55,12 +58,13 @@ tarball, installs it fresh, and loads it through ESM, `require`, tsx, the export
 | `tests/10-final-fallback.test.ts` | the final fallback, `printedWords` (HA-3758) |
 | `tests/11-legal-words.test.ts` | the agent's legal words (RO-5, RE-37), HA-3774 |
 | `tests/12-drop-rule.test.ts` | the drop rule (AUDIT 120 P4-P5, AUDIT 132): the auditor's rows, and the generated property test shared with the Python reference |
+| `tests/14-usps-zones.test.ts` | the USPS clear zones (KA 1494): tokens v2, A@2-D@2, the per-entry zone check, the ZIP rule, the retired list |
 | `tests/13-unicode-tables.test.ts` | AUDIT 132 HA-3853: no code point a font accepts is classed differently by the two ports' Unicode tables (`tests/fixtures/unicode-classes.python.json`, written by the reference's `unicode` mode) |
 
 `tests/catalogue.test.ts` covers the API, the rulings (HA-3756 among them), the fonts and sha256.
 
 **Vectors come from an independent Python reference**, not from the TypeScript. AUDIT 132's is now
-`/Volumes/Agents/archive/home-insight/a1-1450/ref/ref_port.py` (1450's copy of a5-1316m's, with the greeting rule; its `regen.sh` and `seeds.sh` sit beside it) (`python3 -I ref_port.py <repo> verify|gen|prop|unicode`): it must
+`/Volumes/Agents/archive/home-insight/a5-1498/ref/ref_port.py` (1498's copy of 1450's, which is a5-1316m's with the greeting rule; it reads tokens v2 and the ZIP rule, takes a case's `version`, and never rewrites `tokens.v1.json`; 1450's `regen.sh` and `seeds.sh` sit beside the old copy. After `gen`, `git checkout` and re-add the new cases by hand for `sanitize.json` (gen renames and duplicates text in it, 1450's known artifact) and `sed` the `"pt": 33.0,` floats back to `33,`) (`python3 -I ref_port.py <repo> verify|gen|prop|unicode`): it must
 reproduce every existing vector before it writes new ones. Its `prop` mode runs the same generated cases as
 `tests/12-drop-rule.test.ts` and prints the SHA-256 that test pins: change the drop rule in both ports, then re-pin.
 

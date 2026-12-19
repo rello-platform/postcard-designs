@@ -1,7 +1,7 @@
 // @rello-platform/postcard-designs — the postcard design catalogue (RE-36). README.md says how it is versioned and released.
 
 import { canonicalJson } from "./canonical.js";
-import { entry as entryOf, internals } from "./catalogue.js";
+import { entry as entryOf, internals, tokensForVersion } from "./catalogue.js";
 import { fitTextWith, type Fit } from "./fit.js";
 import { TOKENS_JSON } from "./generated/data.js";
 import { layoutWith, type Layout, type LayoutOptions } from "./layout.js";
@@ -29,6 +29,7 @@ export { sha256Hex } from "./sha256.js";
 export { countChars } from "./words.js";
 export { contrastRatio, insideRounded, lockHistoryProblems, lockProblems, publishedFiles, retiredHistoryProblems, retiredProblems, validateEntry } from "./validate.js";
 
+// The words data is the same in every tokens file (tests/14-usps-zones.test.ts checks), so v1's is the package's one.
 const LEGAL_TOKENS = (JSON.parse(TOKENS_JSON) as Tokens).words;
 
 /**
@@ -40,6 +41,18 @@ export const LEGAL_MAX_CHARS: number = LEGAL_TOKENS.legalMaxChars;
 
 /** The legal words a new agent starts with (RO-5, Kelly 2026-12-18), with the agent's fills. The agent may change or clear them. */
 export const LEGAL_DEFAULT: string = LEGAL_TOKENS.legalDefault;
+
+/** The tokens file for a `cardTokens` number (a copy), or null when this catalogue holds none. An entry uses `tokensFor(entry.cardTokens)`. */
+export function tokensFor(cardTokens: number): Tokens | null {
+  return tokensForVersion(cardTokens);
+}
+
+/** The tokens an entry is drawn, checked and worded with: its own `cardTokens`. A caller's entry naming none is an error, never a guess. */
+function ownTokens(e: DesignEntry, who: string): Tokens {
+  const t = internals().tokenSets[e.cardTokens];
+  if (!t) throw new Error(`${who}: ${e.id}@${e.version} is drawn with cardTokens ${e.cardTokens}; this catalogue holds tokens v${Object.keys(internals().tokenSets).join(", v")}`);
+  return t;
+}
 
 /** One published entry, or null when this catalogue has no (id, version). */
 export function entry(id: string, version: number): DesignEntry | null {
@@ -72,8 +85,8 @@ export function sanitize(text: string): string {
  * print, lender words (not in the legal words; HA-3772: also as the words would print with any of their fills missing).
  */
 export function checkWords(e: DesignEntry, field: WordField, text: string): WordCheck {
-  const { tokens, fonts } = internals();
-  return checkWordsWith(e, field, text, tokens, fonts);
+  const { fonts } = internals();
+  return checkWordsWith(e, field, text, ownTokens(e, "checkWords"), fonts);
 }
 
 /**
@@ -95,8 +108,8 @@ export function lenderFold(text: string): string {
  * default for the mailing's kind with every fill missing. Never refuses a card; `words` is Report-Engine's render fact.
  */
 export function printedWords(e: DesignEntry, kind: "farm" | "sphere", field: WordField, text: string, values: FillValues): PrintedWords {
-  const { tokens, fonts } = internals();
-  return printedWordsWith(e, kind, field, text, values, tokens, fonts);
+  const { fonts } = internals();
+  return printedWordsWith(e, kind, field, text, values, ownTokens(e, "printedWords"), fonts);
 }
 
 /** The largest size from maxPt down to minPt (0.5 pt steps) at which the words fit the layer, and its lines. Never throws on words: a glyph the font lacks is { fits: false, reason: "cannot_print" }. */
@@ -107,6 +120,6 @@ export function fitText(layer: TextLayer | SenderLayer | { type: string }, text:
 
 /** The entry resolved for drawing with a colour set (the first when none is named); `{ equalHousingLogo: false }` leaves the mark out. */
 export function layoutPoints(e: DesignEntry, colourSetId?: string, options?: LayoutOptions): Layout {
-  return layoutWith(e, colourSetId, internals().tokens, options);
+  return layoutWith(e, colourSetId, ownTokens(e, "layoutPoints"), options);
 }
 

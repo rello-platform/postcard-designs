@@ -1,6 +1,6 @@
 {
   "name": "@rello-platform/postcard-designs",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The postcard design catalogue for the Rello platform (RE-36): tokens, design entries, fonts, the word rules and their test vectors.",
   "type": "module",
   "main": "dist/index.js",

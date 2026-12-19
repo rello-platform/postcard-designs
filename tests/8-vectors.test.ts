@@ -7,16 +7,16 @@ import { layerOf, readJson } from "./helpers.js";
 
 interface FillCase { name: string; text: string; values: FillValues; out: string; field?: "legal" }
 interface SanCase { name: string; in: string; out: string }
-interface CheckCase { name: string; entry: string; field: "headline" | "note" | "legal"; in: string; ok: boolean; out?: string; problems: Array<{ code: string; detail: string }> }
+interface CheckCase { name: string; entry: string; version?: number; field: "headline" | "note" | "legal"; in: string; ok: boolean; out?: string; problems: Array<{ code: string; detail: string }> }
 interface FitCase { name: string; entry: string; version: number; layer: string; text: string; expect: { fits: boolean; pt: number | null; lines: string[]; reason: string | null } }
 interface FoldCase { name: string; in: string; out: string }
 
 const fill = readJson<{ cases: FillCase[] }>("vectors/fill.json").cases;
 const san = readJson<{ sanitize: SanCase[]; checkWords: CheckCase[]; lenderFold?: FoldCase[] }>("vectors/sanitize.json");
 const fit = readJson<{ cases: FitCase[] }>("vectors/fit.json").cases;
-const byId = (id: string) => {
-  const e = loadCatalogue().designs.find((d) => d.id === id && d.version === 1);
-  if (!e) throw new Error(id);
+const byId = (id: string, version = 1) => {
+  const e = loadCatalogue().designs.find((d) => d.id === id && d.version === version);
+  if (!e) throw new Error(`${id}@${version}`);
   return e;
 };
 
@@ -27,17 +27,18 @@ describe("(8) vectors", () => {
       expect(names).toContain(must);
     const s = [...san.sanitize, ...san.checkWords].map((c) => c.name).join("\n");
     for (const must of ["control", "bidi", "zero-width", "NFC", "unknown fill", "cannot draw", "lender"]) expect(s).toContain(must);
-    expect(fit.length).toBe(66); // + the legal slot on A-D: LEGAL_MAX_CHARS, LEGAL_MAX_CHARS + 1, the default with the largest fills
+    expect(fit.length).toBe(132); // 66 for A-D at v1 (the legal slot: LEGAL_MAX_CHARS, +1, the default with the largest fills) and the same 66 at v2
     // HA-3758 (1): every fit vector states its reason; the out-of-font probe is there for every entry.
     for (const c of fit) expect(c.expect, c.name).toHaveProperty("reason");
-    expect(fit.filter((c) => c.text.includes("東京") && c.expect.reason === "cannot_print").length).toBe(8);
+    expect(fit.filter((c) => c.text.includes("東京") && c.expect.reason === "cannot_print").length).toBe(16);
   });
 
   it("4b: the credit is one 6 pt line; a second only when the name doesn't fit on one (vectors on every photo entry)", () => {
     const credit = fit.filter((c) => c.layer === "credit");
     for (const id of ["A", "B", "C"]) {
-      const mine = credit.filter((c) => c.entry === id);
+      const mine = credit.filter((c) => c.entry === id && c.version === 1);
       expect(mine.map((c) => c.expect.lines.length).sort(), id).toEqual([1, 2]);
+      expect(credit.filter((c) => c.entry === id && c.version === 2).map((c) => c.expect.lines.length).sort(), `${id}@2`).toEqual([1, 2]);
       for (const c of mine) {
         expect(c.text, c.name).toMatch(/^Front photo: .+ \/ Unsplash$/);
         expect([c.expect.fits, c.expect.pt], c.name).toEqual([true, 6]);
@@ -89,7 +90,7 @@ describe("(8) vectors", () => {
   describe("checkWords", () => {
     for (const c of san.checkWords)
       it(c.name, () => {
-        const r = checkWords(byId(c.entry), c.field, c.in);
+        const r = checkWords(byId(c.entry, c.version ?? 1), c.field, c.in);
         expect(r.problems.map((p) => ({ code: p.code, detail: p.detail }))).toEqual(c.problems);
         expect(r.ok).toBe(c.ok);
         if (c.ok) expect(r.text).toBe(c.out);
@@ -100,7 +101,7 @@ describe("(8) vectors", () => {
   describe("fitText", () => {
     for (const c of fit)
       it(c.name, () => {
-        const e = byId(c.entry);
+        const e = byId(c.entry, c.version);
         expect(fitText(layerOf(e, c.layer), c.text)).toEqual(c.expect);
       });
   });
