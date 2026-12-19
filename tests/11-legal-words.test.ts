@@ -54,8 +54,10 @@ describe("RO-5 / RE-37: the agent's legal words", () => {
   });
 
   it("(1) fill.json has the legal default under all 8 subsets of its three fills", () => {
-    const cases = readJson<{ cases: FillCase[] }>("vectors/fill.json").cases.filter((c) => c.field === "legal" && c.text === DEFAULT);
-    expect(cases.length).toBe(8);
+    const all = readJson<{ cases: FillCase[] }>("vectors/fill.json").cases.filter((c) => c.field === "legal" && c.text === DEFAULT);
+    // AUDIT 132 (1316l) adds one more on the same line, its values ending "Jr." and "Inc."; the 8 subsets are the rest.
+    const cases = all.filter((c) => !c.name.includes("(1316l)"));
+    expect([cases.length, all.length - cases.length]).toEqual([8, 1]);
     const seen = new Set(cases.map((c) => Object.keys(c.values).sort().join("+")));
     expect(seen.size).toBe(8);
     for (const c of cases) expect(fillWords(c.text, c.values, "legal"), c.name).toBe(c.out);

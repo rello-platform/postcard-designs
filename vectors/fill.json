@@ -1,5 +1,5 @@
 {
-  "about": "fillWords(text, values) -> out. The text is sanitised first. A value that is missing, empty after sanitising, longer than its cap (countChars), or not matching its pattern counts as no value, and its fill is missing. The fills are tokens.words.fills for a headline or note, and tokens.words.legalFills (the agent's) for the legal words (a case with field \"legal\"). AUDIT 120 P4-P5 (KA 1349): the rule never changes a letter's case, never touches a sentence no drop touched, and never removes or glues a typed letter, digit or the space between two words. (0) Pairs: the tokens.words.dropPairs characters are matched once, on the sanitised text: one stack per pair; a closing character closes its pair's latest open one; a pair whose two characters are the same (a straight quote) is no quote at all between two letters (an apostrophe: \"what's\"), and neither is a curly ’ between two letters (an apostrophe: \"O’Neil\", never the close of a ‘...’ pair; AUDIT 132), otherwise closes only before the end, a space or punctuation (Unicode category P) and opens only at the start, after a space or after the opening character of a pair whose two characters differ, and one that may do both with a non-space after it opens; an opening character that never closes is in no pair. (1) THE boundary, used by every step: in a stretch (the whole text, or the inside of a matched pair) a piece ends at k when a run of '.', '!' or '?' and any closing characters ends at k, a space or the stretch's end follows, and no pair that opens inside the stretch is open at k. The text's pieces are its sentences; the space before a sentence is its separator. (2) In each sentence, for each missing fill in order, each of its phrases longest first (code points; equal lengths in list order), then its token: a phrase that starts (ends) with a letter or digit (\\p{L}\\p{N}) matches only where the typed character before (after) it is not one, so \"with {brokerage}\" never matches inside \"Beckwith\"; tokens have no such edge and drop inside words too. A phrase with \"replace\" is replaced by that text only where the sentence starts with it; any other phrase, and the token, is dropped at every ', '+text, then text (the space next to it stays for step 5). (3) A sentence with nothing dropped goes to (6). Otherwise its own end (the run of '.', '!' or '?' before any closing characters at its end) is marked, and the matched pairs are read inner first: each piece of a pair's inside that a drop left only drops, spaces and punctuation is dropped (keeping the sentence's end only when it is the pair's first piece), so \"(First. {zip}. Last.)\" gives \"(First. Last.)\"; then a pair whose inside a drop left only that is dropped with it, keeping the sentence's end. A pair with no drop in it is never touched, so a typed '()' prints. (4) A sentence that is now only drops, spaces and punctuation is removed with its separator. (5) Each span of touching drops, left to right, with L the character kept before it and R the character after it: the first ', ' the span took outside every pair step 3 dropped (punctuation inside a dropped pair goes with it) comes back, only that one, where it was typed, and the span takes no space, when L is not none, a space or an opening character and R is a letter, digit or present fill, or L and R are both '.', '!' or '?' (AUDIT 132 HA-3852: \"Hi ({zip}, {first name})today.\" gives \"Hi today.\", \"Hi, {zip}, {first name}today.\" gives \"Hi, today.\"); otherwise, if L and R are both '.', '!' or '?', R's run of '.', '!' or '?' goes, the sentence's own end included (the first run stays and the emptied piece goes with its end, so no printed run joins two typed runs anywhere: AUDIT 132 HA-3851, \"Wow!{zip}!Really.\" gives \"Wow!Really.\", \"Wow!{zip}.\" gives \"Wow!\"); else if the span starts a piece (L is none, the opening character of a pair whose two characters differ, or the typed space before the span follows a piece end by (1)) and R is ',', ';' or ':', that run goes, then one space after it; else if it starts a piece and R is a space, R goes; else if L is a space and R is none, a space, the end, one of ',', ';', ':', '.', '!', '?' or a closing character, L goes. So a span beside a letter, digit or fill takes no space (\"Hi {first name}{zip} today.\" with neither gives \"Hi today.\", with the zip only \"Hi 84121 today.\"). (6) Present tokens are replaced by their sanitised values in one pass (a value is never read again). The kept sentences are joined by their separators, the first without one. Cases named 'default …' cover every entry's default words: all fills present, each missing alone, all missing; each output is a correct sentence.",
+  "about": "fillWords(text, values) -> out. The text is sanitised first. A value that is missing, empty after sanitising, longer than its cap (countChars), or not matching its pattern counts as no value, and its fill is missing. The fills are tokens.words.fills for a headline or note, and tokens.words.legalFills (the agent's) for the legal words (a case with field \"legal\"). AUDIT 120 P4-P5 (KA 1349): the rule never changes a letter's case, never touches a sentence no drop touched, and never removes or glues a typed letter, digit or the space between two words. (0) Pairs: the tokens.words.dropPairs characters are matched once, on the sanitised text: one stack per pair; a closing character closes its pair's latest open one; a pair whose two characters are the same (a straight quote) is no quote at all between two letters (an apostrophe: \"what's\"), and neither is a curly ’ between two letters (an apostrophe: \"O’Neil\", never the close of a ‘...’ pair; AUDIT 132), otherwise closes only before the end, a space or punctuation (Unicode category P) and opens only at the start, after a space or after the opening character of a pair whose two characters differ, and one that may do both with a non-space after it opens; an opening character that never closes is in no pair. (1) THE boundary, used by every step: in a stretch (the whole text, or the inside of a matched pair) a piece ends at k when a run of '.', '!' or '?' and any closing characters ends at k, a space or the stretch's end follows, and no pair that opens inside the stretch is open at k. The text's pieces are its sentences; the space before a sentence is its separator. (2) In each sentence, for each missing fill in order, each of its phrases longest first (code points; equal lengths in list order), then its token: a phrase that starts (ends) with a letter or digit (\\p{L}\\p{N}) matches only where the typed character before (after) it is not one, so \"with {brokerage}\" never matches inside \"Beckwith\"; tokens have no such edge and drop inside words too. A phrase with \"replace\" is replaced by that text only where the sentence starts with it; any other phrase, and the token, is dropped at every ', '+text, then text (the space next to it stays for step 5). (3) Each present token then becomes its sanitised value (a value is never read again), and every later step reads the value's own characters. A sentence with nothing dropped goes to (6). Otherwise its own end (the run of '.', '!' or '?' before any closing characters at its end) is marked, and the matched pairs are read inner first: each piece of a pair's inside that a drop left only drops, spaces and punctuation is dropped (keeping the sentence's own end only while what prints just before it, past spaces and opening and closing characters, is not a typed '.', '!' or '?', AUDIT 132 HA-3882), so \"(First. {zip}. Last.)\" gives \"(First. Last.)\"; then a pair whose inside a drop left only that is dropped with it, keeping the sentence's end. A pair with no drop in it is never touched, so a typed '()' prints. (4) A sentence that is now only drops, spaces and punctuation is removed with its separator. (5) Each span of touching drops, left to right, with L the character kept before it and R the character after it: the first ', ' the span took outside every pair step 3 dropped (punctuation inside a dropped pair goes with it) comes back, only that one, where it was typed, and the span takes no space, when L is not none, a space or an opening character (one that opens a pair matched by (0), or an unmatched opening character of a pair whose two characters differ: AUDIT 132 HA-3883) and R is a letter, digit or present fill, or L and R are both '.', '!' or '?' (AUDIT 132 HA-3852: \"Hi ({zip}, {first name})today.\" gives \"Hi today.\", \"Hi, {zip}, {first name}today.\" gives \"Hi, today.\"); otherwise, if L and R are both '.', '!' or '?', R's run of '.', '!' or '?' goes, the sentence's own end included (the first run stays and the emptied piece goes with its end, so no printed run joins two typed runs anywhere: AUDIT 132 HA-3851, \"Wow!{zip}!Really.\" gives \"Wow!Really.\", \"Wow!{zip}.\" gives \"Wow!\"); else if the span starts a piece (L is none, an opening character, or the typed space before the span follows a piece end by (1)) and R is ',', ';' or ':', that run goes, then one space after it; else if it starts a piece and R is a space, R goes; else if L is a space and R is none, a space, the end, one of ',', ';', ':', '.', '!', '?' or a closing character, L goes. So a span beside a letter, digit or fill takes no space (\"Hi {first name}{zip} today.\" with neither gives \"Hi today.\", with the zip only \"Hi 84121 today.\"). (6) A value ending in '.', '!' or '?' with exactly that one mark typed against it (no longer run) prints one mark: the typed one goes (AUDIT 132 HA-3881: \"Visit {street}.\" with \"12 Main St.\" gives \"Visit 12 Main St.\"; \"St.?\" and \"St...\" stay). The kept sentences are joined by their separators, the first without one. Cases named 'default …' cover every entry's default words: all fills present, each missing alone, all missing; each output is a correct sentence.",
   "cases": [
     {
       "name": "rule on a non-default text (the old mockup note): all three present",
@@ -1162,6 +1162,233 @@
       "name": "AUDIT 132 HA-3851 (KA 1387): a closing quote after the joined runs: '“Wow!{zip}.” Next.', no zip",
       "out": "“Wow!” Next.",
       "text": "“Wow!{zip}.” Next.",
+      "values": {}
+    },
+    {
+      "name": "AUDIT 132 HA-3881: a value's period and the typed one print once (1316l)",
+      "out": "Visit 12 Main St.",
+      "text": "Visit {street}.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "AUDIT 132 HA-3881: the same when a drop brings them together (1316l)",
+      "out": "Visit 12 Main St.",
+      "text": "Visit {street}, {zip}.",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "AUDIT 132 HA-3881 control: the zip present, nothing touches (1316l)",
+      "out": "Visit 12 Main St., 84121.",
+      "text": "Visit {street}, {zip}.",
+      "values": {
+        "street": "12 Main St.",
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "AUDIT 132 HA-3881: an initial's period and a drop (1316l)",
+      "out": "Meet J.",
+      "text": "Meet {first name}, {zip}.",
+      "values": {
+        "firstName": "J."
+      }
+    },
+    {
+      "name": "AUDIT 132 HA-3881: a typed '?' after a value's period stays (1316l)",
+      "out": "Do you live at 12 Main St.?",
+      "text": "Do you live at {street}?",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "AUDIT 132 HA-3881: a typed '!' after a value's period stays (1316l)",
+      "out": "Come to 12 Main St.!",
+      "text": "Come to {street}!",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "AUDIT 132 HA-3881: a typed '...' stays as typed (1316l)",
+      "out": "At 12 Main St.... ok",
+      "text": "At {street}... ok",
+      "values": {
+        "street": "12 Main St."
+      }
+    },
+    {
+      "name": "AUDIT 132 HA-3881: a value's '!' against the same typed mark prints once (1316l)",
+      "out": "Meet Jo!",
+      "text": "Meet {first name}!",
+      "values": {
+        "firstName": "Jo!"
+      }
+    },
+    {
+      "name": "AUDIT 132 HA-3881: a value's '?' against the same typed mark prints once (1316l)",
+      "out": "Meet Jo?",
+      "text": "Meet {first name}?",
+      "values": {
+        "firstName": "Jo?"
+      }
+    },
+    {
+      "name": "AUDIT 132 HA-3881 control: a value's '!' against a typed '.' stays as typed (1316l)",
+      "out": "Meet Jo!.",
+      "text": "Meet {first name}.",
+      "values": {
+        "firstName": "Jo!"
+      }
+    },
+    {
+      "name": "AUDIT 132 HA-3881 control: a value's '!' against a typed '!!' stays as typed (1316l)",
+      "out": "Meet Jo!!!",
+      "text": "Meet {first name}!!",
+      "values": {
+        "firstName": "Jo!"
+      }
+    },
+    {
+      "field": "legal",
+      "name": "AUDIT 132 HA-3881: a comma after a value's period stays (1316l)",
+      "out": "Jo Reed Jr., real estate agent.",
+      "text": "{agent name}, real estate agent.",
+      "values": {
+        "agentName": "Jo Reed Jr."
+      }
+    },
+    {
+      "field": "legal",
+      "name": "AUDIT 132 HA-3881: the default legal line, a brokerage ending 'Inc.' and an agent 'Jr.' (1316l)",
+      "out": "Jo Reed Jr., real estate agent with Summit Realty Inc. License #123. Equal Housing Opportunity. Values are estimates.",
+      "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+      "values": {
+        "agentName": "Jo Reed Jr.",
+        "brokerage": "Summit Realty Inc.",
+        "licenseNumber": "123"
+      }
+    },
+    {
+      "name": "AUDIT 132 HA-3882: the sentence keeps its own end when both pieces of a pair go (1316l)",
+      "out": "Hi! Next.",
+      "text": "Hi ({zip}. {street}!) Next.",
+      "values": {}
+    },
+    {
+      "name": "AUDIT 132 HA-3882 control: the second piece survives (1316l)",
+      "out": "Hi (Main!) Next.",
+      "text": "Hi ({zip}. {street}!) Next.",
+      "values": {
+        "street": "Main"
+      }
+    },
+    {
+      "name": "AUDIT 132 HA-3882 control: the first piece survives (1316l)",
+      "out": "Hi (84121.) Next.",
+      "text": "Hi ({zip}. {street}!) Next.",
+      "values": {
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "AUDIT 132 HA-3882: the same inside quotes (1316l)",
+      "out": "Hello? Call me.",
+      "text": "Hello “{first name}. {zip}?” Call me.",
+      "values": {}
+    },
+    {
+      "name": "AUDIT 132 HA-3882: at the end of the text (1316l)",
+      "out": "Hi.",
+      "text": "Hi ({zip}. {zip}.)",
+      "values": {}
+    },
+    {
+      "name": "AUDIT 132 HA-3882 control: one piece (1316l)",
+      "out": "Hi! Next.",
+      "text": "Hi ({zip}!) Next.",
+      "values": {}
+    },
+    {
+      "name": "AUDIT 132 HA-3882 control: another end mark prints first (1316l)",
+      "out": "Go (now!)",
+      "text": "Go (now! {zip}.)",
+      "values": {}
+    },
+    {
+      "name": "AUDIT 132 HA-3883: a straight quote opens: the comma at the start goes (1316l)",
+      "out": "\"welcome home.\"",
+      "text": "\"{first name}, welcome home.\"",
+      "values": {}
+    },
+    {
+      "name": "AUDIT 132 HA-3883: the same with two fills, the zip only (1316l)",
+      "out": "\"84121.\"",
+      "text": "\"{street}, {zip}.\"",
+      "values": {
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "AUDIT 132 HA-3883: single straight quotes (1316l)",
+      "out": "'84121.'",
+      "text": "'{street}, {zip}.'",
+      "values": {
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "AUDIT 132 HA-3883: a comma of two absent details is not brought back (1316l)",
+      "out": "\"84121.\"",
+      "text": "\"{street}, {first name}{zip}.\"",
+      "values": {
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "AUDIT 132 HA-3883 control: curly quotes (1316l)",
+      "out": "“84121.”",
+      "text": "“{street}, {first name}{zip}.”",
+      "values": {
+        "zip": "84121"
+      }
+    },
+    {
+      "name": "AUDIT 132 HA-3883 control: a typed stray '(' still opens (1316l)",
+      "out": "(ok.",
+      "text": "(, {zip} {first name}, ok.",
+      "values": {}
+    },
+    {
+      "name": "AUDIT 132 HA-3881: a value that is only punctuation is still a value in its pair (1316l)",
+      "out": "Hi (—) there.",
+      "text": "Hi ({first name}{zip}) there.",
+      "values": {
+        "firstName": "—"
+      }
+    },
+    {
+      "name": "AUDIT 132 HA-3882: an earlier pair that goes takes its mark with it, so the sentence keeps its end (1316l)",
+      "out": "Hi.",
+      "text": "Hi (“{first name}!” ({zip}.))",
+      "values": {}
+    },
+    {
+      "name": "AUDIT 132 HA-3882 control: the earlier pair stays, so its mark does (1316l)",
+      "out": "Hi (“Jane!”)",
+      "text": "Hi (“{first name}!” ({zip}.))",
+      "values": {
+        "firstName": "Jane"
+      }
+    },
+    {
+      "name": "AUDIT 132 HA-3882: an end mark before a closing quote counts, and the end is not doubled (1316l)",
+      "out": "Hi (“Go!”)",
+      "text": "Hi (“Go!” {zip}.)",
       "values": {}
     }
   ]

@@ -230,7 +230,10 @@ function dropInSentence(b, spans, missing, present, pairs) {
     const closers = new Set(pairs.map(([, c]) => c));
     const openers = new Set(pairs.filter(([o, c]) => o !== c).map(([o]) => o));
     const n = b.length;
-    const cells = b.map((ch) => ({ ch, kind: "t", end: false, fill: false, ins: false, comma: false }));
+    // AUDIT 132 HA-3883: what opens is decided by the pairs matched in the typed words, never by the character alone, so a
+    // straight quote opens as a curly one does, and a closing quote or an apostrophe never does. A typed stray "(" still does.
+    const opensAt = (i) => spans.some(([o]) => o === i) || (openers.has(b[i]) && !spans.some(([, c]) => c === i));
+    const cells = b.map((ch, i) => ({ ch, kind: "t", end: false, fill: false, ins: false, comma: false, opens: opensAt(i) }));
     let k = n;
     while (k > 0 && closers.has(b[k - 1]))
         k -= 1;
@@ -239,7 +242,7 @@ function dropInSentence(b, spans, missing, present, pairs) {
         t -= 1;
     for (let i = t; i < k; i++)
         cells[i].end = true;
-    const at = (i, text) => i + text.length <= n && text.every((ch, j) => cells[i + j].kind === "t" && !cells[i + j].ins && cells[i + j].ch === ch);
+    const at = (i, text) => i + text.length <= n && text.every((ch, j) => cells[i + j].kind === "t" && !cells[i + j].ins && !cells[i + j].fill && cells[i + j].ch === ch);
     // HA-3830: a phrase that starts (ends) with a letter or digit matches only where the typed character before (after) it is
     // not one. A token starts with "{" and ends with "}", so a bare token still fills or drops inside a word.
     const bounded = (i, text) => !(isWordChar(text[0]) && isWordChar(b[i - 1])) && !(isWordChar(text[text.length - 1]) && isWordChar(b[i + text.length]));
@@ -265,7 +268,7 @@ function dropInSentence(b, spans, missing, present, pairs) {
                 // Ruling 1: the default's own casing lives in data, and applies only where the sentence starts with the phrase.
                 const t1 = [...p.text];
                 if (at(0, t1) && bounded(0, t1)) {
-                    cells[0] = { ch: p.replace, kind: "t", end: false, fill: false, ins: true, comma: false };
+                    cells[0] = { ch: p.replace, kind: "t", end: false, fill: false, ins: true, comma: false, opens: false };
                     for (let j = 1; j < t1.length; j++)
                         cells[j].kind = "d";
                 }
@@ -275,22 +278,39 @@ function dropInSentence(b, spans, missing, present, pairs) {
         }
         dropAll(f.token);
     }
-    for (const token of present.keys()) {
+    // AUDIT 132 HA-3881 (1316l): every present fill becomes its value here, after the drops are marked (a value is never read
+    // for fills or phrases) and before any tidy reads a neighbor, so each rule below sees the text as it will print.
+    for (const [token, value] of present) {
         const t1 = [...token];
-        for (let i = 0; i + t1.length <= n; i++)
-            if (at(i, t1))
-                for (let j = i; j < i + t1.length; j++)
-                    cells[j].fill = true;
+        for (let i = 0; i + t1.length <= n; i++) {
+            if (!at(i, t1))
+                continue;
+            Object.assign(cells[i], { ch: value, fill: true });
+            for (let j = i + 1; j < i + t1.length; j++)
+                Object.assign(cells[j], { kind: "x", fill: true });
+        }
     }
-    const fill = (x) => {
-        if (present.size === 0)
-            return x;
-        const alternatives = [...present.keys()].map((key) => key.replace(/[{}]/g, "\\$&")).join("|");
-        return x.replace(new RegExp(alternatives, "g"), (key) => present.get(key));
+    /** A typed character of one of these, not a value (a value that is one character is still a value). */
+    const typedIn = (c, set) => c !== undefined && !c.fill && c.ch.length === 1 && set.includes(c.ch);
+    const terminal = (c) => typedIn(c, TERMINATORS);
+    /**
+     * HA-3881 (KA 1387, widened): a value that ends in . ! or ?, with exactly that one mark typed against it, prints one mark:
+     * the typed one goes ("12 Main St." + "." -> "12 Main St.", "Summit Realty Inc.."  never prints). Any other run stays
+     * ("St.?", "St..."). Then the sentence's text.
+     */
+    const text = () => {
+        const shown = cells.filter((c) => c.kind === "t");
+        for (let i = 0; i < shown.length; i++) {
+            if (!shown[i].fill)
+                continue;
+            const last = shown[i].ch.slice(-1);
+            if (TERMINATORS.includes(last) && terminal(shown[i + 1]) && shown[i + 1].ch === last && !terminal(shown[i + 2]))
+                shown[i + 1].kind = "x";
+        }
+        return cells.map((c) => (c.kind === "t" ? c.ch : "")).join("");
     };
-    const text = () => cells.map((c) => (c.kind === "t" ? c.ch : "")).join("");
     if (!cells.some((c) => c.kind === "d"))
-        return fill(text());
+        return text();
     // A stretch a drop touched that holds only drops, the end, spaces and punctuation.
     const emptied = (from, to) => {
         let drop = false;
@@ -298,7 +318,7 @@ function dropInSentence(b, spans, missing, present, pairs) {
             const c = cells[i];
             if (c.kind === "d")
                 drop = true;
-            else if (!(c.kind === "x" || c.end || c.ch === " " || isPunctuation(c.ch)))
+            else if (c.kind !== "x" && (c.fill || !(c.end || c.ch === " " || isPunctuation(c.ch))))
                 return false;
         }
         return drop;
@@ -308,23 +328,42 @@ function dropInSentence(b, spans, missing, present, pairs) {
             if (cells[i].kind === "t" && !(keepEnd && cells[i].end))
                 cells[i].kind = "d";
     };
+    // AUDIT 132 HA-3882: whether an end mark already prints where k's piece would end the sentence: the last thing standing
+    // before k, past spaces and opening and closing characters, is a typed . ! or ?. A mark with words after it ends an inner
+    // piece, not the sentence.
+    const endsBefore = (k) => {
+        for (let i = k - 1; i >= 0; i--) {
+            const c = cells[i];
+            if (c.kind !== "t" || (!c.fill && (c.ch === " " || c.opens || closers.has(c.ch))))
+                continue;
+            return terminal(c);
+        }
+        return false;
+    };
     // Inner pairs first. Q3: a piece inside a pair that a drop left only punctuation goes, with its separator, as a sentence
-    // does; it keeps the sentence's end only as the pair's first piece (after a piece end, a second . would double it).
+    // does. The sentence's own end stays through every removal; whether it then goes is decided once, below (HA-3882).
     // Ruling 3: a pair a drop left holding only drops, the end, spaces and punctuation goes, with what it holds.
     const removedPairs = [];
+    let endEmptied = false;
     for (const [o, c] of [...spans].sort((x, y) => x[1] - x[0] - (y[1] - y[0]))) {
         if (cells[o].kind !== "t" || cells[c].kind !== "t")
             continue;
         for (const [ps, pe] of piecesOf(b, spans, o + 1, c, closers)) {
             const bs = b[ps] === " " ? ps + 1 : ps;
-            if (emptied(bs, pe))
-                gone(bs, pe, ps === o + 1);
+            if (!emptied(bs, pe))
+                continue;
+            endEmptied ||= pe > t && bs < k;
+            gone(bs, pe, true);
         }
         if (emptied(o + 1, c)) {
             gone(o, c + 1, true);
             removedPairs.push([o, c]);
         }
     }
+    // HA-3882: the piece holding the sentence's end went. The end stays unless an end mark still prints before it, read now,
+    // after every removal: an earlier pair's mark may have gone with its pair ("Hi ({first name}!) ({zip}.)" -> "Hi.").
+    if (endEmptied && endsBefore(t))
+        gone(t, k, false);
     // HA-3774: a sentence a drop left only punctuation is removed whole, with its separator.
     if (emptied(0, n))
         return null;
@@ -371,12 +410,11 @@ function dropInSentence(b, spans, missing, present, pairs) {
         // a removed pair goes with the pair ("Hi ({zip}, {first name})today." -> "Hi today."; "Hi, {zip}, {first name}today." ->
         // "Hi, today."; "today {street}, {street}{zip}", no street -> "today 84121").
         const before = out[out.length - 1];
-        const terminal = (c) => c !== undefined && c.ch.length === 1 && TERMINATORS.includes(c.ch);
         const outsideRemoved = (m) => !removedPairs.some(([o, c]) => o < m && m < c);
         let first = i;
         while (first < j && !(cells[first].comma && outsideRemoved(first)))
             first += 1;
-        const wordBefore = before !== undefined && before.ch !== " " && !openers.has(before.ch);
+        const wordBefore = before !== undefined && before.ch !== " " && !before.opens;
         const keepComma = first < j && wordBefore && (wordSide(R, false) || (terminal(before) && terminal(R)));
         if (keepComma) {
             for (let m = first; m < j && cells[m].comma; m++) {
@@ -386,7 +424,7 @@ function dropInSentence(b, spans, missing, present, pairs) {
         }
         const L = out[out.length - 1];
         if (!keepComma) {
-            const atStart = L === undefined || openers.has(L.ch) || startsPiece(i);
+            const atStart = L === undefined || L.opens || startsPiece(i);
             if (terminal(L) && terminal(R)) {
                 // AUDIT 132 HA-3851 (KA 1387, the whole text, no exception): where a drop leaves two runs of . ! ? touching, the first
                 // stays and the emptied piece goes with its own end, even the sentence's last one, so no printed run joins two typed
@@ -394,15 +432,15 @@ function dropInSentence(b, spans, missing, present, pairs) {
                 while (j < n && cells[j].kind === "t" && terminal(cells[j]))
                     cells[j++].kind = "x";
             }
-            else if (atStart && R !== undefined && R.ch.length === 1 && JOINERS.includes(R.ch)) {
-                while (j < n && cells[j].kind === "t" && cells[j].ch.length === 1 && JOINERS.includes(cells[j].ch))
+            else if (atStart && typedIn(R, JOINERS)) {
+                while (j < n && cells[j].kind === "t" && typedIn(cells[j], JOINERS))
                     cells[j++].kind = "x";
                 if (j < n && cells[j].kind === "t" && cells[j].ch === " ")
                     cells[j++].kind = "x";
             }
             else if (atStart && R !== undefined && R.ch === " ")
                 cells[j++].kind = "x";
-            else if (L !== undefined && L.ch === " " && (R === undefined || R.ch === " " || R.end || (R.ch.length === 1 && ",;:.!?".includes(R.ch)) || closers.has(R.ch))) {
+            else if (L !== undefined && L.ch === " " && (R === undefined || R.ch === " " || R.end || typedIn(R, ",;:.!?") || (!R.fill && closers.has(R.ch)))) {
                 out.pop().kind = "x";
                 // HA-3851 again: taking that space must not join two runs of . ! ? either ("Hi!, {zip} {first name}!, today." ->
                 // "Hi!, today."): the piece the drop emptied goes with its end.
@@ -413,7 +451,7 @@ function dropInSentence(b, spans, missing, present, pairs) {
         }
         i = j;
     }
-    return fill(text());
+    return text();
 }
 /**
  * The fill rule on sanitised words (vectors/fill.json states it in full). The words are cut into sentences by `boundaryAt`,

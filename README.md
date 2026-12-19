@@ -176,11 +176,17 @@ which takes at most one adjoining space, and none when a letter, digit or fill t
 gives "Hi today.", "Hi Jane today." or "Hi 84121 today."); a comma the drop took stays when the next word needs it, at
 most one, and never one from inside a pair the drop removed ("Hi ({zip}, {first name})today." gives "Hi today."). A piece
 the drop emptied between two runs of "." "!" "?" goes with its end, so no printed run joins two typed runs
-("Wow!{zip}!Really." gives "Wow!Really."), the sentence's last end included ("Wow!{zip}." gives "Wow!"). A pair
+("Wow!{zip}!Really." gives "Wow!Really."), the sentence's last end included ("Wow!{zip}." gives "Wow!"). **AUDIT 132,
+1316l:** every step reads a present fill as its value's own characters. A value ending in "." "!" or "?" with that one
+mark typed against it prints one mark ("Visit {street}." with "12 Main St." gives "Visit 12 Main St."; "St.?" and
+"St..." stay). A sentence that keeps a word keeps its own end when the pieces inside a pair go ("Hi ({zip}.
+{street}!) Next." with neither gives "Hi! Next."), unless an end mark already stands just before it. What opens is
+decided by the matched pairs, so a straight quote opens as a curly one does ('"{street}, {zip}."' with the zip only
+gives '"84121."'). A pair
 it left holding only spaces and punctuation goes ("Your home ({zip}) is ready." gives "Your home is ready."), and so does
 a sentence inside a pair ("(First. {zip}. Last.)" gives "(First. Last.)"), while a typed "()" with no fill in it prints.
 A straight quote, or a curly ’, between two letters is an apostrophe, never a quote. Nothing is ever re-cased, and a sentence no drop
-touched prints byte for byte (a typed "Hello !" stays "Hello !"). `vectors/fill.json` states the rule in full, and
+touched prints byte for byte (a typed "Hello !" stays "Hello !"), save the one doubled mark a value's own end would make. `vectors/fill.json` states the rule in full, and
 `tests/12-drop-rule.test.ts` checks its properties over 20,000 generated cases (seed 1349), the same cases the Python
 reference's `prop` mode checks, with the two ports' outputs hashed to the same SHA-256. The ports read their runtimes'
 Unicode tables, which differ where one knows a newer Unicode; `tests/13-unicode-tables.test.ts` requires that no code
