@@ -1,4 +1,308 @@
 # @rello-platform/postcard-designs
 
-The postcard design catalogue for the Rello platform (RE-36). The first commit holds only this file; the package lands in its
-first pull request.
+The postcard design catalogue for the Rello platform (RE-36). It holds the shared tokens, the design entries an agent picks
+from, the fonts, the word rules, and the test vectors that let Report-Engine's Python port prove it follows the same rules.
+
+- **Rello** imports it (the designer, the word checks, the preview, the approval pin).
+- **Report-Engine** vendors its JSON with a manifest and a freshness test, and draws each card from the pinned entry.
+- No runtime call goes either way: both hold the same bytes at build time.
+
+Spec: `RELLO TO BE BUILT/BUILD-|-WORKSTREAM/RELLO-HOME-INSIGHT/RE-36-DESIGNER-BUILD-SPEC-261218.md` (§4.1-§4.4, §6 U-1).
+
+```sh
+npm install "@rello-platform/postcard-designs@github:rello-platform/postcard-designs#v0.1.0"
+```
+
+The repo is public, so a `github:` install needs no token. `dist/` is committed, so an install builds nothing.
+
+## What is in it
+
+| Path | What |
+|---|---|
+| `catalogue/tokens.v1.json` | `cardTokens: 1`, drawn with `fontsVersion: 1`. Geometry in points on Stannp's 9 x 6 in trim (648 x 432 pt, 8.64 pt bleed, 9 pt safe inset). The 6 pt type floor. The fade (black, 0.55 at its dark edge). Contrast 4.5:1 on white card stock. The QR rules (0.9 in, 4 quiet modules, white). The message side's no-art zone (Stannp's address and indicia box). The word rules' character ranges, lender phrases, the lender case-fold table and fills. |
+| `catalogue/designs.json` | The entries, append-only: **A Summit, B Porch, C Canyon, D Bold**, each at version 1, each naming the tokens it is drawn with (`cardTokens: 1`). |
+| `catalogue/retired.v1.json` | The `id@version` the picker no longer offers (empty in v1). Outside the hashed entries; it only grows. |
+| `catalogue/fonts.v1.json` | Per face: the source file and its sha256 (the same files Report-Engine pins), the woff2 sha256, the licence, and every printable code point's advance width. |
+| `published.lock.json` | The sha256 of each published `(id, version)`'s canonical JSON, and of each published tokens and fonts file's (`files`). |
+| `fonts/` | DM Serif Display Regular, Public Sans Regular and Bold (woff2, for Rello's preview), with their SIL OFL licences. |
+| `vectors/fill.json`, `vectors/sanitize.json`, `vectors/fit.json`, `vectors/final.json` | The rules as cases with expected answers, computed by an independent Python reference. A port passes them all. |
+| `src/` | The TypeScript (it runs in Node, a bundler or a browser: no `node:` import, no global but `JSON`). |
+
+## The API
+
+```ts
+import {
+  loadCatalogue, entry, entrySha256,          // the data, checked: every rule below, and every entry against the lock
+  checkWords, sanitize, fillWords, countChars, // the agent's words (§4.3): headline, note and legal
+  LEGAL_MAX_CHARS, LEGAL_DEFAULT,              // the legal words' one limit and their default (RO-5, RE-37)
+  lenderFold,                                  // the lender words' case-fold (tokens.words.lenderFold)
+  printedWords,                                // what a slot prints for one home: the final fallback (HA-3758)
+  isSelectable,                                // whether the picker offers an entry (catalogue/retired.v1.json)
+  fitText, layoutPoints,                       // sizes and rects for drawing
+  validateEntry, lockProblems, lockHistoryProblems, contrastRatio, insideRounded, // the rules themselves
+} from "@rello-platform/postcard-designs";
+
+const a = entry("A", 1);                         // null when this catalogue has no such (id, version)
+const pin = { designId: "A", designVersion: 1, entrySha256: entrySha256(a!) };
+const r = checkWords(a!, "headline", text);      // { ok, text (sanitised), problems: [{ code, detail, message }] }
+const filled = fillWords(r.text, { firstName: "Testfirst", street: "1482 E Sample Ridge Dr", zip: "84121" });
+const fit = fitText(layoutPoints(a!).front.find((l) => l.id === "headline")!, filled); // { fits, pt, lines, reason }
+// At render, one call does the whole rule, and never refuses a card:
+const out = printedWords(a!, "farm", "headline", savedHeadline, { firstName, street, zip });
+// { text, pt, lines, words: "as_sent" | "default_used", why, dropped: [{ key, reason }] }
+// The agent's legal words, with the agent's fills; "" prints no legal line. The mark is an on/off:
+const legal = printedWords(a!, "farm", "legal", savedLegal ?? LEGAL_DEFAULT, { agentName, brokerage, licenseNumber });
+const drawn = layoutPoints(a!, undefined, { equalHousingLogo: false }); // the same layout without the mark
+```
+
+`loadCatalogue()` throws `CatalogueError` if any rule fails. The package's own tests make that impossible for a released
+tag. Every function hands out copies, so a caller cannot change the catalogue.
+
+## The design system
+
+All numbers are points. Every rect is placed on the trim, with its origin at the trim's top-left and y growing downward.
+
+A layer with `bleed: true` keeps its rect on the trim. Each edge that lies on the trim edge is pushed out to the bleed edge
+when drawn (`layoutPoints` gives the `drawRect`).
+
+**Six layer types, and nothing else**:
+
+| Type | What it draws |
+|---|---|
+| `fill` | a colour |
+| `photo` | the agent's photo, cover-cropped |
+| `fade` | black from 0.55 at its `edge` down to 0 |
+| `text` | a slot: `headline`, `note`, `credit` or `legal` |
+| `qr` | the code on a white tile, with a caption |
+| `sender` | the agent's name and brokerage, or the contact lines |
+| `mark` | the Equal Housing house mark (the house only, no lettering), message side, beside the legal words; the agent may turn it off |
+
+Layers draw in list order. **A new design is a new entry, never new code.**
+
+Colours are `#RRGGBB`, or `@bg` / `@ink` / `@accent` from the colour set the agent picked.
+
+What every entry must meet (`validateEntry`, run by `loadCatalogue`):
+
+1. **The schema.** Every key is known. A headline and a note need `maxChars`. A QR layer needs its rect. `defaults` holds
+   farm and sphere words. A photo entry has one photo layer and one 6 pt credit slot; a photo-less entry has neither.
+2. **Fades.** Words over a photo sit over a fade, drawn after the photo, that covers the words.
+3. **Size.** No printed text below 6 pt, the credit, legal lines and QR caption included. Sizes sit on a 0.5 pt grid.
+4. **The QR code.** It is square and at least 0.9 in. Its quiet zone is 4 of the largest modules (the side over 21).
+   It sits on white, inside the safe inset, and nothing is drawn over it. The quiet square (the code grown by the quiet
+   zone) and the caption lie inside the tile's **rounded** white shape, corner arcs included (HA-3757); a radius is at
+   most half the tile's short side. v1's tiles keep the mockup's 9 pt corners with a 17 pt margin round the 72 pt code
+   (the corner needs 13.71 + 9 x (1 - 1/sqrt 2) = 16.35 pt).
+5. **Placement.** Every non-bleed layer is inside the safe inset. Every bleed layer is on the trim. Nothing on the message
+   side touches Stannp's address and indicia box. The Equal Housing mark is on the message side only, and touches no
+   words (`mark_on_words`): turned off, nothing moves, and since nothing is placed or coloured by it, the layout without
+   it is valid whenever the layout with it is (a test validates both).
+6. **Contrast.** Each colour set's ink against its background is at least 4.5:1. So is every text and mark colour against
+   each solid colour it can land on: a fill, a photo's fallback colour (the photo may be left out), or the white card stock.
+7. **Default words.** Each entry's default words pass the word rules and, with every fill missing, are not empty and
+   fit their slots: they are what the final fallback prints. **No default promises a fact a home may lack** (HA-3756): no
+   value, worth, estimate or tax bill, because some homes (the audit's DC homes) have neither; a test checks every
+   default with every set of fills for a home with no value and no tax bill.
+8. **Tokens.** Each entry names its `cardTokens` version, and it is the one the catalogue holds.
+
+**v1 rulings (KA 1300, 2026-12-18):**
+- **D-4:** the photo credit, "Front photo: {name} / Unsplash", prints on the message side as one line at 6 pt. It takes a
+  second line only when the name doesn't fit on one (the slot holds 2); it is never dropped or cut (KA 14:45Z).
+  `vectors/fit.json` has a usual name (one line) and a long one (two lines) for A-C.
+- **D-5:** A-C have `photoSlot.mode: "required"`; D has `"none"`. With no photo key, only D can be chosen.
+- **D-6:** a mailing with no design prints today's card. There is no neighbourhood-drawing fallback. The default words
+  are reworded so every fill drops out whole (KA 1300, 12:56Z): the farm note says "your {street} home", not
+  "your home at {street}", so a missing street reads "your home". `vectors/fill.json` asserts each default with all
+  fills present, each missing alone, and all missing.
+- **HA-3756 (KA 1300, AUDIT 120):** no default promises a fact the home may not have. The defaults are a true
+  invitation. Farm: "Your home has its own page." / "Hi {first name}, your {street} home has its own free page with
+  what's on record for it. Scan the front to see it." Sphere: "See your home's own free page." / "I set up a free home
+  page for the people I know. Scan the front to see what's on record for yours." No default names a page section some
+  pages lack either: "the {zip} market" was dropped (KA 14:45Z). An agent can still write their own words; only the
+  defaults changed.
+- **§4.3 "one line" (KA 14:45Z):** the typed headline holds no line break. The printed headline may wrap to its slot's
+  `maxLines`, as most defaults do.
+
+### Words
+
+There are three fields: `headline` (60 characters), `note` (320) and `legal` (`LEGAL_MAX_CHARS`, below). A character is
+a Unicode code point after NFC, and a fill counts as typed.
+
+**Sanitising.** NFC, then the following, all done with the code-point ranges in `tokens.words`, so a port reads the same
+data:
+- every whitespace character becomes one space;
+- controls, zero-width characters, bidi controls, the BOM and the soft hyphen are removed;
+- `<`, `>` and `&` are kept as text.
+
+**Refused at save:**
+- an empty headline or note (cleared legal words are valid);
+- a line break typed in a headline (code points in `tokens.words.lineBreaks`; a tab is a space; in a note a line break is a
+  space);
+- too many characters;
+- an unknown `{...}`;
+- a `{` or `}` that is not part of a whole `{...}` (`{foo{zip}}`, `{zip`, `zip}`, `{{zip}}`), each named once;
+- a character the slot's font cannot print (named);
+- lender words in a headline or note (Report-Engine's `LENDER_VOCABULARY`), matched on the sanitised text folded by `tokens.words.lenderFold`
+  (H-2664): A-Z, U+0130 and U+0131 to `i`, U+017F to `s` (the letters Python's `IGNORECASE` also matches), and the
+  fullwidth Latin letters, to lower-case ASCII. Nothing else is folded (`ß` stays `ß`). A port folds by the table, not by
+  its own case rules; `vectors/sanitize.json` (`lenderFold` and the `lender:` checkWords cases) is the contract.
+  **HA-3772:** the words are also read as the fill rule would print them with each subset of their fills missing, so
+  `NM{first name}LS` (which prints `NMLS` with no first name) is refused when typed.
+
+Nothing else is checked (D-7).
+
+**The legal words (RO-5, Kelly 2026-12-18; RE-37).** The message side's legal slot holds the agent's own words, prefilled
+with `LEGAL_DEFAULT` (`tokens.words.legalDefault`): "{agent name}, real estate agent with {brokerage}. License #{number}.
+Equal Housing Opportunity. Values are estimates." The agent may change or clear them; they are never refused for what they
+say (no lender-words check), only for length, an unknown fill, a stray brace or a character the font can't print.
+Cleared words print no legal line. The fills are the agent's (`tokens.words.legalFills`): `{agent name}` (64),
+`{brokerage}` (96) and `{number}` (32). A fill's `phrases` drop with it, longest first: no brokerage drops "with
+{brokerage}" and the space before it (so "real estate agent."; "Jane Beckwith {brokerage}." keeps "Beckwith"), and no licence number drops "License #{number}", which
+leaves the sentence only "." so the whole sentence goes, also when the agent kept only that sentence (then the words are
+empty and the default prints with the agent's name; HA-3774). With no agent name the default starts "Real estate agent":
+that capital is data, the phrase "{agent name}, real estate agent" carrying its replacement text, used only where a
+sentence starts with it (AUDIT 120 P4), because the rule itself never re-cases anything. `vectors/fill.json` has the default under all 8 subsets. **One limit:** `LEGAL_MAX_CHARS` = **575**, the largest count whose worst-case string (as for the
+note: "Mmm wow ..." to n characters) fits every entry's legal slot at 6 pt or more; `vectors/fit.json` shows 575 fits on
+A-D and 576 does not, and the Python reference measures it again on every verify. The text is drawn 253 pt wide, beside
+the 24 pt Equal Housing mark.
+
+**Fills.** `{first name}` (24 characters at most), `{street}` (48) and `{zip}` (5 digits). A fill with no value drops
+out, with a comma that only served it. **HA-3774:** a fill's phrases drop longest first; a drop never leaves a sentence
+that is only punctuation (a lone "." is removed with it). **AUDIT 120 P4-P5 (KA 1349), designed out:** the words a loan
+officer types never change. One boundary function cuts the text into sentences, and the inside of each bracket or quote
+pair (`tokens.words.dropPairs`) into its own sentences; every cleanup step asks the same function. Each drop works inside
+its own sentence only. A phrase that starts or ends with a letter or digit matches only at a word boundary there, so "with
+{brokerage}" never matches inside "Beckwith" (a bare token still fills inside a word). Drops that touch are one span,
+which takes at most one adjoining space, and none when a letter, digit or fill touches it ("Hi {first name}{zip} today."
+gives "Hi today.", "Hi Jane today." or "Hi 84121 today."); a comma the drop took stays when the next word needs it, at
+most one, and never one from inside a pair the drop removed ("Hi ({zip}, {first name})today." gives "Hi today.").
+**AUDIT 132, 1316m (HA-3909):** after a typed colon a missing detail starts a piece, so the label and its space stay and
+the comma goes ("Your address: {street}, Salt Lake City" with no street gives "Your address: Salt Lake City"; where
+nothing follows the comma, the space goes too); a comma
+between two details is a list separator and goes with whichever is missing ("Call {agent name}, {brokerage}, at
+801-555-0123." with no name gives "Call West Co., at 801-555-0123."). A greeting keeps its comma ("Hi {first name}, your
+home" gives "Hi, your home"), and so does "Visit {street}, Salt Lake City", which no rule can tell from a greeting. A piece
+the drop emptied between two runs of "." "!" "?" goes with its end, so no printed run joins two typed runs
+("Wow!{zip}!Really." gives "Wow!Really."), the sentence's last end included ("Wow!{zip}." gives "Wow!"). **AUDIT 132,
+1316l:** every step reads a present fill as its value's own characters. A value ending in "." "!" or "?" with that one
+mark typed against it prints one mark ("Visit {street}." with "12 Main St." gives "Visit 12 Main St."; "St.?" and
+"St..." stay). A sentence that keeps a word keeps its own end when the pieces inside a pair go ("Hi ({zip}.
+{street}!) Next." with neither gives "Hi! Next."), unless an end mark already stands just before it. What opens is
+decided by the matched pairs, so a straight quote opens as a curly one does ('"{street}, {zip}."' with the zip only
+gives '"84121."'). A pair
+it left holding only spaces and punctuation goes ("Your home ({zip}) is ready." gives "Your home is ready."), and so does
+a sentence inside a pair ("(First. {zip}. Last.)" gives "(First. Last.)"), while a typed "()" with no fill in it prints.
+A straight quote, or a curly ’, between two letters is an apostrophe, never a quote. Nothing is ever re-cased, and a sentence no drop
+touched prints byte for byte (a typed "Hello !" stays "Hello !"), save the one doubled mark a value's own end would make. `vectors/fill.json` states the rule in full, and
+`tests/12-drop-rule.test.ts` checks its properties over 20,000 generated cases (seed 1349), the same cases the Python
+reference's `prop` mode checks, with the two ports' outputs hashed to the same SHA-256. The ports read their runtimes'
+Unicode tables, which differ where one knows a newer Unicode; `tests/13-unicode-tables.test.ts` requires that no code
+point a font accepts is among them (AUDIT 132 HA-3853), so the font gate keeps the printed words equal.
+
+**Fitting.** Sizes step down 0.5 pt from `maxPt` to `minPt`, with greedy line breaks. Width is the sum of advance widths
+with no kerning (ReportLab doesn't kern). `fitText` never throws on words: a glyph the font lacks is
+`{ fits: false, reason: "cannot_print" }`. `vectors/fit.json` states it in full; its expectations were computed by an
+independent Python reference.
+
+**The final fallback (HA-3758, KA 1300).** At render nothing refuses a card for its words. `printedWords` gives what a
+slot prints for one home:
+1. words `checkWords` refuses (a drifted rule) print the default;
+2. a fill whose value can't print in the slot's font, or holds a word wider than the slot at `minPt`, is dropped as if
+   missing, and the fill rule re-reads the sentence;
+3. words that are empty after the fills (a field that is only a token), that hold lender words after the fills (HA-3772:
+   `NM{first name}` with the first name "LS"), or that fit at no size print the entry's default for the mailing's kind
+   **with every fill missing**, which the validator proves is not empty and fits.
+
+The legal words differ: cleared words print nothing (`text: ""`, `pt: null`); there is no lender-words step; and their
+fallback is `LEGAL_DEFAULT` filled with the same agent's values (so the name and licence stay), or with every fill missing
+if even that does not fit (the validator proves that one fits).
+
+The answer carries Report-Engine's render fact (`words: "as_sent" | "default_used"`), why the default was used, and the
+fills dropped. `vectors/final.json` states it in full, with the audit's probes (a 48-W street, `東京`, `{street}` alone)
+for every entry.
+
+## Versioning: published entries are immutable
+
+1. **A published `(id, version)` never changes and is never removed.** Nor does a published tokens or fonts file
+   (`catalogue/tokens.v<n>.json`, `catalogue/fonts.v<n>.json`, H-2665): each has its line in the lock's `files`, the
+   sha256 of its canonical JSON. A change to a token or a font metric is a new version file, and the entries drawn with
+   it are new entry versions naming it (`cardTokens`).
+   - A change is a new entry with the next version.
+   - **Retiring** a version (taking it out of the picker) adds its `id@version` to `catalogue/retired.v1.json` (4a,
+     KA 14:45Z). Retirement lives outside the hashed entry, so the entry's sha256, and every approval pinned to it, is
+     unchanged, and Report-Engine still draws it. The list only grows: `scripts/lock-history.ts` refuses a name dropped
+     since any `v*` tag, and every name must be an entry of the catalogue (`loadCatalogue` checks that too). It is not in
+     the lock's `files`, because it must be able to grow. `isSelectable(entry)` is the picker's answer.
+   - `published.lock.json` enforces this. Test (2) fails if an entry or file differs from its lock line or a line has
+     no entry or file. It also fails if a lock line at any `v*` tag was changed or dropped since, and so does the
+     pre-push hook (`scripts/lock-history.ts`: every `v*` tag's lock, latest first; a shallow clone or an unreadable
+     tag lock is refused).
+2. **An approved mailing pins `{designId, designVersion, entrySha256}`.** Every card of that approval is drawn from
+   exactly that entry.
+3. **Package version:** a release that adds entries or versions is a minor bump. A breaking API change is a major bump.
+   Each release tag is `vX.Y.Z` and matches `package.json`.
+
+## Releasing: receiver before caller, every time
+
+1. Merge the PR (main is PR-only). Tag `vX.Y.Z` on the merge commit and push the tag. The pre-push hook's tag-dist-gate
+   refuses a stale `dist/`.
+2. **Report-Engine vendors the tag and deploys** (the re-vendor steps below). Wait for its deploy to be live.
+3. **Rello bumps its pin** to `github:rello-platform/postcard-designs#vX.Y.Z`. Then run
+   `npx rello-scripts check-lockfile-ssh --fix`. The lockfile must say `git+https`.
+
+Rello can then offer only versions Report-Engine already holds, and Report-Engine never drops one. If the order is broken,
+Report-Engine answers `422 design_unknown` to the proof, before anything is approved (spec §4.1 rule 4).
+
+### Re-vendoring into Report-Engine
+
+This is the same pattern as `app/brand/brand.meta.json`, which comes from `@rello-platform/slugs` through
+`scripts/vendor_platform_brand.py`. The vendoring script itself lands in U-3.
+
+1. Fetch the tag: `git fetch --tags` in a clone of this repo, then `git rev-parse vX.Y.Z^{commit}` for the tag commit.
+2. Copy these files byte for byte from the tag into Report-Engine's vendored folder:
+   `catalogue/tokens.v1.json`, `catalogue/designs.json`, `catalogue/fonts.v1.json`, `catalogue/retired.v1.json`,
+   `published.lock.json` and
+   `vectors/*.json` (fill, sanitize, fit, final).
+3. Write the manifest: `{ tag, tagCommit, files: { <path>: <sha256> } }`.
+4. Report-Engine's freshness test re-hashes the vendored files against the manifest. It also checks that each TTF it pins
+   has the `sourceSha256` in `fonts.v1.json`, so the preview's woff2 and the print's TTF are the same font.
+5. Run Report-Engine's port tests against the vectors (fill, sanitise and fold, checkWords, fit, final, and each
+   entry's and each `files` line's sha256 by `json.dumps(v, sort_keys=True, separators=(",", ":"), ensure_ascii=False)`),
+   then deploy.
+
+## Fonts
+
+Each face is the exact file Report-Engine pins (`app/templates/base.py` @ `ba93a25ab`), checked by sha256 before
+conversion. `scripts/build-fonts.py` turns each into woff2. It is reproducible: two runs give the same bytes. It needs
+`fonttools` and `brotli`, and only a maintainer runs it, when a font changes.
+
+| Face | Source (pinned commit) | Source sha256 |
+|---|---|---|
+| DM Serif Display Regular | `google/fonts@e634b72c…/ofl/dmserifdisplay/DMSerifDisplay-Regular.ttf` | `8cc36435…5ab616` |
+| Public Sans Regular | `uswds/public-sans@e40fcf56…/fonts/ttf/PublicSans-Regular.ttf` | `b577e9bc…d88379` |
+| Public Sans Bold | `uswds/public-sans@e40fcf56…/fonts/ttf/PublicSans-Bold.ttf` | `bddd96a0…b863a6` |
+
+Full URLs and hashes are in `catalogue/fonts.v1.json`. The licences, SIL Open Font License 1.1, are
+`fonts/OFL-DMSerifDisplay.txt` (from `google/fonts@e634b72c…/ofl/dmserifdisplay/OFL.txt`) and `fonts/OFL-PublicSans.md`
+(Report-Engine's `app/fonts/licenses/PublicSans-LICENSE.md`).
+
+## Working on it
+
+```sh
+npm ci && npm run hooks   # npm ci does NOT wire the hooks (no prepare, as in every rello-platform package: a
+                           # prepare would make each consumer's github: install fetch the devDependencies first);
+                           # `npm run hooks` sets core.hooksPath to the tracked .husky and fails loudly if it can't
+npm test               # tsc of the tests, vitest (the spec's tests 1-9 and more), and the packed-tarball consumer test
+npm run lint
+npm run emit           # after editing any JSON: re-emit canonically, regenerate src/generated/data.ts,
+                       # and publish (add the lock line of) any new entry; refuses if a published entry changed
+```
+
+- **Adding a design or a version:** append the entry to `catalogue/designs.json`, run `npm run emit`, then `npm test`.
+- **The pre-push hook** runs tsc, the compile, a check that `dist/` matches it, eslint, `npm test` and the lock history.
+  It never takes `--no-verify`.
+- **No GitHub Actions workflow** exists here and none may be added.
+- **Test data is synthetic only:** "Testfirst" and "Sample Ridge Dr", never a real person, photographer or customer.
+
+## Licence
+
+The code and data are UNLICENSED (see `LICENSE`). The fonts are under the SIL Open Font License 1.1 (see `fonts/`).

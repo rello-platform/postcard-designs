@@ -1,0 +1,11 @@
+/** catalogue/tokens.v1.json */
+export declare const TOKENS_JSON: string;
+/** catalogue/fonts.v1.json */
+export declare const FONTS_JSON: string;
+/** catalogue/designs.json */
+export declare const DESIGNS_JSON: string;
+/** published.lock.json */
+export declare const LOCK_JSON: string;
+/** catalogue/retired.v1.json */
+export declare const RETIRED_JSON: string;
+//# sourceMappingURL=data.d.ts.map
