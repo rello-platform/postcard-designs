@@ -173,13 +173,18 @@ pair (`tokens.words.dropPairs`) into its own sentences; every cleanup step asks 
 its own sentence only. A phrase that starts or ends with a letter or digit matches only at a word boundary there, so "with
 {brokerage}" never matches inside "Beckwith" (a bare token still fills inside a word). Drops that touch are one span,
 which takes at most one adjoining space, and none when a letter, digit or fill touches it ("Hi {first name}{zip} today."
-gives "Hi today.", "Hi Jane today." or "Hi 84121 today."); a comma the drop took stays when the next word needs it. A pair
+gives "Hi today.", "Hi Jane today." or "Hi 84121 today."); a comma the drop took stays when the next word needs it, at
+most one, and never one from inside a pair the drop removed ("Hi ({zip}, {first name})today." gives "Hi today."). A piece
+the drop emptied between two runs of "." "!" "?" goes with its end, so no printed run joins two typed runs
+("Wow!{zip}!Really." gives "Wow!Really."); the sentence's own end always stays. A pair
 it left holding only spaces and punctuation goes ("Your home ({zip}) is ready." gives "Your home is ready."), and so does
 a sentence inside a pair ("(First. {zip}. Last.)" gives "(First. Last.)"), while a typed "()" with no fill in it prints.
-A straight quote between two letters is an apostrophe, never a quote. Nothing is ever re-cased, and a sentence no drop
+A straight quote, or a curly ’, between two letters is an apostrophe, never a quote. Nothing is ever re-cased, and a sentence no drop
 touched prints byte for byte (a typed "Hello !" stays "Hello !"). `vectors/fill.json` states the rule in full, and
 `tests/12-drop-rule.test.ts` checks its properties over 20,000 generated cases (seed 1349), the same cases the Python
-reference's `prop` mode checks, with the two ports' outputs hashed to the same SHA-256.
+reference's `prop` mode checks, with the two ports' outputs hashed to the same SHA-256. The ports read their runtimes'
+Unicode tables, which differ where one knows a newer Unicode; `tests/13-unicode-tables.test.ts` requires that no code
+point a font accepts is among them (AUDIT 132 HA-3853), so the font gate keeps the printed words equal.
 
 **Fitting.** Sizes step down 0.5 pt from `maxPt` to `minPt`, with greedy line breaks. Width is the sum of advance widths
 with no kerning (ReportLab doesn't kern). `fitText` never throws on words: a glyph the font lacks is

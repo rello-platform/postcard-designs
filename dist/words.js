@@ -148,6 +148,8 @@ export function fillWordsWith(text, values, words, fills = words.fills) {
     return applyFills(clean, missing, present, words.dropPairs);
 }
 const TERMINATORS = ".!?";
+/** U+2019: the closer of ‘…’, and the curly apostrophe; between two letters it is always the apostrophe (1316j). */
+const CURLY_APOSTROPHE = "\u2019";
 const JOINERS = ",;:";
 const isPunctuation = (ch) => /^\p{P}$/u.test(ch);
 /** A letter or a digit, Unicode-aware (\p{L}\p{N}, not ASCII \w): what a word boundary is between (HA-3830, HA-3831). */
@@ -158,7 +160,7 @@ const isLetter = (ch) => ch !== undefined && /^\p{L}$/u.test(ch);
  * match in the sanitised words (one paragraph: sanitising makes every whitespace a space), as [open, close] code-point
  * indexes. Each pair keeps its own stack. A closing character closes the latest open one of its pair. A straight quote
  * (both characters the same) between two letters is an apostrophe ("what's", "O'Neil"), never a quote character (Q3,
- * 1316h). Otherwise a straight quote closes only before the end, a space or punctuation, and opens only at the start, after
+ * 1316h), and so is a curly ’ between two letters ("O’Neil"), never the close of a ‘…’ pair (1316j). Otherwise a straight quote closes only before the end, a space or punctuation, and opens only at the start, after
  * a space or after an opening character; one that may do both and has a character other than a space after it leans on
  * what follows, so it opens ('()!' is a quote around "()!", never the close of an earlier stray quote). A character that
  * closes nothing and may open, opens. An opening character that never closes (a typed stray "(") is in no pair.
@@ -173,8 +175,8 @@ function matchedPairs(cps, pairs) {
         const next = cps[i + 1];
         const p = pairs.findIndex(([, c]) => c === ch);
         const q = pairs.findIndex(([o]) => o === ch);
-        if (p >= 0 && p === q && isLetter(prev) && isLetter(next))
-            continue; // Q3: an apostrophe between two letters
+        if (p >= 0 && (p === q || ch === CURLY_APOSTROPHE) && isLetter(prev) && isLetter(next))
+            continue; // Q3, 1316j: an apostrophe between two letters
         const mayOpen = q >= 0 && (pairs[q][0] !== pairs[q][1] || prev === undefined || prev === " " || openers.has(prev));
         let mayClose = p >= 0 && (pairs[p][0] !== pairs[p][1] || next === undefined || next === " " || isPunctuation(next));
         if (mayOpen && mayClose && p === q && next !== undefined && next !== " ")
@@ -309,6 +311,7 @@ function dropInSentence(b, spans, missing, present, pairs) {
     // Inner pairs first. Q3: a piece inside a pair that a drop left only punctuation goes, with its separator, as a sentence
     // does; it keeps the sentence's end only as the pair's first piece (after a piece end, a second . would double it).
     // Ruling 3: a pair a drop left holding only drops, the end, spaces and punctuation goes, with what it holds.
+    const removedPairs = [];
     for (const [o, c] of [...spans].sort((x, y) => x[1] - x[0] - (y[1] - y[0]))) {
         if (cells[o].kind !== "t" || cells[c].kind !== "t")
             continue;
@@ -317,8 +320,10 @@ function dropInSentence(b, spans, missing, present, pairs) {
             if (emptied(bs, pe))
                 gone(bs, pe, ps === o + 1);
         }
-        if (emptied(o + 1, c))
+        if (emptied(o + 1, c)) {
             gone(o, c + 1, true);
+            removedPairs.push([o, c]);
+        }
     }
     // HA-3774: a sentence a drop left only punctuation is removed whole, with its separator.
     if (emptied(0, n))
@@ -361,14 +366,20 @@ function dropInSentence(b, spans, missing, present, pairs) {
         const R = j < n ? cells[j] : undefined;
         // A ", " that a drop in the span took served what follows the span too when a letter, digit or fill touches it, or when
         // taking it would join two runs of . ! ? ("84121!, Jane!" -> "!, !", never "!!"): it stays where it was typed, and the
-        // span takes no space.
+        // span takes no space. AUDIT 132 HA-3852: at most one comes back, the first outside every pair the drop removed, and
+        // only between surviving words (what prints before the span is not a space or an opening character): punctuation inside
+        // a removed pair goes with the pair ("Hi ({zip}, {first name})today." -> "Hi today."; "Hi, {zip}, {first name}today." ->
+        // "Hi, today."; "today {street}, {street}{zip}", no street -> "today 84121").
         const before = out[out.length - 1];
         const terminal = (c) => c !== undefined && c.ch.length === 1 && TERMINATORS.includes(c.ch);
-        const keepComma = cells.slice(i, j).some((c) => c.comma) && (wordSide(R, false) || (terminal(before) && terminal(R)));
+        const outsideRemoved = (m) => !removedPairs.some(([o, c]) => o < m && m < c);
+        let first = i;
+        while (first < j && !(cells[first].comma && outsideRemoved(first)))
+            first += 1;
+        const wordBefore = before !== undefined && before.ch !== " " && !openers.has(before.ch);
+        const keepComma = first < j && wordBefore && (wordSide(R, false) || (terminal(before) && terminal(R)));
         if (keepComma) {
-            for (let m = i; m < j; m++) {
-                if (!cells[m].comma)
-                    continue;
+            for (let m = first; m < j && cells[m].comma; m++) {
                 cells[m].kind = "t";
                 out.push(cells[m]);
             }
@@ -376,7 +387,13 @@ function dropInSentence(b, spans, missing, present, pairs) {
         const L = out[out.length - 1];
         if (!keepComma) {
             const atStart = L === undefined || openers.has(L.ch) || startsPiece(i);
-            if (atStart && R !== undefined && R.ch.length === 1 && JOINERS.includes(R.ch)) {
+            if (terminal(L) && terminal(R) && !R.end) {
+                // AUDIT 132 HA-3851: a piece the drop emptied between two runs of . ! ? goes whole, its end included, so no printed
+                // run joins two typed runs ("Wow!{zip}!Really." -> "Wow!Really."). The sentence's own end is never taken.
+                while (j < n && cells[j].kind === "t" && terminal(cells[j]))
+                    cells[j++].kind = "x";
+            }
+            else if (atStart && R !== undefined && R.ch.length === 1 && JOINERS.includes(R.ch)) {
                 while (j < n && cells[j].kind === "t" && cells[j].ch.length === 1 && JOINERS.includes(cells[j].ch))
                     cells[j++].kind = "x";
                 if (j < n && cells[j].kind === "t" && cells[j].ch === " ")
@@ -386,6 +403,11 @@ function dropInSentence(b, spans, missing, present, pairs) {
                 cells[j++].kind = "x";
             else if (L !== undefined && L.ch === " " && (R === undefined || R.ch === " " || R.end || (R.ch.length === 1 && ",;:.!?".includes(R.ch)) || closers.has(R.ch))) {
                 out.pop().kind = "x";
+                // HA-3851 again: taking that space must not join two runs of . ! ? either ("Hi!, {zip} {first name}!, today." ->
+                // "Hi!, today."): the piece the drop emptied goes with its end, never the sentence's own end.
+                if (terminal(out[out.length - 1]) && terminal(R) && !R.end)
+                    while (j < n && cells[j].kind === "t" && terminal(cells[j]))
+                        cells[j++].kind = "x";
             }
         }
         i = j;

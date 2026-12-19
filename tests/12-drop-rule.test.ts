@@ -186,15 +186,64 @@ describe("AUDIT 120 P5 final review: the auditor's rows, each with its control (
   });
 });
 
+describe("AUDIT 132 (1316j): HA-3851 no printed run joins two typed runs, HA-3852 a removed pair takes its commas, 1316j the curly apostrophe", () => {
+  const S = "1482 E Sample Ridge Dr";
+  const rows: Array<[string, string, FillValues, string]> = [
+    // HA-3851: a piece the drop emptied between two runs of . ! ? goes whole, its end included
+    ["HA-3851: 'Wow!{zip}!Really.', no zip", "Wow!{zip}!Really.", {}, "Wow!Really."],
+    ["HA-3851: the fill in a pair, 'Wow!({zip})!Really.', no zip", "Wow!({zip})!Really.", {}, "Wow!Really."],
+    ["HA-3851: mixed marks, no end after the last word, 'Hi!{zip}?Really', no zip", "Hi!{zip}?Really", {}, "Hi!Really"],
+    ["HA-3851: two emptied pieces in a row, 'Hi!{zip}?{first name}!Really.', neither", "Hi!{zip}?{first name}!Really.", {}, "Hi!Really."],
+    ["HA-3851 (seed 1376): taking the space before a drop joins no runs either, 'Hi!, {zip} {first name}!, today.', neither", "Hi!, {zip} {first name}!, today.", {}, "Hi!, today."],
+    ["HA-3851 control (seed 1376): the same with both, as typed", "Hi!, {zip} {first name}!, today.", { zip: "84121", firstName: "Testfirst" }, "Hi!, 84121 Testfirst!, today."],
+    ["HA-3851 control: with a zip, as typed", "Wow!{zip}!Really.", { zip: "84121" }, "Wow!84121!Really."],
+    ["HA-3851 control: the sentence's own end is never taken, 'Wow!{zip}.', no zip", "Wow!{zip}.", {}, "Wow!."],
+    ["HA-3851 control: nor before the next sentence, 'Wow!{zip}. Next.', no zip", "Wow!{zip}. Next.", {}, "Wow!. Next."],
+    // HA-3852: punctuation inside a removed pair goes with the pair; at most one ', ' comes back, between surviving words
+    ["HA-3852: 'Hi ({zip}, {first name})today.', neither", "Hi ({zip}, {first name})today.", {}, "Hi today."],
+    ["HA-3852: the same with a space after the pair (unchanged)", "Hi ({zip}, {first name}) today.", {}, "Hi today."],
+    ["HA-3852: 'Hi ({zip}, {first name}){street}.', the street only", "Hi ({zip}, {first name}){street}.", { street: "Main" }, "Hi Main."],
+    ["HA-3852: 'Hi, {zip}, {first name}today.', neither: one comma, not two", "Hi, {zip}, {first name}today.", {}, "Hi, today."],
+    ["HA-3852: a comma inside a removed pair never comes back, even with no space before the pair: 'Hi!({zip}, {first name})!Bye.', neither", "Hi!({zip}, {first name})!Bye.", {}, "Hi!Bye."],
+    ["HA-3852: a comma between two dropped fills is no separator, 'today {street}, {street}{zip}', the zip only", "today {street}, {street}{zip}", { zip: "84121" }, "today 84121"],
+    ["HA-3852 control: a comma between two surviving fills comes back", "{street}{zip}, {first name}{street}", { street: S }, `${S}, ${S}`],
+    ["HA-3852 control: the pair with both, as typed", "Hi ({zip}, {first name})today.", { zip: "84121", firstName: "Testfirst" }, "Hi (84121, Testfirst)today."],
+    ["HA-3852 control: the pair with the zip only keeps its zip", "Hi ({zip}, {first name})today.", { zip: "84121" }, "Hi (84121)today."],
+    ["HA-3852 control (direct comma, unchanged): 'Hi, {zip}today.'", "Hi, {zip}today.", {}, "Hi, today."],
+    ["HA-3852 control (direct comma, unchanged): 'Hi!, {zip}! Bye.'", "Hi!, {zip}! Bye.", {}, "Hi!, ! Bye."],
+    ["HA-3852 control (direct comma after a closer): '(Hi), {zip}today.'", "(Hi), {zip}today.", {}, "(Hi), today."],
+    // 1316j: a curly \u2019 between two letters is an apostrophe, exactly as the straight one
+    ["1316j: the auditor's row, '\u2018O\u2019Neil. {zip}.\u2019 Next.', no zip", "\u2018O\u2019Neil. {zip}.\u2019 Next.", {}, "\u2018O\u2019Neil.\u2019 Next."],
+    ["1316j control: the same with a straight apostrophe prints the same shape", "\u2018O'Neil. {zip}.\u2019 Next.", {}, "\u2018O'Neil.\u2019 Next."],
+    ["1316j control: with a zip, as typed", "\u2018O\u2019Neil. {zip}.\u2019 Next.", { zip: "84121" }, "\u2018O\u2019Neil. 84121.\u2019 Next."],
+    ["1316j: 'O\u2019Neil {zip}.', no zip", "O\u2019Neil {zip}.", {}, "O\u2019Neil."],
+    ["1316j: '\u2018Hi O\u2019Neil\u2019 today.' prints as typed", "\u2018Hi O\u2019Neil\u2019 today.", {}, "\u2018Hi O\u2019Neil\u2019 today."],
+    ["1316j: the real \u2018\u2026\u2019 pair is still matched: '\u2018Hi O\u2019Neil {zip}\u2019 today.', no zip", "\u2018Hi O\u2019Neil {zip}\u2019 today.", {}, "\u2018Hi O\u2019Neil\u2019 today."],
+    ["1316j: a real pair a drop emptied still goes: '\u2018{zip}\u2019 O\u2019Neil.', no zip", "\u2018{zip}\u2019 O\u2019Neil.", {}, "O\u2019Neil."],
+  ];
+  for (const [name, text, values, want] of rows) it(name, () => expect(fillWords(text, values)).toBe(want));
+
+  it("the b-term checker refuses each auditor output and passes each ruled one (the instrument, on known hits and controls)", () => {
+    expect(bTermBad("Hi!{zip}?Really", "Hi!?Really")).toBe(true);
+    expect(bTermBad("Wow!{zip}!Really.", "Wow!!Really.")).toBe(true);
+    expect(bTermBad("First. {zip}. Last.", "First.. Last.")).toBe(true);
+    // the joined run must also end the output: "!!" before a word is refused even when the sentence ends in "!"
+    expect(bTermBad("Hi!{zip}!Really!", "Hi!!Really")).toBe(true);
+    expect(bTermBad("Hi!{zip}?Really", "Hi!Really")).toBe(false);
+    expect(bTermBad("Lic., {number}!", "Lic.!")).toBe(false);
+    expect(bTermBad("Wow!{zip}!\u2019", "Wow!!\u2019")).toBe(false);
+  });
+});
+
 // ---- Ruling 4: the generated property test. The generator, its PRNG (mulberry32) and the case order are ref_port.py's.
 const SEED = 1349;
 const TEXTS = 2500;
-/** `python3 -I ref_port.py <repo> prop` (a4-1358; re-pinned a4-1360, then a4-1372 for AUDIT 120 P5's final review): the Python port's 20,000 outputs, joined by "\n", hashed. */
-const OUTPUTS_SHA256 = "8b03dc6c763cf3f47b8255aa0c5df5397f1eda989db58d082acbfc8e9ab74b16";
+/** `python3 -I ref_port.py <repo> prop` (a4-1358; re-pinned a4-1360, a4-1372 for AUDIT 120 P5's final review, then a4-1316j for AUDIT 132): the Python port's 20,000 outputs, joined by "\n", hashed. */
+const OUTPUTS_SHA256 = "8eba9201193fb465fab27c7da5299f88488b425c8e40004b24d38f5d09176607";
 /** The same run's coverage, so neither port's run is vacuous (texts that typed an empty pair; cases a pair emptied, etc.). */
 const COVERAGE = {
-  cases: 20000, changed: 12818, sentence_removed: 1685, typed_empty_pair: 1161, pair_emptied: 4398,
-  f_adjacent: 908, f_glued: 910, f_abbr_pair: 959, f_tail: 938, f_apostrophe: 1460, f_pieces: 958,
+  cases: 20000, changed: 13441, sentence_removed: 1634, typed_empty_pair: 1102, pair_emptied: 5265,
+  f_adjacent: 897, f_glued: 923, f_abbr_pair: 938, f_tail: 926, f_apostrophe: 1486, f_pieces: 912, f_term_glued: 503, f_pair_comma: 537,
 };
 
 const G_WORDS = ["Hi", "hi", "call", "eXp", "Realty", "\u00b5", "\u00e9lan", "\u00df", "iPhone", "home", "page", "Lic.", "St.", "what's", "O'Neil", "x-ray", "today", "agent"];
@@ -211,7 +260,7 @@ const G_ABBR = ["Dr.", "Lic.", "St.", "Mr."];
 const G_NAMES = ["Smith", "Lee", "\u00e9lan"];
 const G_TAIL_WITH = ["Beckwith", "Kenwith"];
 const G_TAIL_LIC = ["SubLicense", "NoLicense"];
-const G_APOS = ["what's", "O'Neil", "Owners'", "'Tis", "It\u2019s", "\u2018Tis", "rock'n'roll", "y'all"];
+const G_APOS = ["what's", "O'Neil", "Owners'", "'Tis", "It\u2019s", "\u2018Tis", "rock'n'roll", "y'all", "O\u2019Neil"];
 const G_VALUES: Record<"legal" | "note", Partial<Record<FillKey, string>>> = {
   legal: { agentName: "Jane Smith", brokerage: "eXp Realty", licenseNumber: "123" },
   note: { firstName: "\u00e9lan", street: "1482 E Sample Ridge Dr", zip: "84121" },
@@ -294,7 +343,26 @@ function genText(r: () => number, words: Tokens["words"]): { field: "legal" | "n
           const f = fills[r() % 3]!;
           it = [T(wd + " "), K(f)];
         }
-      } else if (kind === 14) it = [T(G_APOS[r() % 8]!)]; // apostrophes mid-word, and straight quotes that may pair across sentences
+      } else if (kind === 9) {
+        // AUDIT 132 (HA-3851, HA-3852): a fill between two glued runs of . ! ?, bare or in a pair ("Wow!({zip})!Really"); or a
+        // pair of two fills with a comma between them, glued to the word after it ("({zip}, {first name})today")
+        if (r() % 2 === 0) {
+          const w1 = G_WORDS[r() % G_WORDS.length]!;
+          const t1 = G_TERMS[r() % 5]!;
+          const f = fills[r() % 3]!;
+          const t2 = G_TERMS[r() % 5]!;
+          const w2 = G_WORDS[r() % G_WORDS.length]!;
+          const [o, c] = G_PAIRS[r() % 7]!;
+          const bare = r() % 2 === 0;
+          it = [T(w1 + t1), ...(bare ? [K(f)] : [T(o), K(f), T(c)]), T(t2 + w2)];
+        } else {
+          const [o, c] = G_PAIRS[r() % 7]!;
+          const f1 = fills[r() % 3]!;
+          const f2 = fills[r() % 3]!;
+          const wd = G_WORDS[r() % G_WORDS.length]!;
+          it = [T(o), K(f1), T(", "), K(f2), T(c + wd)];
+        }
+      } else if (kind === 14) it = [T(G_APOS[r() % 9]!)]; // apostrophes mid-word (straight and curly, 1316j), and straight quotes that may pair across sentences
       else if (kind === 15) {
         // sentences inside a pair (a blank line between them collapses to this): "(First. {zip}. Last.)"
         const [o, c] = G_PAIRS[r() % 7]!;
@@ -386,6 +454,21 @@ function dropRuns(gap: string): number {
   return n;
 }
 const termRuns = (s: string): string[] => [...(s.match(/[.!?]+/g) ?? [])];
+/** The run of . ! ? that ends the words (only closing characters after it), or "": a sentence's own end (AUDIT 132 HA-3851). */
+const endRun = (s: string): string => s.match(/([.!?]+)[)\]\u201d\u2019\u00bb"']*$/u)?.[1] ?? "";
+/**
+ * Q3 (b-term), AUDIT 132 HA-3851: each run of . ! ? the sentence `o` prints was typed whole in `seg`; the one exception is the
+ * run at the very end of both (after the last word), which may be a typed run with the sentence's own end after it
+ * ("Lic., {number}!" -> "Lic.!"). Never a run with a word after it ("Hi!{zip}?Really" -> "Hi!?Really"), nor "First.. Last.".
+ */
+function bTermBad(seg: string, o: string, typedRuns = termRuns(seg), fin = endRun(seg)): boolean {
+  const runs = termRuns(o);
+  return runs.some((rr, ri) => {
+    if (typedRuns.includes(rr)) return false;
+    const atEnd = ri === runs.length - 1 && endRun(o) === rr;
+    return !(atEnd && fin !== "" && rr.endsWith(fin) && typedRuns.includes(rr.slice(0, rr.length - fin.length)));
+  });
+}
 
 /** Escapes for inside a [...] class, and for a regex outside one. */
 const esc = (s: string) => s.replace(/[\\\]^\-[]/g, "\\$&");
@@ -407,7 +490,9 @@ function pairSpans(s: string): Array<[number, number]> {
     const opens: number[] = [];
     const used = new Set<number>();
     for (let i = 0; i < s.length; i++) {
-      let mayClose = s[i] === c && (o !== c || i + 1 === s.length || s[i + 1] === " " || isP(s[i + 1]!));
+      // 1316j: a curly \u2019 between two letters is an apostrophe, never the close of a \u2018...\u2019 pair
+      const apostrophe = c === "\u2019" && /^\p{L}$/u.test(s[i - 1] ?? "") && /^\p{L}$/u.test(s[i + 1] ?? "");
+      let mayClose = s[i] === c && !apostrophe && (o !== c || i + 1 === s.length || s[i + 1] === " " || isP(s[i + 1]!));
       const mayOpen = s[i] === o && (o !== c || i === 0 || s[i - 1] === " " || OPENS.includes(s[i - 1]!));
       // a straight quote that may do both, with something other than a space after it, leans on what follows: it opens
       if (o === c && mayOpen && mayClose && i + 1 < s.length && s[i + 1] !== " ") mayClose = false;
@@ -485,7 +570,7 @@ describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts
     const outs: string[] = [];
     const fails: string[] = [];
     const byProp: Record<string, number> = {};
-    const cov = { cases: 0, changed: 0, sentence_removed: 0, typed_empty_pair: 0, pair_emptied: 0, f_adjacent: 0, f_glued: 0, f_abbr_pair: 0, f_tail: 0, f_apostrophe: 0, f_pieces: 0 };
+    const cov = { cases: 0, changed: 0, sentence_removed: 0, typed_empty_pair: 0, pair_emptied: 0, f_adjacent: 0, f_glued: 0, f_abbr_pair: 0, f_tail: 0, f_apostrophe: 0, f_pieces: 0, f_term_glued: 0, f_pair_comma: 0 };
     for (let n = 0; n < TEXTS; n++) {
       const { field, sents } = genText(r, words);
       const text = sents.map((s) => s.map(typed).join("")).join(" ");
@@ -498,10 +583,7 @@ describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts
       // fill's token), so each distinct input is filled once per text and the result reused across the eight subsets.
       const segFills = inSegs.map((seg) => fills.filter((f) => seg.includes(f.token)));
       const segOut = new Map<string, string>();
-      const segRuns = inSegs.map((seg) => {
-        const typedRuns = termRuns(seg);
-        return { typedRuns, fin: typedRuns[typedRuns.length - 1] ?? "" };
-      });
+      const segRuns = inSegs.map((seg) => ({ typedRuns: termRuns(seg), fin: endRun(seg) }));
       if (emptyPairs(text) > 0) cov.typed_empty_pair += 1;
       // Q2: texts holding each family the auditor's targeted rows held (counted on the text, the same way in both ports).
       const tc = [...text];
@@ -511,6 +593,8 @@ describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts
       if (G_TAIL_WITH.some((w) => text.includes(w + " {")) || G_TAIL_LIC.some((w) => text.includes(w + " #{")) || text.includes("real estate agents")) cov.f_tail += 1;
       if (G_APOS.some((w) => text.includes(w))) cov.f_apostrophe += 1;
       if (/[.!?] \{[^{}]*\}[.!?]+ /u.test(text)) cov.f_pieces += 1;
+      if (/[.!?][([\u201c\u2018\u00ab"']?\{[^{}]*\}[)\]\u201d\u2019\u00bb"']?[.!?]/u.test(text)) cov.f_term_glued += 1;
+      if (/\{[^{}]*\}, \{[^{}]*\}[)\]\u201d\u2019\u00bb"'][^ .!?]/u.test(text)) cov.f_pair_comma += 1;
       // Which units start a sentence of the checker's own cut (where a phrase's replacement may stand). Offsets in UTF-16
       // units here and code points in Python: only equality of offsets is read, so both agree.
       const segAt = new Set<number>();
@@ -584,17 +668,11 @@ describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts
             segOut.set(key, o);
           }
           if (o !== "" && onlyP(o) && missing.some((t) => seg.includes(t))) bad.push("c");
-          // Q3 (b-term): each run of . ! ? a sentence prints was typed whole in it; only its last run may be a typed run with
-          // the sentence's own end after it ("Lic., {number}!" -> "Lic.!"), never "First.. Last.".
+          // Q3 (b-term), AUDIT 132 HA-3851: no printed run joins two typed runs, but at the very end (bTermBad).
           const { typedRuns, fin } = segRuns[si]!;
-          const runs = termRuns(o);
-          for (let ri = 0; ri < runs.length; ri++) {
-            const rr = runs[ri]!;
-            if (typedRuns.includes(rr)) continue;
-            if (ri === runs.length - 1 && fin !== "" && rr.endsWith(fin) && typedRuns.includes(rr.slice(0, rr.length - fin.length))) continue;
-            bad.push("b-term");
-            break;
-          }
+          if (bTermBad(seg, o, typedRuns, fin)) bad.push("b-term");
+          // AUDIT 132 HA-3852 (b-comma): a drop never leaves a comma after a space the typed sentence did not hold ("Hi , today.").
+          if (o.includes(" ,") && !seg.includes(" ,")) bad.push("b-comma");
           if (o !== "") per.push(o);
         }
         if (per.join(" ") !== out) bad.push("e");

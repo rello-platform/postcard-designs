@@ -54,12 +54,13 @@ tarball, installs it fresh, and loads it through ESM, `require`, tsx, the export
 | `tests/9-emit-canonical.test.ts` | (9) canonical bytes |
 | `tests/10-final-fallback.test.ts` | the final fallback, `printedWords` (HA-3758) |
 | `tests/11-legal-words.test.ts` | the agent's legal words (RO-5, RE-37), HA-3774 |
-| `tests/12-drop-rule.test.ts` | the drop rule (AUDIT 120 P4-P5): the auditor's rows, and the generated property test shared with the Python reference |
+| `tests/12-drop-rule.test.ts` | the drop rule (AUDIT 120 P4-P5, AUDIT 132): the auditor's rows, and the generated property test shared with the Python reference |
+| `tests/13-unicode-tables.test.ts` | AUDIT 132 HA-3853: no code point a font accepts is classed differently by the two ports' Unicode tables (`tests/fixtures/unicode-classes.python.json`, written by the reference's `unicode` mode) |
 
 `tests/catalogue.test.ts` covers the API, the rulings (HA-3756 among them), the fonts and sha256.
 
-**Vectors come from an independent Python reference**, not from the TypeScript. AUDIT 120's is now
-`/Volumes/Agents/archive/home-insight/a4-1372/ref_port.py` (`python3 -I ref_port.py <repo> verify|gen|prop`): it must
+**Vectors come from an independent Python reference**, not from the TypeScript. AUDIT 132's is now
+`/Volumes/Agents/archive/home-insight/a4-1316j/ref_port.py` (`python3 -I ref_port.py <repo> verify|gen|prop|unicode`): it must
 reproduce every existing vector before it writes new ones. Its `prop` mode runs the same generated cases as
 `tests/12-drop-rule.test.ts` and prints the SHA-256 that test pins: change the drop rule in both ports, then re-pin.
 
