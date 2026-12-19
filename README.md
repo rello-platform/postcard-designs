@@ -174,7 +174,13 @@ its own sentence only. A phrase that starts or ends with a letter or digit match
 {brokerage}" never matches inside "Beckwith" (a bare token still fills inside a word). Drops that touch are one span,
 which takes at most one adjoining space, and none when a letter, digit or fill touches it ("Hi {first name}{zip} today."
 gives "Hi today.", "Hi Jane today." or "Hi 84121 today."); a comma the drop took stays when the next word needs it, at
-most one, and never one from inside a pair the drop removed ("Hi ({zip}, {first name})today." gives "Hi today."). A piece
+most one, and never one from inside a pair the drop removed ("Hi ({zip}, {first name})today." gives "Hi today.").
+**AUDIT 132, 1316m (HA-3909):** after a typed colon a missing detail starts a piece, so the label and its space stay and
+the comma goes ("Your address: {street}, Salt Lake City" with no street gives "Your address: Salt Lake City"; where
+nothing follows the comma, the space goes too); a comma
+between two details is a list separator and goes with whichever is missing ("Call {agent name}, {brokerage}, at
+801-555-0123." with no name gives "Call West Co., at 801-555-0123."). A greeting keeps its comma ("Hi {first name}, your
+home" gives "Hi, your home"), and so does "Visit {street}, Salt Lake City", which no rule can tell from a greeting. A piece
 the drop emptied between two runs of "." "!" "?" goes with its end, so no printed run joins two typed runs
 ("Wow!{zip}!Really." gives "Wow!Really."), the sentence's last end included ("Wow!{zip}." gives "Wow!"). **AUDIT 132,
 1316l:** every step reads a present fill as its value's own characters. A value ending in "." "!" or "?" with that one

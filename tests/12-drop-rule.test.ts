@@ -266,11 +266,65 @@ describe("AUDIT 132 (1316j): HA-3851 no printed run joins two typed runs, HA-385
   });
 });
 
+describe("AUDIT 132 phase 3 (1316m): HA-3909 an address or contact line with a missing detail reads correctly", () => {
+  const Z = { zip: "84121" };
+  const BR = { brokerage: "West Co." };
+  const AG = { agentName: "Jo Reed" };
+  const ADDRESS = "Your address: {street}, Salt Lake City, UT {zip}.";
+  const rows: Array<[string, "note" | "legal", string, FillValues, string]> = [
+    // ruling a: a typed colon before a missing detail starts a piece: the label and its space stay, the comma goes
+    ["the auditor's address line, no street", "note", ADDRESS, Z, "Your address: Salt Lake City, UT 84121."],
+    ["control: the same with the street, as typed", "note", ADDRESS, { ...Z, street: "12 Main St." }, "Your address: 12 Main St., Salt Lake City, UT 84121."],
+    ["control: the auditor's unlabelled line, no street", "note", "{street}, Salt Lake City, UT {zip}.", Z, "Salt Lake City, UT 84121."],
+    ["the auditor's contact line, no agent name", "legal", "Contact: {agent name}, {brokerage}. Call (801) 555-0123.", BR, "Contact: West Co. Call (801) 555-0123."],
+    ["ruling a: two missing details apart, after a label", "note", "Your address: {street} {zip}, Salt Lake City.", {}, "Your address: Salt Lake City."],
+    ["ruling a: a label typed with no space keeps the typed space after the comma", "note", "Address:{street}, Salt Lake City.", {}, "Address: Salt Lake City."],
+    ["ruling a: a semicolon goes as the comma does", "note", "Home: {street}; {zip}.", Z, "Home: 84121."],
+    // (the seeds) nothing after the comma: the label's space goes with it, so no space is left at an end or a closer
+    ["ruling a: nothing follows the comma", "note", "Lot {zip}: {first name},", Z, "Lot 84121:"],
+    ["ruling a: only a closing bracket follows", "note", "(Home: {street},) ok.", {}, "(Home:) ok."],
+    ["ruling a: two labels, both details missing, at the end", "note", "{zip}s {street}: {first name}:", {}, "s:"],
+    ["ruling a: typed with no space after the comma", "note", "Home: {street},Salt Lake.", {}, "Home: Salt Lake."],
+    ["ruling a: an opening quote follows the comma", "note", "Home: {street}, \u201cthe ridge\u201d.", {}, "Home: \u201cthe ridge\u201d."],
+    // (the seeds) a straight quote can open what follows without being matched
+    ["ruling a: a straight-quoted word follows", "note", "{zip}: {first name}, \"page\"s.", Z, "84121: \"page\"s."],
+    ["ruling a: a lone straight quote and marks follow", "note", "Home: {street}, '\u201c\u201d's.", {}, "Home: '\u201c\u201d's."],
+    ["ruling a: typed with no space before the straight quote", "note", "Home: {street},\"ridge\" side.", {}, "Home: \"ridge\" side."],
+    ["ruling a: a second missing detail ends the line", "note", "Home: {street}, {zip}.", {}, "Home:."],
+    ["ruling a: a typed space, then a closing bracket", "note", "(Home: {street}, ) ok.", {}, "(Home:) ok."],
+    ["ruling a: a closing straight quote follows the comma", "note", "\"Home: {street},\" he said.", {}, "\"Home:\" he said."],
+    // ruling b: a comma between two details is a list separator and goes with whichever is missing
+    ["ruling b: the first of two missing", "legal", "Call {agent name}, {brokerage}, at 801-555-0123.", BR, "Call West Co., at 801-555-0123."],
+    ["ruling b: the second missing", "legal", "Call {agent name}, {brokerage}, at 801-555-0123.", AG, "Call Jo Reed, at 801-555-0123."],
+    ["ruling b: the second missing, after a label", "legal", "Contact: {agent name}, {brokerage}.", AG, "Contact: Jo Reed."],
+    ["ruling b: mid-sentence, the street of street and zip", "note", "Visit {street}, {zip}.", Z, "Visit 84121."],
+    ["ruling b: typed with no space, the first missing", "legal", "Call {agent name},{brokerage} now.", BR, "Call West Co. now."],
+    ["ruling b: typed with no space, the second missing", "legal", "Contact: {agent name},{brokerage}.", AG, "Contact: Jo Reed."],
+    ["ruling b control: both present, as typed", "legal", "Call {agent name}, {brokerage}, at 801-555-0123.", { ...AG, ...BR }, "Call Jo Reed, West Co., at 801-555-0123."],
+    ["ruling b control: a word after the comma is no detail", "note", "Welcome, {first name}, to your page.", {}, "Welcome, to your page."],
+    // ruling c: unchanged
+    ["ruling c: a greeting keeps its comma", "note", "Hi {first name}, your home has a page.", {}, "Hi, your home has a page."],
+    ["ruling c: can't be told apart from the greeting (HA-3910)", "note", "Visit {street}, Salt Lake City, UT {zip}.", Z, "Visit, Salt Lake City, UT 84121."],
+    ["control: the comma goes only with a printed detail after it", "legal", "Call {agent name}, {brokerage}, at 801-555-0123.", {}, "Call, at 801-555-0123."],
+    ["control: a comma against a word is no list separator (HA-3831)", "note", "Ask{first name}, {zip}.", Z, "Ask, 84121."],
+    ["control: a semicolon mid-sentence is not the list comma", "note", "Ring {first name}; {zip} now.", Z, "Ring; 84121 now."],
+    ["control: typed with no space, a comma with no detail before it stays", "note", "Yes,{zip} indeed.", {}, "Yes, indeed."],
+    ["control: typed with no space, a comma a word still needs stays", "note", "Unit {zip},{street}north.", Z, "Unit 84121,north."],
+  ];
+  for (const [name, field, text, values, want] of rows) it(name, () => expect(fillWords(text, values, field)).toBe(want));
+  it("printedWords prints the auditor's lines the same on A-D (farm and sphere)", () => {
+    for (const id of IDS) for (const kind of ["farm", "sphere"] as const) {
+      expect(printedWords(byId(id), kind, "note", ADDRESS, Z)).toMatchObject({ text: "Your address: Salt Lake City, UT 84121.", words: "as_sent" });
+      expect(printedWords(byId(id), kind, "legal", "Contact: {agent name}, {brokerage}.", BR)).toMatchObject({ text: "Contact: West Co.", words: "as_sent" });
+    }
+  });
+});
+
 // ---- Ruling 4: the generated property test. The generator, its PRNG (mulberry32) and the case order are ref_port.py's.
 const SEED = 1349;
 const TEXTS = 2500;
 /** `python3 -I ref_port.py <repo> prop` (a4-1358; re-pinned a4-1360, a4-1372 for AUDIT 120 P5's final review, then a4-1316j, a4-1316k and a4-1316l for AUDIT 132): the Python port's 20,000 outputs, joined by "\n", hashed. */
-const OUTPUTS_SHA256 = "47a23b32b518a83f28e0ef29afcc9dcf3c4f6b60f352ed3e30c9c527154a113a";
+const OUTPUTS_SHA256 = "9edc004ea0e2a1f22e27bf430e65cce922105f78b9e923abc9cd988a03b7bf8d";
 /** The same run's coverage, so neither port's run is vacuous (texts that typed an empty pair; cases a pair emptied, etc.). */
 const COVERAGE = {
   cases: 20000, changed: 13767, sentence_removed: 1910, typed_empty_pair: 1149, pair_emptied: 6070,
@@ -631,19 +685,57 @@ const CLOSED = `[${CLOSERS.map(esc).join("")}]*`;
 function endLost(seg: string, o: string): boolean {
   return new RegExp(`[.!?]${CLOSED}$`, "u").test(seg) && solid(o) !== "" && !new RegExp(`[.!?]${CLOSED}(?= |$)`, "u").test(o);
 }
+const straightQuotes = (s: string) => [...s].filter((ch) => ch === '"' || ch === "'").length;
 /**
  * A typed space between two words is gone: the gap typed (b, U+0000 where a fill dropped) held more spaces than runs of drops
- * and the printed one (a) holds none. Not where a drop is followed by two straight quotes: the stray one goes with the dropped
- * detail's piece, and its space with it.
+ * and the printed one (a) holds none. Not where a drop is followed by two straight quotes AND the printed gap lost a quote:
+ * the stray one went with the dropped detail's piece, and its space with it. HA-3911: only a removed piece accounts for a lost
+ * space, so a gap that still prints every quote it was typed with is checked like any other.
  */
 function gapLost(a: string, b: string): boolean {
-  const strayQuote = b.split("\u0000").some((after, i) => i > 0 && /^[,;:]* ?["']{2}/u.test(after));
-  return !a.includes(" ") && b.split(" ").length - 1 > dropRuns(b) && !strayQuote;
+  const strayQuoteGone = b.split("\u0000").some((after, i) => i > 0 && /^[,;:]* ?["']{2}/u.test(after)) && straightQuotes(a) < straightQuotes(b);
+  return !a.includes(" ") && b.split(" ").length - 1 > dropRuns(b) && !strayQuoteGone;
 }
-/** AUDIT 132 HA-3883: a sentence that starts with a matched straight quote and a fill never prints a matched quote then , ; : */
-function leadJoiner(seg: string, o: string): boolean {
+/** Every text a missing fill can take with it: each phrase, then the token. */
+const DROPPABLE = [...loadCatalogue().tokens.words.fills, ...loadCatalogue().tokens.words.legalFills].flatMap((f) => [...(f.phrases ?? []).map((p) => p.text), f.token]);
+const PAIR_CHARS = [...new Set(G_PAIRS.flat())];
+const holds = (s: string, ch: string) => s.split(ch).length - 1;
+/** Whether a typed matched pair still holds a word or a printed detail, once the missing fills and their phrases are gone. */
+function holdsSurvivor(inner: string, present: string[]): boolean {
+  if (present.some((t) => inner.includes(t))) return true;
+  let rest = inner;
+  for (const x of DROPPABLE) rest = rest.split(x).join(" ");
+  return /[\p{L}\p{N}]/u.test(rest);
+}
+/**
+ * AUDIT 132 HA-3911: matched pairs survive. A typed matched pair that still holds a word or a printed detail prints both its
+ * characters, so the output holds at least as many of each as there are such pairs. Not a pair that crosses another (only a
+ * stray straight quote or apostrophe makes that): a removed pair may then take one of its marks.
+ */
+function pairLost(seg: string, o: string, present: string[]): boolean {
+  // Nothing can be lost when the output holds every bracket and quote the sentence typed (the pairs are read only if not).
+  if (PAIR_CHARS.every((ch) => holds(o, ch) >= holds(seg, ch))) return false;
+  const need = new Map<string, number>();
+  const spans = pairSpans(seg);
+  for (const [a, b] of spans) {
+    if (spans.some(([c, d]) => (a < c && c < b && b < d) || (c < a && a < d && d < b))) continue;
+    if (!holdsSurvivor(seg.slice(a + 1, b), present)) continue;
+    for (const ch of [seg[a]!, seg[b]!]) need.set(ch, (need.get(ch) ?? 0) + 1);
+  }
+  return [...need].some(([ch, count]) => holds(o, ch) < count);
+}
+/** AUDIT 132 HA-3909: a drop never leaves a comma against a colon the typed sentence did not hold ("Your address:, ..."). */
+const colonComma = (seg: string, o: string) => /: ?,/u.test(o) && !/: ?,/u.test(seg);
+/**
+ * AUDIT 132 HA-3883: a sentence that starts with a matched straight quote and a fill never prints a matched quote then , ; :
+ * HA-3911: nor that same quote then , ; : with its closer lost, when the typed pair still holds something that prints.
+ */
+function leadJoiner(seg: string, o: string, present: string[] = []): boolean {
   const s = seg.startsWith(" ") ? seg.slice(1) : seg;
-  return /^["']\{/u.test(s) && pairSpans(s).some(([a]) => a === 0) && pairSpans(o).some(([a]) => a === 0) && /^["'] ?[,;:]/u.test(o);
+  if (!/^["']\{/u.test(s) || !/^["'] ?[,;:]/u.test(o)) return false;
+  const first = pairSpans(s).find(([a]) => a === 0);
+  if (first === undefined) return false;
+  return pairSpans(o).some(([a]) => a === 0) || (o[0] === s[0] && holdsSurvivor(s.slice(1, first[1]), present));
 }
 
 it("AUDIT 132 1316l: the checker's new reads, on known hits and controls", () => {
@@ -654,6 +746,26 @@ it("AUDIT 132 1316l: the checker's new reads, on known hits and controls", () =>
   expect(onceEnds("Visit 12 Main St.\uE000. A J.\uE000? B St.\uE000... C Jo!\uE000!")).toBe("Visit 12 Main St. A J.? B St.... C Jo!");
   const street = ["12 Main St."];
   expect([bTermBad("Visit {street}.", "Visit 12 Main St..", ["."], street), bTermBad("At {street}?", "At 12 Main St.?", ["?"], street), bTermBad("Visit {street}.", "Visit 12 Main St.", ["."], street)]).toEqual([true, false, false]);
+});
+
+it("AUDIT 132 HA-3911: the checkers catch the auditor's two injected outputs, and pass the ruled ones", () => {
+  const zip = ["{zip}"];
+  // a lost closing quote after a leading comma
+  expect(leadJoiner('"{street}, {zip}."', '", 84121.', zip)).toBe(true);
+  expect(leadJoiner('"{street}, {zip}."', '"84121."', zip)).toBe(false);
+  expect(pairLost('"{street}, {zip}."', '", 84121.', zip)).toBe(true);
+  expect(pairLost('"{street}, {zip}."', '"84121."', zip)).toBe(false);
+  expect(pairLost('Go ({zip} now.', 'Go (now.', [])).toBe(false);
+  expect(pairLost('Go ({zip}) now.', 'Go now.', [])).toBe(false);
+  expect(pairLost('Go ({zip} on) now.', 'Go (on now.', [])).toBe(true);
+  // seed 2: a stray apostrophe pairs across the quotes a missing street empties, so its lost mark is no finding
+  expect(pairLost("'Tis hi \"'{street}!?'\"", "'Tis hi!?", [])).toBe(false);
+  // a typed empty pair accounts for no lost space: Go "" now. without its zip
+  expect(gapLost('""', ' \u0000 "" ')).toBe(true);
+  expect(gapLost(' "" ', ' \u0000 "" ')).toBe(false);
+  expect(gapLost(".", ". \u0000, '\"")).toBe(false);
+  // HA-3909: a colon-comma nobody typed
+  expect([colonComma("A: {street}, B", "A:, B"), colonComma("A: {street}, B", "A: B"), colonComma("A:, B", "A:, B")]).toEqual([true, false, false]);
 });
 
 describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts x 8 subsets = 20,000 cases), same as ref_port.py prop", () => {
@@ -794,7 +906,10 @@ describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts
           // Q3 (b-term), AUDIT 132 HA-3851: no printed run joins two typed runs (bTermBad).
           if (bTermBad(seg, o, segRuns[si]!, Object.values(own))) bad.push("b-term");
           if (endLost(seg, o)) bad.push("f-end");
-          if (leadJoiner(seg, o)) bad.push("g-lead");
+          const printed = segFills[si]!.filter((f) => own[f.key] !== undefined).map((f) => f.token);
+          if (leadJoiner(seg, o, printed)) bad.push("g-lead");
+          if (pairLost(seg, o, printed)) bad.push("h-pair");
+          if (colonComma(seg, o)) bad.push("i-colon");
           // AUDIT 132 HA-3852 (b-comma): a drop never leaves a comma after a space the typed sentence did not hold ("Hi , today.").
           if (o.includes(" ,") && !seg.includes(" ,")) bad.push("b-comma");
           if (o !== "") per.push(o);
@@ -812,7 +927,7 @@ describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts
     }
   });
 
-  it("(a) all fills present = plain substitution; (b) outside the dropped spans nothing changes or moves; (c) no sentence a drop touched is only punctuation; (d) no empty pair that was not typed empty; (e) each sentence is filled on its own; (f) a sentence that keeps a word keeps its end; (g) no comma left after an opening quote; and both ports print the same bytes", () => {
+  it("(a) all fills present = plain substitution; (b) outside the dropped spans nothing changes or moves; (c) no sentence a drop touched is only punctuation; (d) no empty pair that was not typed empty; (e) each sentence is filled on its own; (f) a sentence that keeps a word keeps its end; (g) no comma left after an opening quote; (h) a matched pair that still holds something keeps both its characters; (i) no comma left after a colon; and both ports print the same bytes", () => {
     expect({ byProp, fails }).toEqual({ byProp: {}, fails: [] });
     expect(cov).toEqual(COVERAGE);
     expect(sha256Hex(outs.join("\n"))).toBe(OUTPUTS_SHA256);

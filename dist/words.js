@@ -390,6 +390,18 @@ function dropInSentence(b, spans, missing, present, pairs) {
         const cps = [...c.ch];
         return c.fill || isWordChar(last ? cps[cps.length - 1] : cps[0]);
     };
+    /** A detail that prints: a present value's first cell. */
+    const detail = (c) => c !== undefined && c.kind === "t" && c.fill;
+    /** Something a label still introduces at k: not the sentence's end, an end mark or a closing character. A straight quote
+     *  typed after a space, or before a word, opens what follows even when no pair matched it. */
+    const goesOn = (k) => {
+        const c = cells[k];
+        if (c === undefined)
+            return false;
+        if (c.fill || !(terminal(c) || closers.has(c.ch)))
+            return true;
+        return (c.ch === '"' || c.ch === "'") && (cells[k - 1].ch === " " || wordSide(cells[k + 1], false));
+    };
     const out = [];
     for (let i = 0; i < n;) {
         const cell = cells[i];
@@ -438,6 +450,31 @@ function dropInSentence(b, spans, missing, present, pairs) {
                 if (j < n && cells[j].kind === "t" && cells[j].ch === " ")
                     cells[j++].kind = "x";
             }
+            else if (L !== undefined && (typedIn(L, ":") || (L.ch === " " && typedIn(out[out.length - 2], ":"))) && typedIn(R, JOINERS)) {
+                // AUDIT 132 HA-3909 a: a typed colon before a missing detail starts a piece: the label and its space stay, the comma
+                // goes ("Your address: {street}, Salt Lake City" -> "Your address: Salt Lake City"). Typed with no space after the
+                // colon, the space after the comma stays. Where nothing follows the comma, the label's space goes too
+                // ("Lot 84121: {first name}," -> "Lot 84121:").
+                while (j < n && cells[j].kind === "t" && typedIn(cells[j], JOINERS))
+                    cells[j++].kind = "x";
+                if (L.ch === " ") {
+                    const space = j < n && cells[j].kind === "t" && cells[j].ch === " ";
+                    if (!goesOn(space ? j + 1 : j))
+                        out.pop().kind = "x";
+                    if (space)
+                        cells[j++].kind = "x";
+                }
+            }
+            else if (L !== undefined && L.ch === " " && typedIn(R, ",") && detail(cells[j + 1]?.ch === " " ? cells[j + 2] : cells[j + 1])) {
+                // HA-3909 b: a comma between two details is a list separator and goes with the missing one; the next one prints.
+                cells[j++].kind = "x";
+                if (cells[j].ch === " ")
+                    cells[j++].kind = "x";
+            }
+            else if (typedIn(L, ",") && detail(out[out.length - 2]) && !wordSide(R, false)) {
+                // HA-3909 b, the other side, typed with no space ("{agent name},{brokerage}."): the comma before goes.
+                out.pop().kind = "x";
+            }
             else if (atStart && R !== undefined && R.ch === " ")
                 cells[j++].kind = "x";
             else if (L !== undefined && L.ch === " " && (R === undefined || R.ch === " " || R.end || typedIn(R, ",;:.!?") || (!R.fill && closers.has(R.ch)))) {
@@ -457,6 +494,7 @@ function dropInSentence(b, spans, missing, present, pairs) {
  * The fill rule on sanitised words (vectors/fill.json states it in full). The words are cut into sentences by `boundaryAt`,
  * and each is read on its own: each fill in `missing`, in order, drops out (its phrases longest first, at word boundaries,
  * then its token, with a ", " that only served it: one a letter, digit or fill after the drop needs too stays); a piece inside a pair, or a pair, the drop left only punctuation goes;
+ * after a typed colon a dropped fill starts a piece, and a comma between a dropped fill and a printed one goes (HA-3909);
  * a sentence the drop left only punctuation goes; each span of touching drops takes at most one adjoining space, and none
  * beside a letter, digit or fill; each token in `present` is replaced by its value in one pass; any other token stays as
  * typed. No letter is re-cased, and a sentence no drop touched prints byte for byte (AUDIT 120 P4-P5, KA 1349).
