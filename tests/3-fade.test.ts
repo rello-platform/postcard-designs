@@ -25,8 +25,8 @@ describe("(3) words over a photo sit over a fade", () => {
         expect(fade, `${e.id}@${e.version} ${l.id}`).toBeDefined();
       });
     }
-    // A: headline + sender; C: sender. Known hits, so a scan that finds nothing is not read as clean.
-    expect(checked).toBe(3);
+    // A: headline + sender; C: sender; at v1 and again at v2. Known hits, so a scan that finds nothing is not read as clean.
+    expect(checked).toBe(6);
   });
 
   it("refuses A with its top fade removed (the headline is over the bare photo)", () => {

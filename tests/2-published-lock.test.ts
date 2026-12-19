@@ -10,8 +10,8 @@ import type { PublishedLock } from "../src/types.js";
 import { codes, disk, entryFromDisk, readJson, ROOT } from "./helpers.js";
 
 const filesOf = () => {
-  const { tokens, fonts } = disk();
-  return { tokens, fonts };
+  const { tokenSets, fonts } = disk();
+  return { tokens: [tokenSets[1]!, tokenSets[2]!], fonts };
 };
 
 describe("(2) published.lock.json", () => {
@@ -41,12 +41,12 @@ describe("(2) published.lock.json", () => {
 
   it("a removed entry is refused", () => {
     const { designs, lock } = disk();
-    expect(codes(lockProblems(designs.filter((d) => d.id !== "C"), lock, filesOf()))).toEqual(["lock_entry_missing"]);
+    expect(codes(lockProblems(designs.filter((d) => !(d.id === "C" && d.version === 1)), lock, filesOf()))).toEqual(["lock_entry_missing"]);
   });
 
   it("an entry with no lock line is refused (publishing = adding its line)", () => {
     const { designs, lock } = disk();
-    const extra = { ...entryFromDisk("D"), version: 2 };
+    const extra = { ...entryFromDisk("D"), version: 3 };
     expect(codes(lockProblems([...designs, extra], lock, filesOf()))).toEqual(["lock_unpublished"]);
   });
 
@@ -75,26 +75,27 @@ describe("(2) published.lock.json", () => {
     if (tags.length === 0) console.warn("[published-lock] no v* tag yet: the history rule has nothing older to compare");
   });
 
-  it("H-2665: the lock pins tokens.v1.json and fonts.v1.json by the sha256 of their canonical JSON (as entries are)", () => {
-    const { tokens, fonts, lock } = disk();
+  it("H-2665: the lock pins every tokens file and fonts.v1.json by the sha256 of their canonical JSON (as entries are)", () => {
+    const { tokenSets, fonts, lock } = disk();
     expect(lock.files).toEqual({
       "catalogue/fonts.v1.json": sha256Hex(canonicalJson(fonts)),
-      "catalogue/tokens.v1.json": sha256Hex(canonicalJson(tokens)),
+      "catalogue/tokens.v1.json": sha256Hex(canonicalJson(tokenSets[1])),
+      "catalogue/tokens.v2.json": sha256Hex(canonicalJson(tokenSets[2])),
     });
   });
 
   it("H-2665: a changed token is refused, under unchanged entry hashes", () => {
-    const { designs, lock, tokens, fonts } = disk();
+    const { designs, lock, tokens, tokenSets, fonts } = disk();
     tokens.qr.quietZoneModules = 3;
-    const p = lockProblems(designs, lock, { tokens, fonts });
+    const p = lockProblems(designs, lock, { tokens: [tokens, tokenSets[2]!], fonts });
     expect(codes(p)).toEqual(["lock_file_mismatch"]);
     expect(p[0]!.where).toBe("catalogue/tokens.v1.json");
   });
 
   it("H-2665: a changed font metric is refused", () => {
-    const { designs, lock, tokens, fonts } = disk();
+    const { designs, lock, fonts } = disk();
     fonts.fonts.text.advances["87"] = fonts.fonts.text.advances["87"]! + 1;
-    const p = lockProblems(designs, lock, { tokens, fonts });
+    const p = lockProblems(designs, lock, { tokens: filesOf().tokens, fonts });
     expect(codes(p)).toEqual(["lock_file_mismatch"]);
     expect(p[0]!.where).toBe("catalogue/fonts.v1.json");
   });
@@ -102,32 +103,37 @@ describe("(2) published.lock.json", () => {
   it("H-2665: a tokens or fonts file with no lock line, or a line with no file, is refused", () => {
     const { designs, lock, tokens, fonts } = disk();
     const noTokens = { ...lock, files: { "catalogue/fonts.v1.json": lock.files["catalogue/fonts.v1.json"]! } };
-    expect(codes(lockProblems(designs, noTokens, { tokens, fonts }))).toEqual(["lock_file_unpublished"]);
-    const v2 = { ...tokens, cardTokens: 2 };
-    expect(codes(lockProblems(designs, lock, { tokens: v2, fonts }))).toEqual(["lock_file_missing", "lock_file_unpublished"]);
+    expect(codes(lockProblems(designs, noTokens, filesOf()))).toEqual(["lock_file_unpublished", "lock_file_unpublished"]);
+    const noV2 = { ...lock, files: { ...lock.files } };
+    delete noV2.files["catalogue/tokens.v2.json"];
+    expect(codes(lockProblems(designs, noV2, filesOf()))).toEqual(["lock_file_unpublished"]);
+    const v3 = { ...tokens, cardTokens: 3 };
+    expect(codes(lockProblems(designs, lock, { tokens: [filesOf().tokens[0]!, v3], fonts }))).toEqual(["lock_file_missing", "lock_file_unpublished"]);
+    // the v1-only call the package's first release made still works on its own lock
+    expect(codes(lockProblems(designs, lock, { tokens, fonts }))).toEqual(["lock_file_missing"]);
   });
 
   it("H-2665: every entry names its cardTokens version, the one the lock pins; tokens name the fonts version they draw with", () => {
-    const { designs, tokens, fonts, lock } = disk();
+    const { designs, tokenSets, fonts, lock } = disk();
     for (const d of designs) {
-      expect(d.cardTokens, `${d.id}@${d.version}`).toBe(tokens.cardTokens);
+      expect(tokenSets[d.cardTokens]?.cardTokens, `${d.id}@${d.version}`).toBe(d.cardTokens);
       expect(lock.files[`catalogue/tokens.v${d.cardTokens}.json`], `${d.id}@${d.version}`).toMatch(/^[0-9a-f]{64}$/);
     }
-    expect(tokens.fontsVersion).toBe(fonts.fontsVersion);
-    expect(lock.files[`catalogue/fonts.v${tokens.fontsVersion}.json`]).toMatch(/^[0-9a-f]{64}$/);
+    for (const t of Object.values(tokenSets)) expect(t.fontsVersion).toBe(fonts.fontsVersion);
+    expect(lock.files[`catalogue/fonts.v${fonts.fontsVersion}.json`]).toMatch(/^[0-9a-f]{64}$/);
   });
 
-  it("H-2665: an entry naming a cardTokens version this catalogue does not hold is refused", () => {
+  it("H-2665: an entry naming a cardTokens version the tokens it is checked with do not hold is refused", () => {
     const { tokens, fonts } = disk();
     const d = entryFromDisk("D");
-    d.cardTokens = 2;
+    d.cardTokens = 3;
     expect(codes(validateEntry(d, tokens, fonts))).toContain("card_tokens_unknown");
   });
 
-  it("4a: catalogue/retired.v1.json is a list of published id@version, empty in v1", () => {
+  it("4a: catalogue/retired.v1.json is a list of published id@version (A@1-D@1 since tokens v2: tests/14-usps-zones.test.ts)", () => {
     const { designs } = disk();
     const r = readJson<unknown>("catalogue/retired.v1.json");
-    expect(r).toEqual({ retired: [] });
+    expect(r).toEqual({ retired: ["A@1", "B@1", "C@1", "D@1"] });
     expect(retiredProblems(r, designs)).toEqual([]);
   });
 
@@ -214,7 +220,7 @@ describe("Q1: scripts/lock-history.ts against a synthetic tag", { timeout: 60_00
     let r = run(d);
     expect(r.status, r.out).toBe(0);
     expect(r.out).toMatch(/latest v0\.1\.0/);
-    commit(d, edit((l) => { l.entries["A@2"] = "a".repeat(64); }), "added");
+    commit(d, edit((l) => { l.entries["E@2"] = "a".repeat(64); }), "added");
     expect(run(d).status).toBe(0);
     commit(d, edit((l) => { l.entries["A@1"] = "0".repeat(64); }), "changed");
     r = run(d);
@@ -234,16 +240,16 @@ describe("Q1: scripts/lock-history.ts against a synthetic tag", { timeout: 60_00
     const d = repo();
     commit(d, LOCK, "v0.9.0");
     git(d, "tag", "v0.9.0");
-    const withB2 = edit((l) => { l.entries["B@2"] = "b".repeat(64); });
+    const withB2 = edit((l) => { l.entries["F@2"] = "b".repeat(64); });
     commit(d, withB2, "v0.10.0");
     git(d, "tag", "v0.10.0");
     let r = run(d);
     expect(r.status, r.out).toBe(0);
     expect(r.out).toMatch(/latest v0\.10\.0/);
-    commit(d, LOCK, "drop B@2");
+    commit(d, LOCK, "drop F@2");
     r = run(d);
     expect(r.status, r.out).toBe(1);
-    expect(r.out).toMatch(/lock_history_dropped B@2.*v0\.10\.0/);
+    expect(r.out).toMatch(/lock_history_dropped F@2.*v0\.10\.0/);
   });
 
   it("a tag whose tree has no lock, or a lock that does not parse, fails (unreadable is not 'nothing to keep')", () => {

@@ -51,15 +51,15 @@ describe("(5) the QR code", () => {
     }
   });
 
-  it("HA-3757 the auditor's fixture: A@2 = A@1 with only version and tile radius (50) changed, its lock line supplied, is refused", () => {
+  it("HA-3757 the auditor's fixture: A@3 = A@1 with only version and tile radius (50) changed, its lock line supplied, is refused", () => {
     const { designs, lock } = disk();
-    const a2 = { ...entryFromDisk("A"), version: 2 } as DesignEntry;
+    const a2 = { ...entryFromDisk("A"), version: 3 } as DesignEntry;
     const q = layerOf(a2, "qr") as QrLayer;
     q.tile.radius = 50;
     expect(50).toBeLessThanOrEqual(Math.min(q.tile.rect.w, q.tile.rect.h) / 2); // a legal radius for this tile
     // The lock cannot catch it (the new line is supplied, as the auditor did); only the rule can.
-    const lock2 = { ...lock, entries: { ...lock.entries, "A@2": entrySha256(a2) } };
-    expect(lockProblems([...designs, a2], lock2, { tokens, fonts })).toEqual([]);
+    const lock2 = { ...lock, entries: { ...lock.entries, "A@3": entrySha256(a2) } };
+    expect(lockProblems([...designs, a2], lock2, { tokens: [tokens, disk().tokenSets[2]!], fonts })).toEqual([]);
     // Refused by the quiet-square rule itself (the caption rule refuses it too; that alone would not prove the fix).
     expect(qrProblems(a2).map((p) => p.message).join(" ")).toMatch(/quiet zone \(4 modules/);
   });

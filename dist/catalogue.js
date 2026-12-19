@@ -1,7 +1,7 @@
 // loadCatalogue(): the package's data, parsed and checked once. Every rule in validate.ts runs here, and every entry, the
 // tokens and the fonts are checked against published.lock.json, so a consumer can never load a catalogue that breaks one.
 // Callers get copies.
-import { DESIGNS_JSON, FONTS_JSON, LOCK_JSON, RETIRED_JSON, TOKENS_JSON } from "./generated/data.js";
+import { DESIGNS_JSON, FONTS_JSON, LOCK_JSON, RETIRED_JSON, TOKENS_JSON, TOKENS_V2_JSON } from "./generated/data.js";
 import { lockProblems, retiredProblems, validateEntry } from "./validate.js";
 export class CatalogueError extends Error {
     problems;
@@ -15,19 +15,29 @@ let loaded = null;
 function load() {
     if (loaded)
         return loaded;
-    const tokens = JSON.parse(TOKENS_JSON);
+    const tokenList = [JSON.parse(TOKENS_JSON), JSON.parse(TOKENS_V2_JSON)];
+    const tokenSets = {};
+    for (const t of tokenList)
+        tokenSets[t.cardTokens] = t;
+    const tokens = tokenList[tokenList.length - 1];
     const fonts = JSON.parse(FONTS_JSON);
     const designs = JSON.parse(DESIGNS_JSON).designs;
     const lock = JSON.parse(LOCK_JSON);
     const retired = JSON.parse(RETIRED_JSON);
     const problems = [
-        ...designs.flatMap((d) => validateEntry(d, tokens, fonts)),
-        ...lockProblems(designs, lock, { tokens, fonts }),
+        // Each entry is checked against ITS OWN tokens (its cardTokens), so v1's entries are never held to a strip v1 never had.
+        ...designs.flatMap((d) => {
+            const own = tokenSets[d.cardTokens];
+            if (!own)
+                return [{ code: "card_tokens_unknown", where: `${d.id}@${d.version} cardTokens`, message: `${d.id}@${d.version} is drawn with cardTokens ${d.cardTokens}; this catalogue holds tokens v${Object.keys(tokenSets).join(", v")}` }];
+            return validateEntry(d, own, fonts);
+        }),
+        ...lockProblems(designs, lock, { tokens: tokenList, fonts }),
         ...retiredProblems(retired, designs),
     ];
     if (problems.length > 0)
         throw new CatalogueError(problems);
-    loaded = { tokens, fonts, designs, lock, retired: retired.retired };
+    loaded = { tokens, tokenSets, fonts, designs, lock, retired: retired.retired };
     return loaded;
 }
 const copy = (v) => JSON.parse(JSON.stringify(v));
@@ -40,8 +50,13 @@ export function entry(id, version) {
     const e = load().designs.find((d) => d.id === id && d.version === version);
     return e ? copy(e) : null;
 }
-/** The loaded tokens, fonts and retired list, uncopied, for this package's own functions. */
+/** The loaded tokens, fonts and retired list, uncopied, for this package's own functions. `tokens` is the latest file. */
 export function internals() {
     const c = load();
-    return { tokens: c.tokens, fonts: c.fonts, retired: c.retired };
+    return { tokens: c.tokens, tokenSets: c.tokenSets, fonts: c.fonts, retired: c.retired };
+}
+/** The tokens file for a cardTokens number (a copy), or null when this catalogue holds none. */
+export function tokensForVersion(cardTokens) {
+    const t = load().tokenSets[cardTokens];
+    return t ? copy(t) : null;
 }

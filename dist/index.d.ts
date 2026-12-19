@@ -1,7 +1,7 @@
 import { type Fit } from "./fit.js";
 import { type Layout, type LayoutOptions } from "./layout.js";
 import { type PrintedWords, type WordCheck, type WordField } from "./words.js";
-import type { DesignEntry, FillValues, SenderLayer, TextLayer } from "./types.js";
+import type { DesignEntry, FillValues, SenderLayer, TextLayer, Tokens } from "./types.js";
 export type * from "./types.js";
 export type { Fit, Layout, LayoutOptions, PrintedWords, WordCheck, WordField };
 export type { ResolvedLayer } from "./layout.js";
@@ -19,6 +19,8 @@ export { contrastRatio, insideRounded, lockHistoryProblems, lockProblems, publis
 export declare const LEGAL_MAX_CHARS: number;
 /** The legal words a new agent starts with (RO-5, Kelly 2026-12-18), with the agent's fills. The agent may change or clear them. */
 export declare const LEGAL_DEFAULT: string;
+/** The tokens file for a `cardTokens` number (a copy), or null when this catalogue holds none. An entry uses `tokensFor(entry.cardTokens)`. */
+export declare function tokensFor(cardTokens: number): Tokens | null;
 /** One published entry, or null when this catalogue has no (id, version). */
 export declare function entry(id: string, version: number): DesignEntry | null;
 /**

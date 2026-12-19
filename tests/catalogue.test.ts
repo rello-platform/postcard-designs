@@ -7,19 +7,23 @@ import type { FontKey } from "../src/types.js";
 import { layerOf, ROOT } from "./helpers.js";
 
 describe("the catalogue", () => {
-  it("v1 holds A Summit, B Porch, C Canyon, D Bold, each at version 1, selectable (none retired)", () => {
+  it("holds A Summit, B Porch, C Canyon, D Bold at version 1 (retired: v1's dividers ran into the USPS barcode strip) and at version 2 (selectable)", () => {
     const c = loadCatalogue();
-    expect(c.retired).toEqual([]);
-    expect(c.designs.map((d) => [d.id, d.key, d.name, d.version, isSelectable(d)])).toEqual([
-      ["A", "summit", "Summit", 1, true],
-      ["B", "porch", "Porch", 1, true],
-      ["C", "canyon", "Canyon", 1, true],
-      ["D", "bold", "Bold", 1, true],
+    expect(c.retired).toEqual(["A@1", "B@1", "C@1", "D@1"]);
+    expect(c.designs.map((d) => [d.id, d.key, d.name, d.version, d.cardTokens, isSelectable(d)])).toEqual([
+      ["A", "summit", "Summit", 1, 1, false],
+      ["B", "porch", "Porch", 1, 1, false],
+      ["C", "canyon", "Canyon", 1, 1, false],
+      ["D", "bold", "Bold", 1, 1, false],
+      ["A", "summit", "Summit", 2, 2, true],
+      ["B", "porch", "Porch", 2, 2, true],
+      ["C", "canyon", "Canyon", 2, 2, true],
+      ["D", "bold", "Bold", 2, 2, true],
     ]);
   });
 
   it("D-5: A-C require a photo, D has none (with no photo key only D can be chosen)", () => {
-    expect(loadCatalogue().designs.map((d) => d.photoSlot.mode)).toEqual(["required", "required", "required", "none"]);
+    expect(loadCatalogue().designs.map((d) => d.photoSlot.mode)).toEqual(["required", "required", "required", "none", "required", "required", "required", "none"]);
   });
 
   it("D-6: no neighbourhood fallback: every photo fallback is a colour", () => {
@@ -70,23 +74,25 @@ describe("the catalogue", () => {
             n++;
           }
         }
-    expect(n).toBe(4 * 2 * 2 * 8);
+    expect(n).toBe(8 * 2 * 2 * 8);
   });
 
   it("4a: retirement lives outside the hashed entry: no entry has a selectable key; the picker reads catalogue/retired.v1.json", () => {
     for (const d of loadCatalogue().designs) expect(Object.keys(d), `${d.id}@${d.version}`).not.toContain("selectable");
     const a = entry("A", 1)!;
-    expect(isSelectable(a)).toBe(true);
+    expect(isSelectable(a)).toBe(false); // A@1 is on the list since tokens v2 (tests/14-usps-zones.test.ts)
     const sha = entrySha256(a);
     // Retiring A@1 changes nothing in A@1: its sha (the approval pin) is the same with or without it in the list.
     expect(isSelectable(a, ["A@1"])).toBe(false);
     expect(isSelectable(a, ["B@1"])).toBe(true);
+    expect(isSelectable(a, [])).toBe(true);
     expect(entrySha256(a)).toBe(sha);
   });
 
   it("entry() finds a published entry and answers null for an unknown one", () => {
     expect(entry("A", 1)!.key).toBe("summit");
-    expect(entry("A", 2)).toBeNull();
+    expect(entry("A", 2)!.cardTokens).toBe(2);
+    expect(entry("A", 3)).toBeNull();
     expect(entry("Z", 1)).toBeNull();
   });
 

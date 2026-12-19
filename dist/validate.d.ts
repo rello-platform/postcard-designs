@@ -13,7 +13,7 @@ export declare function contrastRatio(a: string, b: string): number;
 export declare function validateEntry(e: unknown, tokens: Tokens, fonts: Fonts): Problem[];
 /** The published files an entry is drawn with, keyed by their lock path (H-2665). */
 export declare function publishedFiles(f: {
-    tokens: Tokens;
+    tokens: Tokens | Tokens[];
     fonts: Fonts;
 }): Record<string, unknown>;
 /**
@@ -22,7 +22,7 @@ export declare function publishedFiles(f: {
  * file given here. Tokens must name the fonts version they draw with.
  */
 export declare function lockProblems(designs: DesignEntry[], lock: unknown, files: {
-    tokens: Tokens;
+    tokens: Tokens | Tokens[];
     fonts: Fonts;
 }): Problem[];
 /** An older lock's every line, entries and files, is in the newer lock, unchanged. */

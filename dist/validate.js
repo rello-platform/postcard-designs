@@ -504,7 +504,11 @@ function lockShape(lock) {
 }
 /** The published files an entry is drawn with, keyed by their lock path (H-2665). */
 export function publishedFiles(f) {
-    return { [`catalogue/tokens.v${f.tokens.cardTokens}.json`]: f.tokens, [`catalogue/fonts.v${f.fonts.fontsVersion}.json`]: f.fonts };
+    const out = {};
+    for (const t of Array.isArray(f.tokens) ? f.tokens : [f.tokens])
+        out[`catalogue/tokens.v${t.cardTokens}.json`] = t;
+    out[`catalogue/fonts.v${f.fonts.fontsVersion}.json`] = f.fonts;
+    return out;
 }
 /**
  * Every entry has a lock line holding the sha256 of its canonical JSON, and every lock line has its entry. The same for the
@@ -546,8 +550,10 @@ export function lockProblems(designs, lock, files) {
         if (!(path in fileLines))
             out.push({ code: "lock_file_unpublished", where: path, message: `${path} has no line in published.lock.json; publishing it adds its line (npm run emit)` });
     }
-    if (files.tokens.fontsVersion !== files.fonts.fontsVersion) {
-        out.push({ code: "fonts_version", where: `catalogue/tokens.v${files.tokens.cardTokens}.json`, message: `tokens draw with fonts v${files.tokens.fontsVersion}; the catalogue loads fonts v${files.fonts.fontsVersion}` });
+    for (const t of Array.isArray(files.tokens) ? files.tokens : [files.tokens]) {
+        if (t.fontsVersion !== files.fonts.fontsVersion) {
+            out.push({ code: "fonts_version", where: `catalogue/tokens.v${t.cardTokens}.json`, message: `tokens draw with fonts v${t.fontsVersion}; the catalogue loads fonts v${files.fonts.fontsVersion}` });
+        }
     }
     return out;
 }

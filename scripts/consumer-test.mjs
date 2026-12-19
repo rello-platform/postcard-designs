@@ -28,7 +28,7 @@ const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: "utf8",
 const ASSERT = `
 const c = m.loadCatalogue();
 const ids = c.designs.map((d) => d.id + "@" + d.version).join(",");
-if (ids !== "A@1,B@1,C@1,D@1") throw new Error("designs: " + ids);
+if (ids !== "A@1,B@1,C@1,D@1,A@2,B@2,C@2,D@2") throw new Error("designs: " + ids);
 const lock = ${JSON.stringify(LOCK)};
 for (const d of c.designs) if (m.entrySha256(d) !== lock[d.id + "@" + d.version]) throw new Error("sha " + d.id);
 if (m.entry("D", 1).photoSlot.mode !== "none") throw new Error("entry()");
@@ -36,8 +36,14 @@ if (m.fillWords("Hi {first name}, your page.", {}) !== "Hi, your page.") throw n
 if (!m.checkWords(m.entry("A", 1), "headline", "Your home has its own page.").ok) throw new Error("checkWords");
 if (m.printedWords(m.entry("A", 1), "farm", "headline", "{street}", {}).words !== "default_used") throw new Error("printedWords");
 if (m.lenderFold("LOAN OFF\u0130CER") !== "loan officer") throw new Error("lenderFold");
-if (!m.isSelectable(m.entry("A", 1)) || m.isSelectable(m.entry("A", 1), ["A@1"])) throw new Error("isSelectable");
-if (JSON.stringify(m.loadCatalogue().retired) !== "[]") throw new Error("retired");
+if (m.isSelectable(m.entry("A", 1)) || !m.isSelectable(m.entry("A", 2)) || !m.isSelectable(m.entry("A", 1), [])) throw new Error("isSelectable");
+if (JSON.stringify(m.loadCatalogue().retired) !== '["A@1","B@1","C@1","D@1"]') throw new Error("retired");
+// USPS (tokens v2): each entry reads the tokens it names; the rule is on A@2-D@2 and not on A@1-D@1
+if (m.tokensFor(1).noArtZones.back.length !== 1 || m.tokensFor(2).noArtZones.back.length !== 2 || m.tokensFor(3) !== null) throw new Error("tokensFor");
+if (m.layoutPoints(m.entry("A", 1)).noArtZones.back.length !== 1 || m.layoutPoints(m.entry("A", 2)).noArtZones.back.length !== 2) throw new Error("layout zones");
+if (!m.checkWords(m.entry("A", 1), "note", "see {zip}").ok) throw new Error("A@1 takes {zip}");
+if (m.checkWords(m.entry("A", 2), "note", "see {zip}").problems.map((p) => p.code).join() !== "zip_low") throw new Error("A@2 refuses {zip} low");
+if (!m.checkWords(m.entry("A", 2), "headline", "see {zip}").ok) throw new Error("A@2 headline takes {zip}");
 if (m.LEGAL_MAX_CHARS !== 575 || !m.LEGAL_DEFAULT.startsWith("{agent name}, real estate agent")) throw new Error("legal constants");
 if (m.printedWords(m.entry("D", 1), "farm", "legal", "", {}).pt !== null) throw new Error("cleared legal words");
 if (m.layoutPoints(m.entry("D", 1), undefined, { equalHousingLogo: false }).back.some((l) => l.type === "mark")) throw new Error("mark off");
@@ -50,7 +56,7 @@ try {
   const packed = JSON.parse(run("npm", ["pack", "--json", "--pack-destination", dir], REPO))[0];
   const files = packed.files.map((f) => f.path).sort();
   const must = [
-    "dist/index.js", "dist/index.d.ts", "catalogue/designs.json", "catalogue/tokens.v1.json", "catalogue/fonts.v1.json",
+    "dist/index.js", "dist/index.d.ts", "catalogue/designs.json", "catalogue/tokens.v1.json", "catalogue/tokens.v2.json", "catalogue/fonts.v1.json",
     "published.lock.json", "vectors/fill.json", "vectors/sanitize.json", "vectors/fit.json",
     "fonts/DMSerifDisplay-Regular.woff2", "fonts/PublicSans-Regular.woff2", "fonts/PublicSans-Bold.woff2",
     "fonts/OFL-DMSerifDisplay.txt", "fonts/OFL-PublicSans.md", "LICENSE", "README.md", "package.json",
@@ -76,7 +82,7 @@ try {
     import { createRequire } from "node:module"; import { readFileSync } from "node:fs";
     const req = createRequire(process.cwd() + "/x.js");
     const d = JSON.parse(readFileSync(req.resolve("${PKG}/catalogue/designs.json"), "utf8"));
-    if (d.designs.length !== 4) throw new Error("designs.json");
+    if (d.designs.length !== 8) throw new Error("designs.json");
     const w = readFileSync(req.resolve("${PKG}/fonts/PublicSans-Regular.woff2"));
     if (w.subarray(0, 4).toString("latin1") !== "wOF2") throw new Error("woff2");
     JSON.parse(readFileSync(req.resolve("${PKG}/vectors/fit.json"), "utf8"));`], app);

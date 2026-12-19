@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { validateEntry } from "../src/index.js";
 import type { Rect } from "../src/types.js";
-import { disk, entryFromDisk, layerOf } from "./helpers.js";
+import { disk, entryFromDisk, layerOf, tokensOf } from "./helpers.js";
 
 const { tokens, fonts } = disk();
 const found = (e: unknown, code: string) => validateEntry(e, tokens, fonts).filter((p) => p.code === code).map((p) => p.where);
@@ -26,10 +26,10 @@ describe("(6) the safe inset and the no-art zones", () => {
 
   it("in every published entry: each non-bleed layer inside the safe inset, each bleed layer inside the trim, nothing on the back's zones (read directly)", () => {
     const g = tokens.geometry, s = g.safeInset;
-    const zones = tokens.noArtZones.back.map((z) => z.rect);
     const hit = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
     let n = 0;
-    for (const e of disk().designs)
+    for (const e of disk().designs) {
+      const zones = tokensOf(e).noArtZones.back.map((z) => z.rect); // each entry against ITS OWN tokens' zones (v2 adds the USPS strip)
       for (const [side, layers] of [["front", e.front.layers], ["back", e.back.layers]] as const)
         for (const l of layers) {
           const r = l.type === "qr" ? l.tile.rect : l.rect;
@@ -39,6 +39,7 @@ describe("(6) the safe inset and the no-art zones", () => {
           if (side === "back") for (const z of zones) expect(hit(r, z), `${e.id} back ${l.id} on a no-art zone`).toBe(false);
           n++;
         }
+    }
     expect(n).toBeGreaterThan(40);
   });
 

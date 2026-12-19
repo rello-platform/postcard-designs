@@ -44,8 +44,8 @@ export function lenderFoldWith(text: string, fold: Tokens["words"]["lenderFold"]
 }
 
 export interface WordProblem {
-  code: "empty" | "line_break" | "too_long" | "unknown_fill" | "stray_brace" | "cannot_print" | "lender_words";
-  /** The count ("61/60"), the token, the character, or the phrase. */
+  code: "empty" | "line_break" | "too_long" | "unknown_fill" | "stray_brace" | "cannot_print" | "lender_words" | "zip_low";
+  /** The count ("61/60"), the token, the character, the phrase, or the ZIP ("{zip}" or its five digits). */
   detail: string;
   /** Words to show the agent. */
   message: string;
@@ -133,20 +133,37 @@ export function checkWordsWith(
     problems.push({ code: "cannot_print", detail: ch, message: `The ${ch} can't be printed; please remove it.` });
   }
 
-  // Lender words (not in the legal words: RO-5). HA-3772: the words are read as typed and as the fill rule would print them
-  // with every subset of their fills missing, so words that become a lender phrase when a fill drops out are refused now.
+  // The words as typed, and as the fill rule would print them with every subset of their fills missing (HA-3772). Words
+  // that become a lender phrase, or a ZIP, when a fill drops out are refused now.
+  const present = fillList.filter((f) => clean.includes(f.token));
+  const variants = [clean];
+  for (let mask = 1; mask < 1 << present.length; mask++) {
+    variants.push(applyFills(clean, present.filter((_, i) => mask & (1 << i)), new Map(), tokens.words.dropPairs));
+  }
+
+  // Lender words (not in the legal words: RO-5).
   if (!legal) {
-    const present = fillList.filter((f) => clean.includes(f.token));
-    const variants = [clean];
-    for (let mask = 1; mask < 1 << present.length; mask++) {
-      variants.push(applyFills(clean, present.filter((_, i) => mask & (1 << i)), new Map(), tokens.words.dropPairs));
-    }
     const folded = variants.map((v) => lenderFoldWith(v, tokens.words.lenderFold));
     for (const phrase of tokens.words.lenderPhrases) {
       if (folded.some((f) => f.includes(phrase))) {
         problems.push({ code: "lender_words", detail: phrase, message: `A card from an agent can't use lender words like "${phrase}".` });
       }
     }
+  }
+
+  // USPS (KA 1494): a message-side slot reaching below tokens.zipRule.belowY may not carry {zip}, a typed 5-digit ZIP or "XX 12345".
+  // Read from the slot's own rect and the tokens' line, so it is data, never per design. A words check like the length check:
+  // it refuses at save and nothing holds a send (printedWords prints the default for refused words).
+  const rule = tokens.zipRule;
+  if (rule && entry.back.layers.includes(layer) && layer.rect.y + layer.rect.h > rule.belowY) {
+    const seen = new Set<string>();
+    const refuse = (detail: string) => {
+      if (seen.has(detail)) return;
+      seen.add(detail);
+      problems.push({ code: "zip_low", detail, message: rule.message });
+    };
+    if (clean.includes("{zip}")) refuse("{zip}");
+    for (const v of variants) for (const run of v.match(/[0-9]+/g) ?? []) if (run.length === 5) refuse(run);
   }
 
   return { ok: problems.length === 0, text: clean, problems };
