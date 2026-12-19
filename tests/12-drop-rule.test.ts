@@ -197,8 +197,25 @@ describe("AUDIT 132 (1316j): HA-3851 no printed run joins two typed runs, HA-385
     ["HA-3851 (seed 1376): taking the space before a drop joins no runs either, 'Hi!, {zip} {first name}!, today.', neither", "Hi!, {zip} {first name}!, today.", {}, "Hi!, today."],
     ["HA-3851 control (seed 1376): the same with both, as typed", "Hi!, {zip} {first name}!, today.", { zip: "84121", firstName: "Testfirst" }, "Hi!, 84121 Testfirst!, today."],
     ["HA-3851 control: with a zip, as typed", "Wow!{zip}!Really.", { zip: "84121" }, "Wow!84121!Really."],
-    ["HA-3851 control: the sentence's own end is never taken, 'Wow!{zip}.', no zip", "Wow!{zip}.", {}, "Wow!."],
-    ["HA-3851 control: nor before the next sentence, 'Wow!{zip}. Next.', no zip", "Wow!{zip}. Next.", {}, "Wow!. Next."],
+    ["HA-3851 (KA 1387): the sentence's own end goes with the emptied piece: 'Wow!{zip}.', no zip", "Wow!{zip}.", {}, "Wow!"],
+    ["HA-3851 (KA 1387): and before the next sentence: 'Wow!{zip}. Next.', no zip", "Wow!{zip}. Next.", {}, "Wow! Next."],
+    ["HA-3851 (KA 1387): and before a space: 'Wow!{zip}! Really.', no zip", "Wow!{zip}! Really.", {}, "Wow! Really."],
+    ["HA-3851 (KA 1387): control: the value present, as typed: 'Wow!{zip}.'", "Wow!{zip}.", { zip: "84121" }, "Wow!84121."],
+    ["HA-3851 (KA 1387): the fill in a pair, at the end: 'Wow!({zip}).', no zip", "Wow!({zip}).", {}, "Wow!"],
+    ["HA-3851 (KA 1387): the fill in a pair, before the next sentence: 'Wow!({zip}). Next.', no zip", "Wow!({zip}). Next.", {}, "Wow! Next."],
+    ["HA-3851 (KA 1387): the fill in a pair, before a space: 'Wow!({zip})! Really.', no zip", "Wow!({zip})! Really.", {}, "Wow! Really."],
+    ["HA-3851 (KA 1387): the pair holds the sentence's end: 'Wow!({zip}.) Next.', no zip", "Wow!({zip}.) Next.", {}, "Wow! Next."],
+    ["HA-3851 (KA 1387): other marks: 'Hi?{zip}!', no zip", "Hi?{zip}!", {}, "Hi?"],
+    ["HA-3851 (KA 1387): other marks: 'Really?{zip}... Next.', no zip", "Really?{zip}... Next.", {}, "Really? Next."],
+    ["HA-3851 (KA 1387): other marks: 'Wait...{zip}?! Go.', no zip", "Wait...{zip}?! Go.", {}, "Wait... Go."],
+    ["HA-3851 (KA 1387): taking the space before, at the end: 'Hi!, {zip} {first name}!', neither", "Hi!, {zip} {first name}!", {}, "Hi!"],
+    ["HA-3851 (KA 1387): taking the space before, before the next sentence: 'Hi!, {zip} {first name}! Bye.', neither", "Hi!, {zip} {first name}! Bye.", {}, "Hi! Bye."],
+    ["HA-3851 (KA 1387): control: words before the drop keep the end: 'Hi {first name}.', no first name", "Hi {first name}.", {}, "Hi."],
+    ["HA-3851 (KA 1387): control: runs typed whole stay beside a drop: 'Hi... What?! {zip}.', no zip", "Hi... What?! {zip}.", {}, "Hi... What?!"],
+    ["HA-3851 (KA 1387): control: typed 'First.. Last.' stays as typed", "First.. Last.", {}, "First.. Last."],
+    ["HA-3851 (KA 1387): control: a ')' between the runs, none touches another: '(Wow!){zip}.', no zip", "(Wow!){zip}.", {}, "(Wow!)."],
+    ["HA-3851 (KA 1387): control: a closing quote between the runs: '\u201cWow!\u201d{zip}.', no zip", "\u201cWow!\u201d{zip}.", {}, "\u201cWow!\u201d."],
+    ["HA-3851 (KA 1387): a closing quote after the joined runs: '\u201cWow!{zip}.\u201d Next.', no zip", "\u201cWow!{zip}.\u201d Next.", {}, "\u201cWow!\u201d Next."],
     // HA-3852: punctuation inside a removed pair goes with the pair; at most one ', ' comes back, between surviving words
     ["HA-3852: 'Hi ({zip}, {first name})today.', neither", "Hi ({zip}, {first name})today.", {}, "Hi today."],
     ["HA-3852: the same with a space after the pair (unchanged)", "Hi ({zip}, {first name}) today.", {}, "Hi today."],
@@ -222,28 +239,34 @@ describe("AUDIT 132 (1316j): HA-3851 no printed run joins two typed runs, HA-385
     ["1316j: a real pair a drop emptied still goes: '\u2018{zip}\u2019 O\u2019Neil.', no zip", "\u2018{zip}\u2019 O\u2019Neil.", {}, "O\u2019Neil."],
   ];
   for (const [name, text, values, want] of rows) it(name, () => expect(fillWords(text, values)).toBe(want));
+  it("HA-3851 (KA 1387): the legal words, an abbreviation's point is a run too: 'Lic.{number}!', no number", () => expect(fillWords("Lic.{number}!", {}, "legal")).toBe("Lic."));
 
   it("the b-term checker refuses each auditor output and passes each ruled one (the instrument, on known hits and controls)", () => {
+    // the whole text, no exception (KA 1387): a joined run is refused wherever it prints, the sentence's own end included
     expect(bTermBad("Hi!{zip}?Really", "Hi!?Really")).toBe(true);
     expect(bTermBad("Wow!{zip}!Really.", "Wow!!Really.")).toBe(true);
     expect(bTermBad("First. {zip}. Last.", "First.. Last.")).toBe(true);
-    // the joined run must also end the output: "!!" before a word is refused even when the sentence ends in "!"
     expect(bTermBad("Hi!{zip}!Really!", "Hi!!Really")).toBe(true);
+    expect(bTermBad("Wow!{zip}.", "Wow!.")).toBe(true);
+    expect(bTermBad("Wow!{zip}! Really.", "Wow!! Really.")).toBe(true);
+    expect(bTermBad("Wow!{zip}!\u2019", "Wow!!\u2019")).toBe(true);
+    expect(bTermBad("Lic.{number}!", "Lic.!")).toBe(true);
+    expect(bTermBad("Wow!{zip}.", "Wow!")).toBe(false);
     expect(bTermBad("Hi!{zip}?Really", "Hi!Really")).toBe(false);
-    expect(bTermBad("Lic., {number}!", "Lic.!")).toBe(false);
-    expect(bTermBad("Wow!{zip}!\u2019", "Wow!!\u2019")).toBe(false);
+    expect(bTermBad("Hi... {zip}.", "Hi...")).toBe(false);
+    expect(bTermBad("Lic.{number}!", "Lic.")).toBe(false);
   });
 });
 
 // ---- Ruling 4: the generated property test. The generator, its PRNG (mulberry32) and the case order are ref_port.py's.
 const SEED = 1349;
 const TEXTS = 2500;
-/** `python3 -I ref_port.py <repo> prop` (a4-1358; re-pinned a4-1360, a4-1372 for AUDIT 120 P5's final review, then a4-1316j for AUDIT 132): the Python port's 20,000 outputs, joined by "\n", hashed. */
-const OUTPUTS_SHA256 = "8eba9201193fb465fab27c7da5299f88488b425c8e40004b24d38f5d09176607";
+/** `python3 -I ref_port.py <repo> prop` (a4-1358; re-pinned a4-1360, a4-1372 for AUDIT 120 P5's final review, then a4-1316j and a4-1316k for AUDIT 132): the Python port's 20,000 outputs, joined by "\n", hashed. */
+const OUTPUTS_SHA256 = "2dd0d631c803cd01284cbfd78bcac2263d224b4ea75d39c2a0faeb191e175503";
 /** The same run's coverage, so neither port's run is vacuous (texts that typed an empty pair; cases a pair emptied, etc.). */
 const COVERAGE = {
-  cases: 20000, changed: 13441, sentence_removed: 1634, typed_empty_pair: 1102, pair_emptied: 5265,
-  f_adjacent: 897, f_glued: 923, f_abbr_pair: 938, f_tail: 926, f_apostrophe: 1486, f_pieces: 912, f_term_glued: 503, f_pair_comma: 537,
+  cases: 20000, changed: 13397, sentence_removed: 1599, typed_empty_pair: 1112, pair_emptied: 5371,
+  f_adjacent: 904, f_glued: 936, f_abbr_pair: 957, f_tail: 916, f_apostrophe: 1491, f_pieces: 918, f_term_glued: 500, f_term_end: 113, f_pair_comma: 528,
 };
 
 const G_WORDS = ["Hi", "hi", "call", "eXp", "Realty", "\u00b5", "\u00e9lan", "\u00df", "iPhone", "home", "page", "Lic.", "St.", "what's", "O'Neil", "x-ray", "today", "agent"];
@@ -354,7 +377,9 @@ function genText(r: () => number, words: Tokens["words"]): { field: "legal" | "n
           const w2 = G_WORDS[r() % G_WORDS.length]!;
           const [o, c] = G_PAIRS[r() % 7]!;
           const bare = r() % 2 === 0;
-          it = [T(w1 + t1), ...(bare ? [K(f)] : [T(o), K(f), T(c)]), T(t2 + w2)];
+          // KA 1387: the second run may end the sentence ("Wow!{zip}! Really.")
+          const after = r() % 3 === 0 ? "" : w2;
+          it = [T(w1 + t1), ...(bare ? [K(f)] : [T(o), K(f), T(c)]), T(t2 + after)];
         } else {
           const [o, c] = G_PAIRS[r() % 7]!;
           const f1 = fills[r() % 3]!;
@@ -454,20 +479,9 @@ function dropRuns(gap: string): number {
   return n;
 }
 const termRuns = (s: string): string[] => [...(s.match(/[.!?]+/g) ?? [])];
-/** The run of . ! ? that ends the words (only closing characters after it), or "": a sentence's own end (AUDIT 132 HA-3851). */
-const endRun = (s: string): string => s.match(/([.!?]+)[)\]\u201d\u2019\u00bb"']*$/u)?.[1] ?? "";
-/**
- * Q3 (b-term), AUDIT 132 HA-3851: each run of . ! ? the sentence `o` prints was typed whole in `seg`; the one exception is the
- * run at the very end of both (after the last word), which may be a typed run with the sentence's own end after it
- * ("Lic., {number}!" -> "Lic.!"). Never a run with a word after it ("Hi!{zip}?Really" -> "Hi!?Really"), nor "First.. Last.".
- */
-function bTermBad(seg: string, o: string, typedRuns = termRuns(seg), fin = endRun(seg)): boolean {
-  const runs = termRuns(o);
-  return runs.some((rr, ri) => {
-    if (typedRuns.includes(rr)) return false;
-    const atEnd = ri === runs.length - 1 && endRun(o) === rr;
-    return !(atEnd && fin !== "" && rr.endsWith(fin) && typedRuns.includes(rr.slice(0, rr.length - fin.length)));
-  });
+/** Q3 (b-term), AUDIT 132 HA-3851 (KA 1387): each run of . ! ? the sentence `o` prints was typed whole in `seg`. No exception. */
+function bTermBad(seg: string, o: string, typedRuns = termRuns(seg)): boolean {
+  return termRuns(o).some((rr) => !typedRuns.includes(rr));
 }
 
 /** Escapes for inside a [...] class, and for a regex outside one. */
@@ -524,6 +538,12 @@ function propSplit(s: string): string[] {
   if (last < s.length) segs.push(s.slice(last));
   return segs;
 }
+
+it("the checker's own cut reads a curly \u2019 between letters as an apostrophe (known hit and control)", () => {
+  // no seed need reach this shape, so it is pinned: read as a closer, the \u2019 in O\u2019Neil would end the pair early
+  expect(propSplit("\u2018O\u2019Neil. {zip}.\u2019 Next.")).toEqual(["\u2018O\u2019Neil. {zip}.\u2019", " Next."]);
+  expect(propSplit("\u2018Hi.\u2019 Next. Last.")).toEqual(["\u2018Hi.\u2019", " Next.", " Last."]);
+});
 const onlyP = (s: string) => [...s].every((ch) => ch === " " || isP(ch));
 const EMPTY_PAIR_RE = new Map(G_PAIRS.filter(([o, c]) => o !== c).map(([o, c]) => [o, new RegExp(`${escRe(o)}([^${esc(o + c)}]*)${escRe(c)}`, "gu")]));
 function emptyPairs(s: string): number {
@@ -564,14 +584,19 @@ describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts
     expect(w.dropPairs).toEqual(G_PAIRS);
   });
 
-  it("(a) all fills present = plain substitution; (b) outside the dropped spans nothing changes or moves; (c) no sentence a drop touched is only punctuation; (d) no empty pair that was not typed empty; (e) each sentence is filled on its own; and both ports print the same bytes", () => {
-    const words = loadCatalogue().tokens.words;
-    const r = mulberry32(SEED);
-    const outs: string[] = [];
-    const fails: string[] = [];
-    const byProp: Record<string, number> = {};
-    const cov = { cases: 0, changed: 0, sentence_removed: 0, typed_empty_pair: 0, pair_emptied: 0, f_adjacent: 0, f_glued: 0, f_abbr_pair: 0, f_tail: 0, f_apostrophe: 0, f_pieces: 0, f_term_glued: 0, f_pair_comma: 0 };
-    for (let n = 0; n < TEXTS; n++) {
+  // The run is cut into parts so that no one test nears vitest's 5 s timeout on a loaded machine (as one test it took 8 s
+  // and failed the pre-push hook at load 117). Same cases: one PRNG stream, read in order (vitest runs a file's tests one after
+  // another); the last test checks the whole run, so a part that did not run fails it (coverage counts every case).
+  const PARTS = 5;
+  const words = loadCatalogue().tokens.words;
+  const r = mulberry32(SEED);
+  const outs: string[] = [];
+  const fails: string[] = [];
+  const byProp: Record<string, number> = {};
+  const cov = { cases: 0, changed: 0, sentence_removed: 0, typed_empty_pair: 0, pair_emptied: 0, f_adjacent: 0, f_glued: 0, f_abbr_pair: 0, f_tail: 0, f_apostrophe: 0, f_pieces: 0, f_term_glued: 0, f_term_end: 0, f_pair_comma: 0 };
+  let n = 0;
+  for (let part = 1; part <= PARTS; part++) it(`generates and checks its cases, part ${part} of ${PARTS}`, () => {
+    for (; n < Math.ceil((TEXTS * part) / PARTS); n++) {
       const { field, sents } = genText(r, words);
       const text = sents.map((s) => s.map(typed).join("")).join(" ");
       expect(sanitize(text), "the generator writes clean text").toBe(text);
@@ -583,7 +608,7 @@ describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts
       // fill's token), so each distinct input is filled once per text and the result reused across the eight subsets.
       const segFills = inSegs.map((seg) => fills.filter((f) => seg.includes(f.token)));
       const segOut = new Map<string, string>();
-      const segRuns = inSegs.map((seg) => ({ typedRuns: termRuns(seg), fin: endRun(seg) }));
+      const segRuns = inSegs.map((seg) => termRuns(seg));
       if (emptyPairs(text) > 0) cov.typed_empty_pair += 1;
       // Q2: texts holding each family the auditor's targeted rows held (counted on the text, the same way in both ports).
       const tc = [...text];
@@ -594,6 +619,7 @@ describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts
       if (G_APOS.some((w) => text.includes(w))) cov.f_apostrophe += 1;
       if (/[.!?] \{[^{}]*\}[.!?]+ /u.test(text)) cov.f_pieces += 1;
       if (/[.!?][([\u201c\u2018\u00ab"']?\{[^{}]*\}[)\]\u201d\u2019\u00bb"']?[.!?]/u.test(text)) cov.f_term_glued += 1;
+      if (/[.!?][([\u201c\u2018\u00ab"']?\{[^{}]*\}[)\]\u201d\u2019\u00bb"']?[.!?]+[)\]\u201d\u2019\u00bb"']*( |$)/u.test(text)) cov.f_term_end += 1;
       if (/\{[^{}]*\}, \{[^{}]*\}[)\]\u201d\u2019\u00bb"'][^ .!?]/u.test(text)) cov.f_pair_comma += 1;
       // Which units start a sentence of the checker's own cut (where a phrase's replacement may stand). Offsets in UTF-16
       // units here and code points in Python: only equality of offsets is read, so both agree.
@@ -668,9 +694,8 @@ describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts
             segOut.set(key, o);
           }
           if (o !== "" && onlyP(o) && missing.some((t) => seg.includes(t))) bad.push("c");
-          // Q3 (b-term), AUDIT 132 HA-3851: no printed run joins two typed runs, but at the very end (bTermBad).
-          const { typedRuns, fin } = segRuns[si]!;
-          if (bTermBad(seg, o, typedRuns, fin)) bad.push("b-term");
+          // Q3 (b-term), AUDIT 132 HA-3851: no printed run joins two typed runs (bTermBad).
+          if (bTermBad(seg, o, segRuns[si]!)) bad.push("b-term");
           // AUDIT 132 HA-3852 (b-comma): a drop never leaves a comma after a space the typed sentence did not hold ("Hi , today.").
           if (o.includes(" ,") && !seg.includes(" ,")) bad.push("b-comma");
           if (o !== "") per.push(o);
@@ -686,6 +711,9 @@ describe("AUDIT 120 P4 ruling 4: generated property test (seed 1349, 2,500 texts
         }
       }
     }
+  });
+
+  it("(a) all fills present = plain substitution; (b) outside the dropped spans nothing changes or moves; (c) no sentence a drop touched is only punctuation; (d) no empty pair that was not typed empty; (e) each sentence is filled on its own; and both ports print the same bytes", () => {
     expect({ byProp, fails }).toEqual({ byProp: {}, fails: [] });
     expect(cov).toEqual(COVERAGE);
     expect(sha256Hex(outs.join("\n"))).toBe(OUTPUTS_SHA256);

@@ -176,7 +176,7 @@ which takes at most one adjoining space, and none when a letter, digit or fill t
 gives "Hi today.", "Hi Jane today." or "Hi 84121 today."); a comma the drop took stays when the next word needs it, at
 most one, and never one from inside a pair the drop removed ("Hi ({zip}, {first name})today." gives "Hi today."). A piece
 the drop emptied between two runs of "." "!" "?" goes with its end, so no printed run joins two typed runs
-("Wow!{zip}!Really." gives "Wow!Really."); the sentence's own end always stays. A pair
+("Wow!{zip}!Really." gives "Wow!Really."), the sentence's last end included ("Wow!{zip}." gives "Wow!"). A pair
 it left holding only spaces and punctuation goes ("Your home ({zip}) is ready." gives "Your home is ready."), and so does
 a sentence inside a pair ("(First. {zip}. Last.)" gives "(First. Last.)"), while a typed "()" with no fill in it prints.
 A straight quote, or a curly ’, between two letters is an apostrophe, never a quote. Nothing is ever re-cased, and a sentence no drop

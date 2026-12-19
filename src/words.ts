@@ -413,9 +413,10 @@ function dropInSentence(b: string[], spans: Span[], missing: Fill[], present: Ma
     const L = out[out.length - 1];
     if (!keepComma) {
       const atStart = L === undefined || openers.has(L.ch) || startsPiece(i);
-      if (terminal(L) && terminal(R) && !R!.end) {
-        // AUDIT 132 HA-3851: a piece the drop emptied between two runs of . ! ? goes whole, its end included, so no printed
-        // run joins two typed runs ("Wow!{zip}!Really." -> "Wow!Really."). The sentence's own end is never taken.
+      if (terminal(L) && terminal(R)) {
+        // AUDIT 132 HA-3851 (KA 1387, the whole text, no exception): where a drop leaves two runs of . ! ? touching, the first
+        // stays and the emptied piece goes with its own end, even the sentence's last one, so no printed run joins two typed
+        // runs ("Wow!{zip}!Really." -> "Wow!Really.", "Wow!{zip}." -> "Wow!", "Wow!{zip}! Really." -> "Wow! Really.").
         while (j < n && cells[j]!.kind === "t" && terminal(cells[j])) cells[j++]!.kind = "x";
       } else if (atStart && R !== undefined && R.ch.length === 1 && JOINERS.includes(R.ch)) {
         while (j < n && cells[j]!.kind === "t" && cells[j]!.ch.length === 1 && JOINERS.includes(cells[j]!.ch)) cells[j++]!.kind = "x";
@@ -424,8 +425,8 @@ function dropInSentence(b: string[], spans: Span[], missing: Fill[], present: Ma
       else if (L !== undefined && L.ch === " " && (R === undefined || R.ch === " " || R.end || (R.ch.length === 1 && ",;:.!?".includes(R.ch)) || closers.has(R.ch))) {
         out.pop()!.kind = "x";
         // HA-3851 again: taking that space must not join two runs of . ! ? either ("Hi!, {zip} {first name}!, today." ->
-        // "Hi!, today."): the piece the drop emptied goes with its end, never the sentence's own end.
-        if (terminal(out[out.length - 1]) && terminal(R) && !R!.end) while (j < n && cells[j]!.kind === "t" && terminal(cells[j])) cells[j++]!.kind = "x";
+        // "Hi!, today."): the piece the drop emptied goes with its end.
+        if (terminal(out[out.length - 1]) && terminal(R)) while (j < n && cells[j]!.kind === "t" && terminal(cells[j])) cells[j++]!.kind = "x";
       }
     }
     i = j;
