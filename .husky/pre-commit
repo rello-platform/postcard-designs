@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+# Pre-commit: fast typecheck. The full set (tsc, compile + dist freshness, eslint, tests, consumer
+# test) runs in pre-push. Pattern copied from rello-platform/slugs.
+
+set -e
+
+echo "[pre-commit] Running tsc --noEmit..."
+npx tsc --noEmit
+
+echo "[pre-commit] OK."

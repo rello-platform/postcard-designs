@@ -1,0 +1,72 @@
+#!/usr/bin/env sh
+# Pre-push: the whole check for @rello-platform/postcard-designs. Copied from
+# rello-platform/slugs' .husky/pre-push (GUARD 0, the node_modules check, the lockfile
+# git+ssh gate, tsc, compile, tests, the tag-dist-gate), with three additions:
+#   - eslint (`npm run lint`);
+#   - a dist freshness check: dist/ IS COMMITTED (consumers install from a github: tag and
+#     get the committed dist/, as with slugs), so after `npm run compile` the push is refused
+#     if dist/ differs from what is committed;
+#   - the lock history (scripts/lock-history.ts): published.lock.json against every v* tag's lock.
+# There is no GitHub Actions workflow in this repo, and none may be added (gh-actions-retirement).
+
+# ── tag-dist-gate: capture git's ref list BEFORE anything else can drain stdin.
+_dist_gate_refs=$(cat)
+
+# set -e BEFORE the first gate. (slugs runs its lockfile gate above `set -e`, so a red
+# there does not stop its push; this hook does not copy that.)
+set -e
+
+# ── lockfile git+ssh gate (as slugs): Railway cannot fetch git+ssh. Exit 0 required.
+npx --yes "github:rello-platform/scripts#v0.20.0" check-lockfile-ssh
+
+# ── GUARD 0 — the hook git runs must be a tracked file (as slugs).
+_hooks_path=$(git config core.hooksPath 2>/dev/null || true)
+[ -n "$_hooks_path" ] || _hooks_path=".git/hooks"
+if ! git ls-files --error-unmatch "$_hooks_path/pre-push" >/dev/null 2>&1; then
+  echo "[pre-push] hooks were resolving via '$_hooks_path' (untracked) — repairing to the tracked .husky"
+  if git config core.hooksPath .husky && git ls-files --error-unmatch ".husky/pre-push" >/dev/null 2>&1; then
+    echo "[pre-push]   Repaired. This fixes every worktree of this clone at once."
+  else
+    echo "[pre-push] ✗ could not repair core.hooksPath — refusing to run an unverifiable push." >&2
+    exit 1
+  fi
+fi
+
+if [ ! -d node_modules ]; then
+  echo ""
+  echo "[pre-push] ✗ CANNOT VERIFY — no node_modules in this checkout ($(pwd))."
+  echo "  Run 'npm ci' here. NOT verified is NOT the same as fine."
+  echo ""
+  exit 1
+fi
+
+echo "[pre-push] Running tsc --noEmit..."
+npx tsc --noEmit
+
+echo "[pre-push] Running npm run compile..."
+npm run compile --silent
+
+echo "[pre-push] Checking dist/ is the compiled src/..."
+if [ -n "$(git status --porcelain -- dist)" ]; then
+  git status --porcelain -- dist
+  echo "[pre-push] ✗ dist/ differs from the committed dist/. Commit the compiled output (npm run compile)." >&2
+  exit 1
+fi
+
+echo "[pre-push] Running eslint..."
+npm run lint --silent
+
+echo "[pre-push] Running npm test (test-types, vitest, consumer test)..."
+npm test --silent
+
+# ── lock history (Q1, KA 1300): the lock keeps every line of the lock at every v* tag, latest first. Local git only.
+#    A shallow clone, or a tag whose lock can't be read, is refused: not verified is not fine.
+echo "[pre-push] Checking published.lock.json against the lock at every v* tag (latest first)..."
+npx tsx scripts/lock-history.ts
+
+echo "[pre-push] All checks passed."
+
+# ── tag-dist-gate (as slugs): a v* tag may not carry a stale dist/. STALE and UNVERIFIED block.
+if printf '%s\n' "$_dist_gate_refs" | grep -q 'refs/tags/'; then
+  printf '%s\n' "$_dist_gate_refs" | npx --yes "github:rello-platform/scripts#v0.20.0" tag-dist-gate
+fi
