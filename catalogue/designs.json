@@ -15504,6 +15504,735 @@
         "layers": [
           {
             "bleed": true,
+            "colour": "#0F3B44",
+            "id": "agentBlock",
+            "rect": {
+              "h": 206,
+              "w": 288.72,
+              "x": 359.28,
+              "y": 0
+            },
+            "type": "fill"
+          },
+          {
+            "data": "agentPortrait",
+            "fit": "cover",
+            "id": "portrait",
+            "rect": {
+              "h": 62,
+              "w": 62,
+              "x": 380,
+              "y": 26
+            },
+            "ring": {
+              "colour": "#F09A80",
+              "gap": 5,
+              "width": 1
+            },
+            "shape": "circle",
+            "type": "image"
+          },
+          {
+            "colour": "#FFFFFF",
+            "content": "name",
+            "font": "bodoniMedium",
+            "id": "agentName",
+            "lineHeight": 1.15,
+            "maxLines": 1,
+            "maxPt": 21,
+            "minPt": 12,
+            "rect": {
+              "h": 24,
+              "w": 172,
+              "x": 458,
+              "y": 28
+            },
+            "type": "sender"
+          },
+          {
+            "case": "upper",
+            "colour": "#F09A80",
+            "field": "agentTitle",
+            "font": "manropeBold",
+            "id": "agentTitle",
+            "lineHeight": 1.25,
+            "maxChars": 40,
+            "maxLines": 1,
+            "maxPt": 7,
+            "minPt": 6,
+            "rect": {
+              "h": 9.1,
+              "w": 172,
+              "x": 458,
+              "y": 56
+            },
+            "slot": "words",
+            "tracking": 260,
+            "type": "text"
+          },
+          {
+            "colour": "#FFFFFF",
+            "content": "phone",
+            "font": "manropeBold",
+            "id": "agentPhone",
+            "lineHeight": 1.15,
+            "maxLines": 1,
+            "maxPt": 11.5,
+            "minPt": 8.5,
+            "rect": {
+              "h": 15,
+              "w": 172,
+              "x": 458,
+              "y": 71
+            },
+            "type": "sender"
+          },
+          {
+            "colour": "#D6E2E4",
+            "data": "agentEmail",
+            "font": "manrope",
+            "id": "agentEmail",
+            "lineHeight": 1.3,
+            "maxLines": 1,
+            "maxPt": 8.5,
+            "minPt": 6.5,
+            "rect": {
+              "h": 11.05,
+              "w": 172,
+              "x": 458,
+              "y": 88
+            },
+            "type": "data"
+          },
+          {
+            "bleed": false,
+            "colour": "#527278",
+            "id": "agentRule",
+            "rect": {
+              "h": 0.75,
+              "w": 250,
+              "x": 380,
+              "y": 118
+            },
+            "type": "fill"
+          },
+          {
+            "colour": "#FFFFFF",
+            "field": "callMe",
+            "font": "bodoniItalic",
+            "id": "callMe",
+            "lineHeight": 1.35,
+            "maxChars": 80,
+            "maxLines": 2,
+            "maxPt": 13,
+            "minPt": 9,
+            "rect": {
+              "h": 36,
+              "w": 250,
+              "x": 380,
+              "y": 126
+            },
+            "slot": "words",
+            "type": "text"
+          },
+          {
+            "align": "left",
+            "data": "agentLogo",
+            "fit": "contain",
+            "id": "agentLogo",
+            "rect": {
+              "h": 30,
+              "w": 132,
+              "x": 380,
+              "y": 168
+            },
+            "shape": "rect",
+            "type": "image"
+          },
+          {
+            "case": "upper",
+            "colour": "#B94A34",
+            "field": "backKicker",
+            "font": "manropeBold",
+            "id": "backKicker",
+            "lineHeight": 1.25,
+            "maxChars": 40,
+            "maxLines": 1,
+            "maxPt": 7.5,
+            "minPt": 6,
+            "rect": {
+              "h": 9.75,
+              "w": 300,
+              "x": 30,
+              "y": 28
+            },
+            "slot": "words",
+            "tracking": 280,
+            "type": "text"
+          },
+          {
+            "colour": "#0F3B44",
+            "field": "backHeadline",
+            "font": "bodoniMedium",
+            "id": "backHeadline",
+            "lineHeight": 1.14,
+            "maxChars": 70,
+            "maxLines": 2,
+            "maxPt": 21,
+            "minPt": 13,
+            "rect": {
+              "h": 48,
+              "w": 300,
+              "x": 30,
+              "y": 42
+            },
+            "slot": "words",
+            "type": "text"
+          },
+          {
+            "colour": "#0F3B44",
+            "data": "listingFacts",
+            "font": "manropeBold",
+            "id": "backFacts",
+            "lineHeight": 1.3,
+            "maxLines": 1,
+            "maxPt": 9,
+            "minPt": 7,
+            "rect": {
+              "h": 11.7,
+              "w": 300,
+              "x": 30,
+              "y": 94
+            },
+            "type": "data"
+          },
+          {
+            "bleed": false,
+            "colour": "#C3CED0",
+            "id": "noteRule",
+            "rect": {
+              "h": 0.75,
+              "w": 300,
+              "x": 30,
+              "y": 112
+            },
+            "type": "fill"
+          },
+          {
+            "colour": "#22343A",
+            "font": "manrope",
+            "id": "note",
+            "lineHeight": 1.55,
+            "maxChars": 320,
+            "maxLines": 6,
+            "maxPt": 10.5,
+            "minPt": 8.5,
+            "rect": {
+              "h": 82.5,
+              "w": 300,
+              "x": 30,
+              "y": 120
+            },
+            "slot": "note",
+            "type": "text"
+          },
+          {
+            "colour": "#0F3B44",
+            "content": "name",
+            "font": "pinyon",
+            "id": "signature",
+            "lineHeight": 1.15,
+            "maxLines": 1,
+            "maxPt": 24,
+            "minPt": 14,
+            "rect": {
+              "h": 27,
+              "w": 240,
+              "x": 30,
+              "y": 202.5
+            },
+            "type": "sender"
+          },
+          {
+            "bleed": true,
+            "colour": "#E9F1F2",
+            "id": "band",
+            "rect": {
+              "h": 90,
+              "w": 340,
+              "x": 0,
+              "y": 230.5
+            },
+            "type": "fill"
+          },
+          {
+            "id": "backQr",
+            "rect": {
+              "h": 65,
+              "w": 65,
+              "x": 42.5,
+              "y": 243
+            },
+            "tile": {
+              "colour": "#FFFFFF",
+              "radius": 0,
+              "rect": {
+                "h": 90,
+                "w": 90,
+                "x": 30,
+                "y": 230.5
+              }
+            },
+            "type": "qr"
+          },
+          {
+            "case": "upper",
+            "colour": "#A3402C",
+            "field": "backCtaLead",
+            "font": "manropeBold",
+            "id": "backCtaLead",
+            "lineHeight": 1.25,
+            "maxChars": 30,
+            "maxLines": 1,
+            "maxPt": 7.5,
+            "minPt": 6,
+            "rect": {
+              "h": 9.75,
+              "w": 196,
+              "x": 134,
+              "y": 242.5
+            },
+            "slot": "words",
+            "tracking": 260,
+            "type": "text"
+          },
+          {
+            "colour": "#0F3B44",
+            "field": "backCta",
+            "font": "bodoniItalic",
+            "id": "backCta",
+            "lineHeight": 1.25,
+            "maxChars": 60,
+            "maxLines": 2,
+            "maxPt": 14,
+            "minPt": 9,
+            "rect": {
+              "h": 36,
+              "w": 196,
+              "x": 134,
+              "y": 257.5
+            },
+            "slot": "words",
+            "type": "text"
+          },
+          {
+            "colour": "#B94A34",
+            "head": true,
+            "id": "backCtaArrow",
+            "segments": [
+              [
+                134,
+                308.5
+              ]
+            ],
+            "start": [
+              250,
+              308.5
+            ],
+            "type": "stroke",
+            "width": 1.2
+          },
+          {
+            "colour": "#4A5A5E",
+            "id": "equalHousing",
+            "mark": "equalHousing",
+            "rect": {
+              "h": 16,
+              "w": 16,
+              "x": 30,
+              "y": 391.5
+            },
+            "type": "mark"
+          },
+          {
+            "colour": "#4A5A5E",
+            "font": "text",
+            "id": "legal",
+            "lineHeight": 1.2,
+            "maxLines": 12,
+            "maxPt": 6.5,
+            "minPt": 6,
+            "rect": {
+              "h": 87,
+              "w": 253,
+              "x": 52,
+              "y": 320.5
+            },
+            "slot": "legal",
+            "type": "text",
+            "valign": "bottom"
+          },
+          {
+            "colour": "#4A5A5E",
+            "font": "manrope",
+            "id": "credit",
+            "lineHeight": 1.25,
+            "maxLines": 2,
+            "maxPt": 6,
+            "minPt": 6,
+            "rect": {
+              "h": 15,
+              "w": 248,
+              "x": 52,
+              "y": 408
+            },
+            "slot": "credit",
+            "template": "Front photo: {photographer} / Unsplash",
+            "type": "text"
+          }
+        ]
+      },
+      "cardTokens": 3,
+      "cardType": "justListed",
+      "colourSets": [
+        {
+          "accent": "#B94A34",
+          "bg": "#FFFFFF",
+          "id": "standard",
+          "ink": "#0F3B44",
+          "name": "Standard"
+        }
+      ],
+      "defaults": {
+        "farm": {
+          "agentTitle": "Listing agent",
+          "backCta": "Every room, the price and the details.",
+          "backCtaLead": "Scan for photos",
+          "backHeadline": "A home near you is now for sale.",
+          "backKicker": "Just listed near you",
+          "callMe": "Want to see it in person? Call or text me and I’ll open the door.",
+          "cta": "Scan for every photo",
+          "headline": "Just listed",
+          "note": "Hi {first name}, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+          "priceLead": "Offered at"
+        },
+        "sphere": {
+          "agentTitle": "Listing agent",
+          "backCta": "Every room, the price and the details.",
+          "backCtaLead": "Scan for photos",
+          "backHeadline": "A home near you is now for sale.",
+          "backKicker": "Just listed near you",
+          "callMe": "Want to see it in person? Call or text me and I’ll open the door.",
+          "cta": "Scan for every photo",
+          "headline": "Just listed",
+          "note": "Hi {first name}, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+          "priceLead": "Offered at"
+        }
+      },
+      "description": "A listing has to show the house: a big outside photo and two rooms, set like a brochure, a coral “Just listed” tab across the edge, then the address, facts, price and code in order. The listing’s own details and photos print when the card has them.",
+      "front": {
+        "layers": [
+          {
+            "bleed": true,
+            "id": "photo",
+            "rect": {
+              "h": 292,
+              "w": 424,
+              "x": 0,
+              "y": 0
+            },
+            "type": "photo"
+          },
+          {
+            "bleed": true,
+            "colour": "#E9F1F2",
+            "id": "roomsBg",
+            "rect": {
+              "h": 292,
+              "w": 216,
+              "x": 432,
+              "y": 0
+            },
+            "type": "fill"
+          },
+          {
+            "bleed": true,
+            "data": "listingPhoto1",
+            "fit": "cover",
+            "id": "room1",
+            "rect": {
+              "h": 142,
+              "w": 216,
+              "x": 432,
+              "y": 0
+            },
+            "shape": "rect",
+            "type": "image"
+          },
+          {
+            "bleed": true,
+            "data": "listingPhoto2",
+            "fit": "cover",
+            "id": "room2",
+            "rect": {
+              "h": 142,
+              "w": 216,
+              "x": 432,
+              "y": 150
+            },
+            "shape": "rect",
+            "type": "image"
+          },
+          {
+            "bleed": true,
+            "colour": "#0F3B44",
+            "id": "panel",
+            "rect": {
+              "h": 140,
+              "w": 648,
+              "x": 0,
+              "y": 292
+            },
+            "type": "fill"
+          },
+          {
+            "bleed": false,
+            "colour": "#FFFFFF",
+            "id": "logoTile",
+            "onlyWith": "agentLogo",
+            "radius": 3,
+            "rect": {
+              "h": 42,
+              "w": 146,
+              "x": 24,
+              "y": 24
+            },
+            "type": "fill"
+          },
+          {
+            "align": "left",
+            "data": "agentLogo",
+            "fit": "contain",
+            "id": "logo",
+            "rect": {
+              "h": 30,
+              "w": 132,
+              "x": 31,
+              "y": 30
+            },
+            "shape": "rect",
+            "type": "image"
+          },
+          {
+            "bleed": false,
+            "colour": "#B94A34",
+            "id": "tab",
+            "rect": {
+              "h": 32,
+              "w": 152,
+              "x": 36,
+              "y": 272
+            },
+            "type": "fill"
+          },
+          {
+            "align": "center",
+            "case": "upper",
+            "colour": "#FFFFFF",
+            "font": "manropeBold",
+            "id": "headline",
+            "lineHeight": 1.3,
+            "maxChars": 24,
+            "maxLines": 1,
+            "maxPt": 9.5,
+            "minPt": 7,
+            "rect": {
+              "h": 14,
+              "w": 152,
+              "x": 36,
+              "y": 280
+            },
+            "slot": "headline",
+            "tracking": 340,
+            "type": "text"
+          },
+          {
+            "colour": "#FFFFFF",
+            "data": "listingStreet",
+            "font": "bodoniMedium",
+            "id": "listingStreet",
+            "lineHeight": 1.1,
+            "maxLines": 1,
+            "maxPt": 27,
+            "minPt": 11,
+            "rect": {
+              "h": 30,
+              "w": 340,
+              "x": 36,
+              "y": 314
+            },
+            "type": "data"
+          },
+          {
+            "case": "upper",
+            "colour": "#D6E2E4",
+            "data": "listingPlace",
+            "font": "manropeSemiBold",
+            "id": "listingPlace",
+            "lineHeight": 1.3,
+            "maxLines": 1,
+            "maxPt": 8,
+            "minPt": 6.5,
+            "rect": {
+              "h": 10.4,
+              "w": 340,
+              "x": 36,
+              "y": 350
+            },
+            "tracking": 260,
+            "type": "data"
+          },
+          {
+            "colour": "#FFFFFF",
+            "data": "listingFacts",
+            "font": "manropeSemiBold",
+            "id": "listingFacts",
+            "lineHeight": 1.3,
+            "maxLines": 1,
+            "maxPt": 10,
+            "minPt": 7,
+            "rect": {
+              "h": 13,
+              "w": 340,
+              "x": 36,
+              "y": 374
+            },
+            "type": "data"
+          },
+          {
+            "bleed": false,
+            "colour": "#57767C",
+            "id": "panelRule",
+            "rect": {
+              "h": 84,
+              "w": 0.75,
+              "x": 386,
+              "y": 316
+            },
+            "type": "fill"
+          },
+          {
+            "case": "upper",
+            "colour": "#F09A80",
+            "field": "priceLead",
+            "font": "manropeBold",
+            "id": "priceLead",
+            "lineHeight": 1.25,
+            "maxChars": 24,
+            "maxLines": 1,
+            "maxPt": 7,
+            "minPt": 6,
+            "onlyWith": "listingPrice",
+            "rect": {
+              "h": 9.1,
+              "w": 128,
+              "x": 402,
+              "y": 318
+            },
+            "slot": "words",
+            "tracking": 260,
+            "type": "text"
+          },
+          {
+            "colour": "#FFFFFF",
+            "data": "listingPrice",
+            "font": "bodoniMedium",
+            "id": "listingPrice",
+            "lineHeight": 1.1,
+            "maxLines": 1,
+            "maxPt": 25,
+            "minPt": 14,
+            "rect": {
+              "h": 28,
+              "w": 128,
+              "x": 402,
+              "y": 330
+            },
+            "type": "data"
+          },
+          {
+            "colour": "#D6E2E4",
+            "field": "cta",
+            "font": "manropeMedium",
+            "id": "cta",
+            "lineHeight": 1.3,
+            "maxChars": 30,
+            "maxLines": 1,
+            "maxPt": 8.5,
+            "minPt": 7,
+            "rect": {
+              "h": 11.05,
+              "w": 128,
+              "x": 402,
+              "y": 362
+            },
+            "slot": "words",
+            "type": "text"
+          },
+          {
+            "colour": "#F09A80",
+            "head": true,
+            "id": "ctaArrow",
+            "segments": [
+              [
+                526,
+                388
+              ]
+            ],
+            "start": [
+              402,
+              388
+            ],
+            "type": "stroke",
+            "width": 1.2
+          },
+          {
+            "id": "qr",
+            "rect": {
+              "h": 65,
+              "w": 65,
+              "x": 552.5,
+              "y": 327.5
+            },
+            "tile": {
+              "colour": "#FFFFFF",
+              "radius": 0,
+              "rect": {
+                "h": 90,
+                "w": 90,
+                "x": 540,
+                "y": 315
+              }
+            },
+            "type": "qr"
+          }
+        ]
+      },
+      "id": "I",
+      "key": "open-door",
+      "name": "Open Door",
+      "photoSlot": {
+        "fallbackColour": "#9FB7BC",
+        "minEffectivePpi": 200,
+        "mode": "required"
+      },
+      "version": 3
+    },
+    {
+      "back": {
+        "layers": [
+          {
+            "bleed": true,
             "colour": "#EFE7DA",
             "id": "bgTop",
             "rect": {

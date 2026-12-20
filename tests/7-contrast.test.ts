@@ -22,7 +22,7 @@ describe("(7) contrast", () => {
         expect(contrastRatio(c.ink, c.bg), `${e.id} ${c.id}`).toBeGreaterThanOrEqual(4.5);
         n++;
       }
-    expect(n).toBe(29); // A-D at v1 and again at v2: 3 colour sets each for D, 1 for the others, twice; E-J one each, at v1 and v2; E-H and J at v3
+    expect(n).toBe(30); // A-D at v1 and again at v2: 3 colour sets each for D, 1 for the others, twice; E-J one each, at v1, v2 and v3
   });
 
   it("refuses a colour set whose ink is too close to its background", () => {

@@ -125,7 +125,7 @@ describe("the picker: A@1-D@1 retired, A@2-D@2 offered; old approvals still reso
       expect(isSelectable(entry(id, 1)!), `${id}@1`).toBe(false);
       expect(isSelectable(entry(id, 2)!), `${id}@2`).toBe(true);
     }
-    expect(loadCatalogue().designs.filter((d) => isSelectable(d)).map((d) => `${d.id}@${d.version}`)).toEqual(["A@2", "B@2", "C@2", "D@2", "I@2", "E@3", "F@3", "G@3", "H@3", "J@3"]); // E@2-J@2 replaced E@1-J@1 in v0.4.0 (tests/19); E@3-H@3 and J@3 replace theirs in v0.5.0 (tests/20)
+    expect(loadCatalogue().designs.filter((d) => isSelectable(d)).map((d) => `${d.id}@${d.version}`)).toEqual(["A@2", "B@2", "C@2", "D@2", "E@3", "F@3", "G@3", "H@3", "I@3", "J@3"]); // E@2-J@2 replaced E@1-J@1 in v0.4.0 (tests/19); E@3-J@3 replace them in v0.5.0 (tests/20)
   });
 
   it("an approval pinned to A@1-D@1 still matches its sha and prints with the v1 tokens (the strip is not applied to it)", () => {

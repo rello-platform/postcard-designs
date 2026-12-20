@@ -8,17 +8,18 @@
 // So E@3-J@3 = E@2-J@2 with the legal box 87 pt tall and maxLines 12, its bottom where it was (the Equal Housing mark, whose bottom
 // is the box's, stays); the room comes from above: E's band group up 7 pt; F, G and J take the free space under their logo (F's foot
 // panel, the legal words' background, starts 3 pt higher so the box stays on it); H's QR group and signature up 2 pt and its note
-// box 2 pt shorter (every note prints as before). I is not in this release yet (no room above without moving another layer: the KA
-// rules). Nothing else moves; E@2-J@2 stay published (old pins resolve and print), retired from the picker.
+// box 2 pt shorter (every note prints as before); I's band group and signature up 7.5 pt and its note box 90 -> 82.5 pt (KA 1547
+// ruling 1, option b: at its 8.5 pt floor it holds its 6 lines, so every note prints complete). Nothing else moves; E@2-J@2 stay
+// published (old pins resolve and print), retired from the picker.
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { isSelectable, validateEntry } from "../src/index.js";
-import { unitsOf } from "../src/fit.js";
+import { fitTextWith, unitsOf } from "../src/fit.js";
 import type { DesignEntry, Fonts, Layer, Rect, TextLayer } from "../src/types.js";
 import { disk, readJson, ROOT } from "./helpers.js";
 
-const V3 = ["E", "F", "G", "H", "J"];  // I@3: BLOCKER, the KA rules where its room comes from
+const V3 = ["E", "F", "G", "H", "I", "J"];
 const entry = (id: string, v: number): DesignEntry | undefined => disk().designs.find((d) => d.id === id && d.version === v);
 const must = (id: string, v: number): DesignEntry => entry(id, v)!;
 const layer = (e: DesignEntry, id: string) => e.back.layers.find((l) => l.id === id) as TextLayer;
@@ -32,6 +33,7 @@ const WORST = readJson<Worst>("tests/fixtures/audit164/worst-legal.json");
 const MOVED: Record<string, { by: number; ids: string[] }> = {
   E: { by: 7, ids: ["band", "backQr", "backCtaLead", "backCta", "backCtaArrow"] },
   H: { by: 2, ids: ["backQr", "backCtaLead", "backCta", "backCtaArrow", "signature"] },
+  I: { by: 7.5, ids: ["band", "backQr", "backCtaLead", "backCta", "backCtaArrow", "signature"] },
 };
 
 const widthAt6 = (l: TextLayer, fonts: Fonts, s: string) => {
@@ -76,7 +78,7 @@ describe("AUDIT 164 HA-4235: E@3-J@3's legal box holds the worst case from the m
   });
 
   it("the catalogue's advances give Report-Engine's widths and its bound (12), and 12 > E@2-J@2's 11: why the box grows", () => {
-    for (const id of [...V3, "I"]) {
+    for (const id of V3) {
       const e = must(id, 2), l = layer(e, "legal"), f = fontsOf(e);
       expect([id, Number(widthAt6(l, f, WORST.texts["worst-cobrand"]!).toFixed(3)), Number(widestAt6(l, f).toFixed(3))]).toEqual([id, 2853.612, WORST.bound.widestPrintedPt]);
       expect([id, Number(widthAt6(l, f, "\u0152").toFixed(3))]).toEqual([id, WORST.bound.keptLetterPt]);
@@ -108,6 +110,7 @@ describe("AUDIT 164 HA-4235: E@3-J@3's legal box holds the worst case from the m
         const l2 = b2.layers[i]!;
         if (l3.id === "legal") continue;
         if (id === "H" && l3.id === "note") { expect(l3).toEqual({ ...l2, rect: { ...(l2 as TextLayer).rect, h: 80 } }); continue; }
+        if (id === "I" && l3.id === "note") { expect(l3).toEqual({ ...l2, rect: { ...(l2 as TextLayer).rect, h: 82.5 } }); continue; }
         if (id === "F" && l3.id === "panelFoot") {  // the legal words' background starts 3 pt higher, its bottom unchanged
           const r2 = (l2 as Layer & { rect: Rect }).rect;
           expect(l3).toEqual({ ...l2, rect: { ...r2, y: r2.y - 3, h: r2.h + 3 } });
@@ -129,6 +132,40 @@ describe("AUDIT 164 HA-4235: E@3-J@3's legal box holds the worst case from the m
     expect(n3.maxLines * n3.maxPt * n3.lineHeight <= n3.rect.h).toBe(true);
   });
 
+  it("I's note box (KA 1547 ruling 1, option b): 90 -> 82.5 pt, its floor 8.5 pt unchanged; at the floor it holds its 6 lines, so every note that printed on I@2 prints complete on I@3", () => {
+    const n3 = layer(must("I", 3), "note"), n2 = layer(must("I", 2), "note");
+    expect([n2.rect.h, n3.rect.h, n3.maxLines, n3.minPt, n3.maxPt, n3.lineHeight]).toEqual([90, 82.5, 6, 8.5, 10.5, 1.55]);
+    expect([n3.minPt, n2.minPt]).toEqual([8.5, 8.5]);  // 8.5 pt is the note's own floor, on @2 and @3
+    // the cost, measured: at 9-9.5 pt @2 held 6 lines, @3 holds 5; at 8.5 both hold 6 (6 x 8.5 x 1.55 = 79.05 <= 82.5)
+    const holds = (n: TextLayer, pt: number) => Math.min(n.maxLines, Math.floor(n.rect.h / (pt * n.lineHeight) + 1e-9));
+    expect([10.5, 10, 9.5, 9, 8.5].map((pt) => [pt, holds(n2, pt), holds(n3, pt)])).toEqual([[10.5, 5, 5], [10, 5, 5], [9.5, 6, 5], [9, 6, 5], [8.5, 6, 6]]);
+    const f = fontsOf(must("I", 3));
+    // the case the ruling names: a 6-line note that fit @2 at 9.5 pt (more words each time until it needs 6 lines at 9.5)
+    const word = "neighbourhood", ws: string[] = [];
+    let six = "";
+    for (let k = 1; k < 200 && !six; k++) {
+      ws.push(k % 3 ? word : "is");
+      const t = ws.join(" "), g = fitTextWith(n2, t, f);
+      if (g.fits && g.pt === 9.5 && g.lines.length === 6) six = t;
+    }
+    expect(six.length > 0).toBe(true);
+    const got2 = fitTextWith(n2, six, f), got3 = fitTextWith(n3, six, f);
+    expect([got2.fits, got2.pt, got2.lines.length]).toEqual([true, 9.5, 6]);
+    expect([got3.fits, got3.pt, got3.lines.join(" ")]).toEqual([true, 8.5, six]);  // complete, at the floor
+    // and every note @2 prints, @3 prints complete: notes of 1..N words of mixed widths, each one that fits @2 fits @3
+    const pool = ["a", "is", "home", "your", "street", "Wellington", "neighbourhood", "WWWWW", "\u00e9t\u00e9", "1,250,000"];
+    let fitted2 = 0, lost = 0;
+    for (let seed = 0; seed < 400; seed++) {
+      const n = 1 + (seed * 7919) % 80, t = Array.from({ length: n }, (_, i) => pool[(seed * 31 + i * 17 + (i * i) % 7) % pool.length]!).join(" ");
+      const a = fitTextWith(n2, t, f);
+      if (!a.fits) continue;
+      fitted2++;
+      const b = fitTextWith(n3, t, f);
+      if (!b.fits || b.lines.join(" ") !== t || b.pt! < n3.minPt) lost++;
+    }
+    expect([fitted2 > 100, lost]).toEqual([true, 0]);
+  });
+
   it("E@3-J@3 validate (no-art zones, the USPS strip, the safe inset, QR cover, contrast), the picker offers them in place of E@2-J@2, and E@2-J@2 still resolve", () => {
     for (const id of V3) {
       expect([id, validateEntry(must(id, 3), disk().tokenSets[3]!, fontsOf(must(id, 3)))]).toEqual([id, []]);
@@ -146,10 +183,12 @@ describe("the README says the @3 boxes and the mark as the catalogue has them", 
       const l2 = layer(must(id, 2), "legal").rect, l3 = layer(must(id, 3), "legal").rect;
       expect([id, y2, h2, y3, h3]).toEqual([id, l2.y, l2.h, l3.y, l3.h]);
     }
-    const m = readme.replace(/\s+/g, " ").match(/On E@3-H@3 and J@3 its top is y ([\d.]+) and its bottom y ([\d.]+)/)!;
+    const flat = readme.replace(/\s+/g, " ");
+    const m = flat.match(/On E@3-H@3 and J@3 its top is y (\d+(?:\.\d+)?) and its bottom y (\d+(?:\.\d+)?); on I@3 its top is y (\d+(?:\.\d+)?) and its bottom y (\d+(?:\.\d+)?)/)!;
     for (const id of V3) {
       const mark = (must(id, 3).back.layers.find((l) => l.id === "equalHousing") as Layer & { rect: Rect }).rect;
-      expect([id, Number(m[1]), Number(m[2])]).toEqual([id, mark.y, bottom(mark)]);
+      const [top, bot] = id === "I" ? [m[3], m[4]] : [m[1], m[2]];
+      expect([id, Number(top), Number(bot)]).toEqual([id, mark.y, bottom(mark)]);
       expect([id, bottom(mark)]).toEqual([id, bottom(layer(must(id, 3), "legal").rect)]);
     }
   });

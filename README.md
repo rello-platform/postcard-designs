@@ -351,7 +351,7 @@ or without the licence), its lines at 6 pt and the Report-Engine commit they wer
 fixture writes it (`--check` compares). E-license takes 10 lines with its licence and 9 without, so on E@1 (9) it prints without
 the licence; E-overflow takes 10 either way, so on E@1 it needed Report-Engine's last try, lines filled to their width.
 
-### E@3-H@3 and J@3: the legal block holds the worst case from the metrics (v0.5.0, AUDIT 164 HA-4235/4256, KA 1547)
+### E@3-J@3: the legal block holds the worst case from the metrics (v0.5.0, AUDIT 164 HA-4235/4256, KA 1547)
 
 An E-J legal block holds whatever any valid request makes it print. Report-Engine #62 (fix 7) found the worst case by sweeping,
 not by naming a letter. Every free field is 79 of the widest character the field rules print (U+2030, 7.827 pt at 6 pt) plus the
@@ -360,7 +360,7 @@ filled to the line ends. The bound holds with the ZIP rule too. Each line but th
 widest character, less what the ZIP rule takes back at its break: at most 17.805 pt, the worst over every ZIP form in pairs and
 triples through the real fill. A costly break in a free field never adds a line, because its own characters take more width than
 it costs (net -14.706 pt). So only the two NMLS count: (L - 1)(253 - 7.827) < 2,853.612 + 2 x 17.805 gives L = 12. Twelve lines
-at line height 1.2 need 86.4 pt; E@2-J@2 hold 11. E@3-H@3 and J@3 are E@2-H@2 and J@2 with the legal box 87 pt tall
+at line height 1.2 need 86.4 pt; E@2-J@2 hold 11. E@3-J@3 are E@2-J@2 with the legal box 87 pt tall
 (`maxLines` 12) and its bottom where it was. The photo credit under it already sits on the safe inset, so the room comes from above:
 
 | | legal box @2 | legal box @3 | the room |
@@ -369,13 +369,13 @@ at line height 1.2 need 86.4 pt; E@2-J@2 hold 11. E@3-H@3 and J@3 are E@2-H@2 an
 | F | y 327 h 80 | y 320 h 87 | free space under the logo (it ends at y 316); the foot panel the legal words sit on starts 3 pt higher (y 319, its bottom unchanged) |
 | G | y 322 h 85 | y 320 h 87 | free space under the logo (it ends at y 314) |
 | H | y 322 h 85 | y 320 h 87 | the QR group (QR tile and code, CTA lead, CTA and its arrow) and the signature up 2 pt; the note box 2 pt shorter (82 to 80 pt: at every size it may print, it holds the lines it held, so every note prints as before) |
+| I | y 328 h 79.5 | y 320.5 h 87 | the band group (band, QR tile and code, CTA lead, CTA and its arrow) and the signature up 7.5 pt (band y 230.5-320.5, signature 202.5-229.5: nothing prints over anything else); the note box 90 to 82.5 pt (KA 1547). Its floor is 8.5 pt, and 6 lines at 8.5 pt need 79.05 pt, so every note that printed on I@2 prints complete; one that took 6 lines at 9-9.5 pt prints at 8.5 pt |
 | J | y 327 h 80 | y 320 h 87 | free space under the agent's logo (it ends at y 300) |
 
 Nothing enters the address box, the USPS strip or the safe inset (each entry validates), and nothing else moves. The Equal Housing
-mark stays where it was, lined up with the last legal line. On E@3-H@3 and J@3 its top is y 391 and its bottom y 407. E@2-H@2 and
-J@2 stay published (a pin to one still resolves and prints) and are added to `retired.v1.json`, so the picker offers the @3s. I has
-no @3 in this release. Its signature ends 1 pt above its band, so the 7.5 pt the box needs cannot come from above without the band
-crossing the signature or the note box getting shorter; the KA rules on that, and I@2 stays the one the picker offers.
+mark stays where it was, lined up with the last legal line. On E@3-H@3 and J@3 its top is y 391 and its bottom y 407; on I@3 its
+top is y 391.5 and its bottom y 407.5. E@2-J@2 stay published (a pin to one still resolves and prints) and are added to
+`retired.v1.json`, so the picker offers the @3s.
 `tests/20-audit164-legal-12-lines.test.ts` pins each box at 12 lines at 6 pt and recomputes the bound from the catalogue's own
 advances. Its inputs are `tests/fixtures/audit164/worst-legal.json`: Report-Engine's worst sentence, the auditor's Etight, and
 the swept letter, break cost, net and bound, with the Report-Engine commit they were read at. `regen-worst-legal.py` beside it
