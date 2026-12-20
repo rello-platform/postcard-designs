@@ -1,5 +1,5 @@
 {
-  "about": "printedWords(entry, kind, field, text, values) -> what the slot prints for one home (HA-3758, KA 1300). (a) checkWords(entry, field, text); if it is not ok, the default is used (why \"refused\", dropped []). (b) For each fill in tokens.words.fills order whose token is in the sanitised text and whose value is a value by fillWords' rule (sanitised, not empty, within its cap, matching its pattern): if the value holds a code point the slot's font lacks, it is dropped with reason \"cannot_print\"; else if any of its space-separated words has units * minPt > rect.w * unitsPerEm, it is dropped with reason \"too_wide\"; else it is used. A dropped fill is missing for fillWords, which re-reads the sentence without it. (c) text = fillWords(sanitised text, the used values). If it is empty, the default is used (why \"empty\"); if fitText says it does not fit, the default is used (why \"does_not_fit\"); else {text, pt, lines, words: \"as_sent\", why: null, dropped}. The default is fillWords(entry.defaults[kind][field], {}) - every fill missing - with its fitText pt and lines, words \"default_used\", and the dropped list found so far; the validator proves it is not empty and fits. HA-3772 (2): after (c)'s fill, if the filled text folded by tokens.words.lenderFold holds a tokens.words.lenderPhrases entry, the default is used (why \"lender_words\"); the order is empty, lender_words, does_not_fit. The legal words (field \"legal\", RO-5/RE-37) use tokens.words.legalFills; sanitised-empty words print nothing: {text: \"\", pt: null, lines: [], words: \"as_sent\", why: null, dropped: []}; there is no lender_words step; and the default is tokens.words.legalDefault filled by (b)-(c) with the same values (dropped is that pass's list), or, if that is empty or does not fit, with every fill missing (the validator proves that one fits). HA-3774: fillWords' drop tidy (vectors/fill.json) applies at every fill, so words whose only sentence drops with its fill are empty (why \"empty\"). Expectations computed by an independent Python reference. v3: field may be a words field of a schema-2 entry (E-J): its slot is the text layer with slot \"words\" and that field; it reads as the note does (tokens.words.fills, its own maxChars, the lender check, the zipRule on the back below belowY), its default is entry.defaults[kind][field], and it is measured with its entry's fonts file, case and tracking (vectors/fit.json). Cases named \"v3 ...\".",
+  "about": "printedWords(entry, kind, field, text, values) -> what the slot prints for one home (HA-3758, KA 1300). (a) checkWords(entry, field, text); if it is not ok, the default is used (why \"refused\", dropped []). (b) For each fill in tokens.words.fills order whose token is in the sanitised text and whose value is a value by fillWords' rule (sanitised, not empty, within its cap, matching its pattern): if the value holds a code point the slot's font lacks, it is dropped with reason \"cannot_print\"; else if any of its space-separated words has units * minPt > rect.w * unitsPerEm, it is dropped with reason \"too_wide\"; else it is used. A dropped fill is missing for fillWords, which re-reads the sentence without it. (c) text = fillWords(sanitised text, the used values). If it is empty, the default is used (why \"empty\"); if fitText says it does not fit, the default is used (why \"does_not_fit\"); else {text, pt, lines, words: \"as_sent\", why: null, dropped}. The default is fillWords(entry.defaults[kind][field], {}) - every fill missing - with its fitText pt and lines, words \"default_used\", and the dropped list found so far; the validator proves it is not empty and fits. HA-3772 (2): after (c)'s fill, if the filled text folded by tokens.words.lenderFold holds a tokens.words.lenderPhrases entry, the default is used (why \"lender_words\"); the order is empty, lender_words, does_not_fit. The legal words (field \"legal\", RO-5/RE-37) use tokens.words.legalFills; sanitised-empty words print nothing: {text: \"\", pt: null, lines: [], words: \"as_sent\", why: null, dropped: []}; there is no lender_words step; and the default is tokens.words.legalDefault filled by (b)-(c) with the same values (dropped is that pass's list), or, if that is empty or does not fit, with every fill missing (the validator proves that one fits). HA-3774: fillWords' drop tidy (vectors/fill.json) applies at every fill, so words whose only sentence drops with its fill are empty (why \"empty\"). Expectations computed by an independent Python reference. v3: field may be a words field of a schema-2 entry (E-J): its slot is the text layer with slot \"words\" and that field; it reads as the note does (tokens.words.fills, its own maxChars, the lender check, the zipRule on the back below belowY), its default is entry.defaults[kind][field], and it is measured with its entry's fonts file, case and tracking (vectors/fit.json). Cases named \"v3 ...\". zipAfterFills (AUDIT 160 HA-4154, every entry): in a low back slot, words that after the fills carry, as a whole token (no ASCII letter or digit touching it), the zip fill's value, a USPS state code + one space + 5 digits (optionally -4), or 5 digits - 4 digits print their default (why \"refused\"); a bare 5-digit run is not one.",
   "cases": [
     {
       "entry": "A",
@@ -8895,6 +8895,134 @@
       "expect": {
         "dropped": [],
         "lines": [
+          "SCAN TO OPEN"
+        ],
+        "pt": 8,
+        "text": "Scan to open",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 E USPS: a state and ZIP (UT 84070) brought in by the street fill into backCtaLead is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St, Sandy UT 84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO OPEN"
+        ],
+        "pt": 8,
+        "text": "Scan to open",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 E USPS: a ZIP+4 with no state brought in by the street fill into backCtaLead is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "12 Elm St, Draper 84020-1234"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO OPEN"
+        ],
+        "pt": 8,
+        "text": "Scan to open",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 E USPS: the mailing's own zip fill brought in by the street fill into backCtaLead is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "1 Oak Ln 84121",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO OPEN"
+        ],
+        "pt": 8,
+        "text": "Scan to open",
+        "why": "does_not_fit",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 E USPS: a 5-digit house and unit number in the street fill of backCtaLead is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "1 OAK LN 84121"
+        ],
+        "pt": 8,
+        "text": "1 Oak Ln 84121",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 E USPS: a bare 5-digit run that is not the zip fill in the street fill of backCtaLead is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "1 Oak Ln 84121",
+        "zip": "84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "10 MAIN ST XUT 84070"
+        ],
+        "pt": 8,
+        "text": "10 Main St XUT 84070",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 E USPS: a state run into letters (XUT 84070) in the street fill of backCtaLead is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St XUT 84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
           "CAFÉ µ STRAßE"
         ],
         "pt": 8.5,
@@ -9479,6 +9607,134 @@
       "name": "v3 F USPS: a typed ZIP in the low back words field point2 is refused: its default",
       "text": "Homes near 84121.",
       "values": {},
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home’s own details"
+        ],
+        "pt": 13,
+        "text": "Your home’s own details",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "point2",
+      "kind": "farm",
+      "name": "v3 F USPS: a state and ZIP (UT 84070) brought in by the street fill into point2 is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St, Sandy UT 84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home’s own details"
+        ],
+        "pt": 13,
+        "text": "Your home’s own details",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "point2",
+      "kind": "farm",
+      "name": "v3 F USPS: a ZIP+4 with no state brought in by the street fill into point2 is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "12 Elm St, Draper 84020-1234"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home’s own details"
+        ],
+        "pt": 13,
+        "text": "Your home’s own details",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "point2",
+      "kind": "farm",
+      "name": "v3 F USPS: the mailing's own zip fill brought in by the street fill into point2 is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "1 Oak Ln 84121",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "14820 W Sample Ridge Mountain View Dr Unit 12000"
+        ],
+        "pt": 10.5,
+        "text": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "point2",
+      "kind": "farm",
+      "name": "v3 F USPS: a 5-digit house and unit number in the street fill of point2 is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "1 Oak Ln 84121"
+        ],
+        "pt": 13,
+        "text": "1 Oak Ln 84121",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "point2",
+      "kind": "farm",
+      "name": "v3 F USPS: a bare 5-digit run that is not the zip fill in the street fill of point2 is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "1 Oak Ln 84121",
+        "zip": "84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "10 Main St XUT 84070"
+        ],
+        "pt": 13,
+        "text": "10 Main St XUT 84070",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "point2",
+      "kind": "farm",
+      "name": "v3 F USPS: a state run into letters (XUT 84070) in the street fill of point2 is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St XUT 84070"
+      },
       "version": 1
     },
     {
@@ -10752,6 +11008,134 @@
       "expect": {
         "dropped": [],
         "lines": [
+          "SCAN TO SEE YOUR PAGE"
+        ],
+        "pt": 7.5,
+        "text": "Scan to see your page",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 H USPS: a state and ZIP (UT 84070) brought in by the street fill into backCtaLead is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St, Sandy UT 84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO SEE YOUR PAGE"
+        ],
+        "pt": 7.5,
+        "text": "Scan to see your page",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 H USPS: a ZIP+4 with no state brought in by the street fill into backCtaLead is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "12 Elm St, Draper 84020-1234"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO SEE YOUR PAGE"
+        ],
+        "pt": 7.5,
+        "text": "Scan to see your page",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 H USPS: the mailing's own zip fill brought in by the street fill into backCtaLead is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "1 Oak Ln 84121",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO SEE YOUR PAGE"
+        ],
+        "pt": 7.5,
+        "text": "Scan to see your page",
+        "why": "does_not_fit",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 H USPS: a 5-digit house and unit number in the street fill of backCtaLead is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "1 OAK LN 84121"
+        ],
+        "pt": 7.5,
+        "text": "1 Oak Ln 84121",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 H USPS: a bare 5-digit run that is not the zip fill in the street fill of backCtaLead is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "1 Oak Ln 84121",
+        "zip": "84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "10 MAIN ST XUT 84070"
+        ],
+        "pt": 7.5,
+        "text": "10 Main St XUT 84070",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 H USPS: a state run into letters (XUT 84070) in the street fill of backCtaLead is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St XUT 84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
           "CAFÉ µ STRAßE"
         ],
         "pt": 8,
@@ -11239,6 +11623,134 @@
       "name": "v3 I USPS: a typed ZIP in the low back words field backCtaLead is refused: its default",
       "text": "Homes near 84121.",
       "values": {},
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN FOR PHOTOS"
+        ],
+        "pt": 7.5,
+        "text": "Scan for photos",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 I USPS: a state and ZIP (UT 84070) brought in by the street fill into backCtaLead is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St, Sandy UT 84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN FOR PHOTOS"
+        ],
+        "pt": 7.5,
+        "text": "Scan for photos",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 I USPS: a ZIP+4 with no state brought in by the street fill into backCtaLead is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "12 Elm St, Draper 84020-1234"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN FOR PHOTOS"
+        ],
+        "pt": 7.5,
+        "text": "Scan for photos",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 I USPS: the mailing's own zip fill brought in by the street fill into backCtaLead is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "1 Oak Ln 84121",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN FOR PHOTOS"
+        ],
+        "pt": 7.5,
+        "text": "Scan for photos",
+        "why": "does_not_fit",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 I USPS: a 5-digit house and unit number in the street fill of backCtaLead is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "1 OAK LN 84121"
+        ],
+        "pt": 7.5,
+        "text": "1 Oak Ln 84121",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 I USPS: a bare 5-digit run that is not the zip fill in the street fill of backCtaLead is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "1 Oak Ln 84121",
+        "zip": "84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "10 MAIN ST XUT 84070"
+        ],
+        "pt": 7.5,
+        "text": "10 Main St XUT 84070",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 I USPS: a state run into letters (XUT 84070) in the street fill of backCtaLead is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St XUT 84070"
+      },
       "version": 1
     },
     {

@@ -54,6 +54,39 @@ export function slotOf(entry, field) {
     return layer;
 }
 /**
+ * USPS (KA 1494): a message-side slot reaching below the entry's own tokens' zipRule line. checkWords refuses a typed ZIP in
+ * it, and printedWords refuses one a fill brings in (AUDIT 160 HA-4154): one predicate for both, so they cannot drift.
+ */
+export function lowSlot(entry, layer, tokens) {
+    const rule = tokens.zipRule;
+    return rule !== undefined && entry.back.layers.includes(layer) && "rect" in layer && layer.rect.y + layer.rect.h > rule.belowY;
+}
+/** USPS state, district, territory and military codes (Publication 28, appendix B), for zipAfterFills rule 2. */
+export const USPS_STATES = Object.freeze([
+    "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD",
+    "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD",
+    "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY", "AS", "GU", "MP", "PR", "VI", "FM", "MH", "PW", "AA", "AE", "AP",
+]);
+/**
+ * AUDIT 160 HA-4154 (KA 1524 ruling, shape (b)): does text, as it prints with its fills put in, carry a ZIP? Yes when one of
+ * these is a whole token (no letter or digit touching it on either side):
+ *   1. the mailing's own ZIP fill (`zip`, five digits), when one is supplied and is a value the fill rule takes;
+ *   2. a USPS state code, one space, five digits, optionally -four ("UT 84070", "UT 84070-1234");
+ *   3. any five digits, a hyphen, four digits ("84070-1234").
+ * A bare five-digit run on its own (a house or unit number: "14820 S 2700 W") is not one. This reads only what fills bring in:
+ * checkWords' rule for typed words (every five-digit run) is unchanged.
+ */
+export function zipAfterFills(text, values, words) {
+    const edge = (core) => new RegExp(`(?<![0-9A-Za-z])(?:${core})(?![0-9A-Za-z])`);
+    const zipFill = words.fills.find((f) => f.key === "zip");
+    const own = zipFill ? fillValue(values, zipFill, words) : null;
+    if (own !== null && /^[0-9]{5}$/.test(own) && edge(own).test(text))
+        return true;
+    if (edge(`(?:${USPS_STATES.join("|")}) [0-9]{5}(?:-[0-9]{4})?`).test(text))
+        return true;
+    return edge("[0-9]{5}-[0-9]{4}").test(text);
+}
+/**
  * Checks an agent's words for a slot. The legal words (RO-5, RE-37) are checked as the note is, except: cleared words are
  * valid (they print no legal line); the limit is tokens.words.legalMaxChars; the fills are the agent's; and words are never
  * refused for what they say (no lender-words check).
@@ -124,7 +157,7 @@ export function checkWordsWith(entry, field, text, tokens, fonts) {
     // Read from the slot's own rect and the tokens' line, so it is data, never per design. A words check like the length check:
     // it refuses at save and nothing holds a send (printedWords prints the default for refused words).
     const rule = tokens.zipRule;
-    if (rule && entry.back.layers.includes(layer) && layer.rect.y + layer.rect.h > rule.belowY) {
+    if (rule && lowSlot(entry, layer, tokens)) {
         const seen = new Set();
         const refuse = (detail) => {
             if (seen.has(detail))
@@ -578,11 +611,13 @@ function applyFills(clean, missing, present, pairs) {
  *      a value with a code point the font lacks ("cannot_print"), or with a word wider than the slot at minPt
  *      ("too_wide"), is dropped as if missing, and the fill rule re-reads the sentence without it.
  *   3. Words empty after the fills (a field that is only a token, rule 4), that hold lender words after the fills (HA-3772),
- *      or that fit at no size, print the entry's default for the mailing's kind with every fill missing. The validator
- *      proves that is not empty and fits.
+ *      that carry a ZIP a fill brought into a low slot (AUDIT 160 HA-4154, zipAfterFills: why "refused"), or that fit at no
+ *      size, print the entry's default for the mailing's kind with every fill missing. The validator proves that is not
+ *      empty and fits.
  * The legal words (RO-5, RE-37) differ in three ways: cleared words print nothing (text "", pt null, no lines); there is
  * no lender-words check; and their default is tokens.words.legalDefault, filled by steps 2-3 with the same values (the
- * agent's name and licence stay), or with every fill missing if that does not fit (the validator proves this one fits).
+ * agent's name and licence stay), or with every fill missing if that does not fit or carries a ZIP a fill brought into the
+ * low slot (the validator proves this one fits).
  * Nothing here holds a card: there is always something to print.
  */
 export function printedWordsWith(entry, kind, field, text, values, tokens, fonts) {
@@ -620,6 +655,9 @@ export function printedWordsWith(entry, kind, field, text, values, tokens, fonts
             throw new Error(`${entry.id}@${entry.version} default ${field} is empty or does not fit with every fill missing: not a valid catalogue entry`);
         return { text: t, pt: f.pt, lines: f.lines, words: "default_used", why, dropped };
     };
+    // AUDIT 160 HA-4154: in a low slot, the words as they print (fills put in) carry no ZIP a fill brought in (zipAfterFills).
+    const low = lowSlot(entry, layer, tokens);
+    const zipped = (t) => low && zipAfterFills(t, values, tokens.words);
     const fallback = (why, droppedSoFar) => {
         if (!legal)
             return floor(entry.defaults[kind][field], why, droppedSoFar);
@@ -627,7 +665,7 @@ export function printedWordsWith(entry, kind, field, text, values, tokens, fonts
         const { usable, dropped } = usableFor(sanitizeWith(words, tokens.words));
         const t = fillWordsWith(words, usable, tokens.words, fills);
         const f = fitTextWith(layer, t, fonts, upperMap);
-        if (t !== "" && f.fits)
+        if (t !== "" && f.fits && !zipped(t))
             return { text: t, pt: f.pt, lines: f.lines, words: "default_used", why, dropped };
         return floor(words, why, dropped);
     };
@@ -642,6 +680,8 @@ export function printedWordsWith(entry, kind, field, text, values, tokens, fonts
         return fallback("empty", dropped);
     if (!legal && hasLenderWords(filled, tokens.words))
         return fallback("lender_words", dropped);
+    if (zipped(filled))
+        return fallback("refused", dropped);
     const fit = fitTextWith(layer, filled, fonts, upperMap);
     if (!fit.fits)
         return fallback("does_not_fit", dropped);
