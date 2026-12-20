@@ -10,7 +10,7 @@ from, the fonts, the word rules, and the test vectors that let Report-Engine's P
 Spec: `RELLO TO BE BUILT/BUILD-|-WORKSTREAM/RELLO-HOME-INSIGHT/RE-36-DESIGNER-BUILD-SPEC-261218.md` (§4.1-§4.4, §6 U-1).
 
 ```sh
-npm install "@rello-platform/postcard-designs@github:rello-platform/postcard-designs#v0.2.0"
+npm install "@rello-platform/postcard-designs@github:rello-platform/postcard-designs#v0.3.0"
 ```
 
 The repo is public, so a `github:` install needs no token. `dist/` is committed, so an install builds nothing.
@@ -21,11 +21,13 @@ The repo is public, so a `github:` install needs no token. `dist/` is committed,
 |---|---|
 | `catalogue/tokens.v1.json` | `cardTokens: 1`, drawn with `fontsVersion: 1`. Geometry in points on Stannp's 9 x 6 in trim (648 x 432 pt, 8.64 pt bleed, 9 pt safe inset). The 6 pt type floor. The fade (black, 0.55 at its dark edge). Contrast 4.5:1 on white card stock. The QR rules (0.9 in, 4 quiet modules, white). The message side's no-art zone (Stannp's address and indicia box). The word rules' character ranges, lender phrases, the lender case-fold table and fills. |
 | `catalogue/tokens.v2.json` | `cardTokens: 2`: tokens v1 and nothing else changed, plus the **USPS barcode strip** in the message side's `noArtZones` (the bottom 0.625 in, from 4.75 in in from the right edge: x 306, y 387, w 342, h 45) and the **`zipRule`** line (2.75 in from the bottom, y 234) the ZIP rule reads. See "USPS clear zones". |
-| `catalogue/designs.json` | The entries, append-only: **A Summit, B Porch, C Canyon, D Bold**, at version 1 (each naming `cardTokens: 1`) and at version 2 (`cardTokens: 2`: the same layers, the divider stopped above the USPS strip). |
+| `catalogue/tokens.v3.json` | `cardTokens: 3`: tokens v2 and nothing else changed, plus `fontsVersion: 2`, `entrySchema: 2` and `type.upperMap` (the capitals a `case: "upper"` line prints). See "Catalogue v2". |
+| `catalogue/designs.json` | The entries, append-only: **A Summit, B Porch, C Canyon, D Bold**, at version 1 (each naming `cardTokens: 1`) and at version 2 (`cardTokens: 2`: the same layers, the divider stopped above the USPS strip); **E Ridgeline, F Daylight, G Almanac, H Keystone, I Open Door, J Hello** at version 1 (`cardTokens: 3`, entry schema 2: catalogue v2). |
 | `catalogue/retired.v1.json` | The `id@version` the picker no longer offers: A@1-D@1 since v0.2.0. Outside the hashed entries; it only grows. |
 | `catalogue/fonts.v1.json` | Per face: the source file and its sha256 (the same files Report-Engine pins), the woff2 sha256, the licence, and every printable code point's advance width. |
+| `catalogue/fonts.v2.json` | fonts v1's three faces (the same metrics, plus `style`) and 15 more: Jost, Cormorant Garamond, Bodoni Moda, Manrope (static instances of their variable sources, `instance` names the axes) and Pinyon Script. Each new face has its source URL and sha256, the static TTF Report-Engine registers (`ttf`, `ttfSha256`), the woff2 and its sha256. |
 | `published.lock.json` | The sha256 of each published `(id, version)`'s canonical JSON, and of each published tokens and fonts file's (`files`). |
-| `fonts/` | DM Serif Display Regular, Public Sans Regular and Bold (woff2, for Rello's preview), with their SIL OFL licences. |
+| `fonts/` | DM Serif Display Regular, Public Sans Regular and Bold (woff2, for Rello's preview), fonts v2's faces (woff2, and `fonts/ttf/` for the print), with their SIL OFL licences. |
 | `vectors/fill.json`, `vectors/sanitize.json`, `vectors/fit.json`, `vectors/final.json` | The rules as cases with expected answers, computed by an independent Python reference. A port passes them all. |
 | `src/` | The TypeScript (it runs in Node, a bundler or a browser: no `node:` import, no global but `JSON`). |
 
@@ -155,7 +157,12 @@ data:
 - **USPS (tokens v2 on; KA 1494):** a message-side text slot whose rect reaches below `tokens.zipRule.belowY` (y > 234,
   2.75 in from the bottom) may not carry `{zip}`, a typed 5-digit ZIP or "XX 12345": `zip_low`, with the words in
   `tokens.zipRule.message` ("ZIP codes go on the front or the top of the back: the post office reads the lower back for
-  addresses."). See "USPS clear zones".
+  addresses."). See "USPS clear zones". What a fill brings in is read after the fills, by `printedWords` (AUDIT 160
+  HA-4154, HA-4165): in such a slot, words that exactly as they print (after the fills and the layer's case transform)
+  carry, as a whole token, the mailing's own `{zip}` value, a USPS state code in either case with one space and 5 digits
+  (optionally -4: "UT 84070", "ut 84070-1234"; ASCII letters only) or any 5-4 digit run ("84070-1234") print the field's
+  default (`why: "refused"`); the card still prints. A bare 5-digit run that a fill brings in (a house or
+  unit number: "14820 S 2700 W") prints as sent.
 
 Nothing else is checked (D-7).
 
@@ -258,6 +265,66 @@ tokens files live side by side: `validateEntry`, `layoutPoints`, `checkWords` an
 resolves and prints. A@1-D@1 are on `retired.v1.json`, so the picker offers A@2-D@2 (same four designs; a divider shortened to keep
 the USPS area clear). `loadCatalogue().tokens` is the latest tokens file; `tokenSets` holds them all, by number.
 
+## Catalogue v2 (tokens v3, fonts v2, entry schema 2: RE-36 U-10, KA 1494 2026-12-20)
+
+Kelly approved six designs, each with a picture side and a message side, "once the back is aligned with what the USPS
+requires". They are entries **E Ridgeline** (the lead for home values), **F Daylight**, **G Almanac**, **H Keystone**, **I Open
+Door** (a just-listed card) and **J Hello** (an introduction), all `cardTokens: 3`. Every one keeps the USPS rules above (each
+message-side layer clear of Stannp's box *and* the barcode strip; no `{zip}` or typed ZIP in a slot reaching below y 234), puts
+the legal words and the Equal Housing mark bottom left of the message side, and has its own default words for every editable line.
+
+**Nothing published changed.** tokens v1/v2, fonts v1, A@1-D@2 and their lock lines are v0.2.0's byte for byte;
+`tests/15-catalogue-v2.test.ts` loads v0.2.0's own built `dist/` from the tag and proves every A-D layout and printed words
+equal, and the A-D vectors unchanged. `loadCatalogue().fonts` is now the latest fonts file (v2, a superset); `fontSets` holds
+them all, by number, and each entry is read with the fonts file its tokens name.
+
+**Entry schema 2** (`tokens.entrySchema: 2`; A-D stay on schema 1, which is unchanged) adds:
+
+| Layer | What |
+|---|---|
+| `label` | Fixed words of the design ("Est. value", "01"): one line at its `pt`, not editable, sanitised, no lender words, contrast checked. |
+| `text` with `slot: "words"` and a `field` | An editable line beyond the headline and note (a kicker, a point, a call to action). Its defaults are in `defaults.farm[field]` and `defaults.sphere[field]`; it is checked, filled and printed exactly as the note is (`checkWords`, `printedWords` take any field; `wordFields(entry)` lists them). |
+| `data` | A figure from the card request (see the table below), sized as words are. `blur: true` is a visual treatment of the real figure, never a stand-in. |
+| `image` | A picture from the request (headshot, logo, listing photo): `fit`, `shape` (rect or circle), an optional `ring`. |
+| `chart` | Bars from the request (`salesByMonth`): `bars`, `gap`, `colour`, `highlight` (the last bar), `radius`. |
+| `frame`, `stroke` | Rules, boxes, an arch, a dashed arrow (`segments` of lines or cubic curves, optional `dash` and `head`). |
+
+A text line may set `case: "upper"` (capitals from `tokens.type.upperMap`, data so every port sets the same letters: `ß`, `µ`
+and `ÿ` print as typed), `tracking` (1/1000 em: CSS `letter-spacing`, ReportLab `charSpace`), `align` and `valign`. A photo may
+have a `clip` (rounded, all corners or the top two) and `mono`. A fill, label, frame, stroke or words line may say `onlyWith: <slot>`:
+it prints only when that slot does ("Offered at" never prints over no price). `rectOf(layer)` gives what a layer covers (a
+stroke's box with its arrowhead, a picture with its ring), and every rule reads it.
+
+**Data slots are optional (KA 1494 rulings 2, 3).** `layoutPoints(entry, colourSet, { data: { <slot>: true|false } })` leaves out
+each `data`, `image` or `chart` layer whose slot is not `true`, and each layer whose `onlyWith` names one. The rest of the card
+prints and nothing moves: no gate, no invented figure, never a held card. A figure that fits its slot at no size is unusable data:
+its slot counts as absent (`false`), so its layer and every layer `onlyWith` it are left out the same way (Ridgeline's street
+kicker and its rule, for a 48-character street: `vectors/fit.json` shows which figures fit). Without `data` (the designer's preview with sample figures) every layer is drawn.
+
+<!-- slot-table:begin (generated by scripts/emit-canonical.ts from catalogue/designs.json: run npm run emit) -->
+| Slot | Designs (sides) that print it | Fed by the farm-mailer request today (`app/templates/farm_mailers.py` @ 4234584) |
+|---|---|---|
+| `homeStreet` | E front, H front | `homes[i].address.line1` |
+| `homePlace` | H front | `homes[i].address.city`, `.state`, `.zip` (a front slot only: it carries the ZIP) |
+| `homeValue` | H front | no field yet: left out |
+| `lastSale` | H front | no field yet: left out |
+| `taxBill` | H front | `homes[i].taxFact.amount`, `.year` |
+| `agentEmail` | E back, F back, G back, H back, I back, J front, J back | no field yet (`AgentSender` has name, licenseNumber, brokerage, brokerageLicense, phone): left out |
+| `listingStreet` | I front | no field yet: left out |
+| `listingPlace` | I front | no field yet: left out |
+| `listingFacts` | I front, I back | no field yet: left out |
+| `listingPrice` | I front | no field yet: left out |
+| `agentPortrait` | E back, F front, F back, G back, H back, I back, J front, J back | no field yet (`AgentSender` has name, licenseNumber, brokerage, brokerageLicense, phone): left out (with every layer `onlyWith` it, J's arrow to it too) |
+| `agentLogo` | E front, E back, F front, F back, G front, G back, H front, H back, I front, I back, J front, J back | no field yet (`AgentSender` has name, licenseNumber, brokerage, brokerageLicense, phone): left out (with every layer `onlyWith` it, I's logo tile too) |
+| `listingPhoto1` | I front | no field yet: left out |
+| `listingPhoto2` | I front | no field yet: left out |
+| `salesByMonth` | H front | no field yet: left out |
+<!-- slot-table:end -->
+
+The missing contracts are filed in `RELLO TO BE BUILT/APP REBUILDS/REPORT-ENGINE/DISCOVERED/DISCOVERED-RE-CATALOGUE-V2-DATA-SLOTS-HAVE-NO-REQUEST-FIELD-YET-261220.md`.
+The request's `design` carries only `headline` and `note`, so every other words field prints its default until it carries the
+rest (Rello's Words step).
+
 ## Versioning: published entries are immutable
 
 1. **A published `(id, version)` never changes and is never removed.** Nor does a published tokens or fonts file
@@ -297,12 +364,13 @@ This is the same pattern as `app/brand/brand.meta.json`, which comes from `@rell
 
 1. Fetch the tag: `git fetch --tags` in a clone of this repo, then `git rev-parse vX.Y.Z^{commit}` for the tag commit.
 2. Copy these files byte for byte from the tag into Report-Engine's vendored folder:
-   `catalogue/tokens.v1.json`, `catalogue/tokens.v2.json`, `catalogue/designs.json`, `catalogue/fonts.v1.json`, `catalogue/retired.v1.json`,
+   `catalogue/tokens.v1.json`, `catalogue/tokens.v2.json`, `catalogue/tokens.v3.json`, `catalogue/designs.json`, `catalogue/fonts.v1.json`,
+   `catalogue/fonts.v2.json`, `catalogue/retired.v1.json`, fonts v2's `fonts/ttf/*.ttf` (the faces the print registers),
    `published.lock.json` and
    `vectors/*.json` (fill, sanitize, fit, final).
 3. Write the manifest: `{ tag, tagCommit, files: { <path>: <sha256> } }`.
 4. Report-Engine's freshness test re-hashes the vendored files against the manifest. It also checks that each TTF it pins
-   has the `sourceSha256` in `fonts.v1.json`, so the preview's woff2 and the print's TTF are the same font.
+   has the `sourceSha256` in `fonts.v1.json`, and each fonts v2 TTF its `ttfSha256`, so the preview's woff2 and the print's TTF are the same font.
 5. Run Report-Engine's port tests against the vectors (fill, sanitise and fold, checkWords, fit, final, and each
    entry's and each `files` line's sha256 by `json.dumps(v, sort_keys=True, separators=(",", ":"), ensure_ascii=False)`),
    then deploy. A port reads each entry with the tokens file its `cardTokens` names, and asserts that no message-side layer

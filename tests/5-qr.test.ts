@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { entrySha256, lockProblems, validateEntry } from "../src/index.js";
 import type { DesignEntry, QrLayer, Rect } from "../src/types.js";
-import { codes, disk, entryFromDisk, layerOf } from "./helpers.js";
+import { codes, disk, entryFromDisk, layerOf, schema1 } from "./helpers.js";
 
 const { tokens, fonts } = disk();
 const qrCodes = (e: unknown) => validateEntry(e, tokens, fonts).map((p) => p.code).filter((c) => c.startsWith("qr_") || c === "outside_safe");
@@ -10,7 +10,7 @@ const qrCodes = (e: unknown) => validateEntry(e, tokens, fonts).map((p) => p.cod
 describe("(5) the QR code", () => {
   it("in every published entry: square, >= 0.9 in, quiet zone of 4 of the largest modules, white tile, inside the safe inset (read directly)", () => {
     const g = tokens.geometry;
-    for (const e of disk().designs) {
+    for (const e of schema1(disk().designs)) { // schema 1 (A-D: a caption on every tile); schema 2 in tests/15
       const q = layerOf(e, "qr") as QrLayer;
       const r = q.rect, t = q.tile.rect;
       expect(r.w, e.id).toBe(r.h);
@@ -20,7 +20,7 @@ describe("(5) the QR code", () => {
       expect(r.x - t.x, e.id).toBeGreaterThanOrEqual(qz);
       expect(r.y - t.y, e.id).toBeGreaterThanOrEqual(qz);
       expect(t.x + t.w - (r.x + r.w), e.id).toBeGreaterThanOrEqual(qz);
-      expect(q.caption.rect.y, e.id).toBeGreaterThanOrEqual(r.y + r.h + qz);
+      expect(q.caption!.rect.y, e.id).toBeGreaterThanOrEqual(r.y + r.h + qz);
       expect(q.tile.colour, e.id).toBe("#FFFFFF");
       expect(t.x, e.id).toBeGreaterThanOrEqual(g.safeInset);
       expect(t.y, e.id).toBeGreaterThanOrEqual(g.safeInset);
@@ -40,14 +40,14 @@ describe("(5) the QR code", () => {
   const qrProblems = (e: unknown) => validateEntry(e, tokens, fonts).filter((p) => p.code === "qr_quiet_zone" || p.code === "schema");
 
   it("HA-3757 in every published entry: the quiet square and the caption are inside the rounded tile (read directly)", () => {
-    for (const e of disk().designs) {
+    for (const e of schema1(disk().designs)) { // schema 1 (A-D: a caption on every tile); schema 2 in tests/15
       const q = layerOf(e, "qr") as QrLayer;
       const r = q.rect, t = q.tile.rect, rad = q.tile.radius;
       const qz = (4 * r.w) / 21;
       expect(rad, e.id).toBeLessThanOrEqual(Math.min(t.w, t.h) / 2);
       const quiet = { x: r.x - qz, y: r.y - qz, w: r.w + 2 * qz, h: r.h + 2 * qz };
       for (const [x, y] of cornersOf(quiet)) expect(inRounded(t, rad, x, y), `${e.id} quiet corner (${x.toFixed(3)}, ${y.toFixed(3)})`).toBe(true);
-      for (const [x, y] of cornersOf(q.caption.rect)) expect(inRounded(t, rad, x, y), `${e.id} caption corner (${x}, ${y})`).toBe(true);
+      for (const [x, y] of cornersOf(q.caption!.rect)) expect(inRounded(t, rad, x, y), `${e.id} caption corner (${x}, ${y})`).toBe(true);
     }
   });
 
@@ -59,7 +59,7 @@ describe("(5) the QR code", () => {
     expect(50).toBeLessThanOrEqual(Math.min(q.tile.rect.w, q.tile.rect.h) / 2); // a legal radius for this tile
     // The lock cannot catch it (the new line is supplied, as the auditor did); only the rule can.
     const lock2 = { ...lock, entries: { ...lock.entries, "A@3": entrySha256(a2) } };
-    expect(lockProblems([...designs, a2], lock2, { tokens: [tokens, disk().tokenSets[2]!], fonts })).toEqual([]);
+    expect(lockProblems([...designs, a2], lock2, { tokens: [tokens, disk().tokenSets[2]!, disk().tokenSets[3]!], fonts: [fonts, disk().fontSets[2]!] })).toEqual([]);
     // Refused by the quiet-square rule itself (the caption rule refuses it too; that alone would not prove the fix).
     expect(qrProblems(a2).map((p) => p.message).join(" ")).toMatch(/quiet zone \(4 modules/);
   });
@@ -70,7 +70,7 @@ describe("(5) the QR code", () => {
       const q = layerOf(e, "qr") as QrLayer;
       const r = q.rect;
       q.tile = { ...q.tile, radius: rad, rect: { x: r.x - 14, y: r.y - 14, w: 100, h: 112 } };
-      q.caption.rect = { x: r.x - 14, y: r.y + r.w + 14, w: 100, h: 12 };
+      q.caption!.rect = { x: r.x - 14, y: r.y + r.w + 14, w: 100, h: 12 };
       if (rad === 9) expect(qrProblems(e).map((p) => p.message).join(" "), "radius 9").toMatch(/quiet zone \(4 modules/);
       else expect(qrProblems(e), "radius 0").toEqual([]);
     }
@@ -85,7 +85,7 @@ describe("(5) the QR code", () => {
       // The quiet corner is on the arc when the margin beyond the quiet zone is rad * (1 - 1/sqrt 2).
       const m = (4 * r.w) / 21 + rad * (1 - Math.SQRT1_2) - less;
       q.tile.rect = { x: r.x - m, y: r.y - m, w: r.w + 2 * m, h: bottom - (r.y - m) };
-      q.caption.rect = { ...q.caption.rect, x: q.tile.rect.x + rad, w: q.tile.rect.w - 2 * rad };
+      q.caption!.rect = { ...q.caption!.rect, x: q.tile.rect.x + rad, w: q.tile.rect.w - 2 * rad };
       if (want === "pass") expect(qrProblems(e)).toEqual([]);
       else expect(qrProblems(e).map((p) => p.message).join(" ")).toMatch(/quiet zone \(4 modules/);
     }
@@ -94,7 +94,7 @@ describe("(5) the QR code", () => {
   it("HA-3757 a caption that reaches into a rounded corner is refused", () => {
     const e = entryFromDisk("D");
     const q = layerOf(e, "qr") as QrLayer;
-    q.caption.rect = { ...q.caption.rect, x: q.tile.rect.x, w: q.tile.rect.w };
+    q.caption!.rect = { ...q.caption!.rect, x: q.tile.rect.x, w: q.tile.rect.w };
     expect(q.tile.radius).toBeGreaterThan(0);
     expect(codes(qrProblems(e))).toContain("qr_quiet_zone");
   });
@@ -131,8 +131,8 @@ describe("(5) the QR code", () => {
       if (side === "left") { const c = cut(r.x - t.x); q.tile.rect = { ...t, x: t.x + c, w: t.w - c }; }
       if (side === "top") { const c = cut(r.y - t.y); q.tile.rect = { ...t, y: t.y + c, h: t.h - c }; }
       if (side === "right") q.tile.rect = { ...t, w: t.w - cut(t.x + t.w - (r.x + r.w)) };
-      if (side === "bottom") q.caption.rect = { ...q.caption.rect, y: q.caption.rect.y - cut(q.caption.rect.y - (r.y + r.h)) };
-      if (side !== "bottom") q.caption.rect = { ...q.caption.rect, x: Math.max(q.caption.rect.x, q.tile.rect.x), w: Math.min(q.caption.rect.x + q.caption.rect.w, q.tile.rect.x + q.tile.rect.w) - Math.max(q.caption.rect.x, q.tile.rect.x) };
+      if (side === "bottom") q.caption!.rect = { ...q.caption!.rect, y: q.caption!.rect.y - cut(q.caption!.rect.y - (r.y + r.h)) };
+      if (side !== "bottom") q.caption!.rect = { ...q.caption!.rect, x: Math.max(q.caption!.rect.x, q.tile.rect.x), w: Math.min(q.caption!.rect.x + q.caption!.rect.w, q.tile.rect.x + q.tile.rect.w) - Math.max(q.caption!.rect.x, q.tile.rect.x) };
       expect(qrCodes(e), side).toContain("qr_quiet_zone");
       const msgs = validateEntry(e, tokens, fonts).map((p) => p.message).join(" ");
       expect(msgs, side).toMatch(side === "bottom" ? /caption starts/ : /quiet zone \(4 modules/);
@@ -150,7 +150,7 @@ describe("(5) the QR code", () => {
     const q = layerOf(e, "qr") as QrLayer;
     q.tile.rect = { ...q.tile.rect, x: q.tile.rect.x + 30 };
     q.rect = { ...q.rect, x: q.rect.x + 30 };
-    q.caption.rect = { ...q.caption.rect, x: q.caption.rect.x + 30 };
+    q.caption!.rect = { ...q.caption!.rect, x: q.caption!.rect.x + 30 };
     expect(qrCodes(e)).toContain("outside_safe");
   });
 

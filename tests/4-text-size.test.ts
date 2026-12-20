@@ -2,7 +2,7 @@
 // Mutation (spec): let a 5.9 pt credit through -> this file goes red.
 import { describe, expect, it } from "vitest";
 import { validateEntry } from "../src/index.js";
-import { disk, entryFromDisk, layerOf } from "./helpers.js";
+import { disk, entryFromDisk, layerOf, schema1 } from "./helpers.js";
 
 const { tokens, fonts } = disk();
 const small = (e: unknown) => validateEntry(e, tokens, fonts).filter((p) => p.code === "text_too_small").map((p) => p.where);
@@ -11,7 +11,8 @@ describe("(4) no printed text below 6 pt", () => {
   it("every size in every published entry is >= tokens.type.minPt = 6 (read directly)", () => {
     expect(tokens.type.minPt).toBe(6);
     let sizes = 0;
-    for (const e of disk().designs)
+    // Entry schema 1 (A-D); schema 2's sizes (labels and data too) are read directly in tests/15.
+    for (const e of schema1(disk().designs))
       for (const l of [...e.front.layers, ...e.back.layers]) {
         if (l.type === "text" || l.type === "sender") {
           expect(l.minPt, `${e.id} ${l.id}`).toBeGreaterThanOrEqual(6);
@@ -19,7 +20,7 @@ describe("(4) no printed text below 6 pt", () => {
           sizes++;
         }
         if (l.type === "qr") {
-          expect(l.caption.pt, `${e.id} qr caption`).toBeGreaterThanOrEqual(6);
+          expect(l.caption!.pt, `${e.id} qr caption`).toBeGreaterThanOrEqual(6);
           sizes++;
         }
       }

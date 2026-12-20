@@ -2,8 +2,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { canonicalJson, checkWords, entry, entrySha256, isSelectable, prettyJson, fillWords, fitText, layoutPoints, loadCatalogue, sha256Hex } from "../src/index.js";
-import type { FontKey } from "../src/types.js";
+import { canonicalJson, checkWords, entry, entrySha256, isSelectable, prettyJson, fillWords, fitText, layoutPoints, loadCatalogue, sha256Hex, wordFields } from "../src/index.js";
 import { layerOf, ROOT } from "./helpers.js";
 
 describe("the catalogue", () => {
@@ -19,11 +18,18 @@ describe("the catalogue", () => {
       ["B", "porch", "Porch", 2, 2, true],
       ["C", "canyon", "Canyon", 2, 2, true],
       ["D", "bold", "Bold", 2, 2, true],
+      // catalogue v2 (U-10, KA 1494): the six approved designs, drawn with tokens v3 (fonts v2)
+      ["E", "ridgeline", "Ridgeline", 1, 3, true],
+      ["F", "daylight", "Daylight", 1, 3, true],
+      ["G", "almanac", "Almanac", 1, 3, true],
+      ["H", "keystone", "Keystone", 1, 3, true],
+      ["I", "open-door", "Open Door", 1, 3, true],
+      ["J", "hello", "Hello", 1, 3, true],
     ]);
   });
 
   it("D-5: A-C require a photo, D has none (with no photo key only D can be chosen)", () => {
-    expect(loadCatalogue().designs.map((d) => d.photoSlot.mode)).toEqual(["required", "required", "required", "none", "required", "required", "required", "none"]);
+    expect(loadCatalogue().designs.map((d) => d.photoSlot.mode)).toEqual(["required", "required", "required", "none", "required", "required", "required", "none", "required", "required", "required", "required", "required", "required"]);
   });
 
   it("D-6: no neighbourhood fallback: every photo fallback is a colour", () => {
@@ -65,8 +71,8 @@ describe("the catalogue", () => {
     let n = 0;
     for (const d of loadCatalogue().designs)
       for (const kind of ["farm", "sphere"] as const)
-        for (const field of ["headline", "note"] as const) {
-          const words = d.defaults[kind][field];
+        for (const field of wordFields(d)) { // headline, note and (schema 2) every words field
+          const words = d.defaults[kind][field]!;
           expect(words, `${d.id}@${d.version} ${kind} ${field}`).not.toMatch(FACT);
           for (const keys of subsets) {
             const values = Object.fromEntries(keys.map((k) => [k, home[k]]));
@@ -74,7 +80,9 @@ describe("the catalogue", () => {
             n++;
           }
         }
-    expect(n).toBe(8 * 2 * 2 * 8);
+    const fields = loadCatalogue().designs.reduce((a, d) => a + wordFields(d).length, 0);
+    expect(fields).toBe(8 * 2 + 13 + 14 + 19 + 15 + 10 + 13); // A-D: 2 each; E-J: their words fields
+    expect(n).toBe(fields * 2 * 8);
   });
 
   it("4a: retirement lives outside the hashed entry: no entry has a selectable key; the picker reads catalogue/retired.v1.json", () => {
@@ -126,8 +134,8 @@ describe("the catalogue", () => {
   });
 
   it("each shipped woff2 matches the sha256 recorded with its source, and each licence file is shipped", () => {
-    const f = loadCatalogue().fonts;
-    const keys: FontKey[] = ["display", "text", "textBold"];
+    const f = loadCatalogue().fontSets[1]!; // fonts v1 (fonts v2's every face: tests/15)
+    const keys = ["display", "text", "textBold"] as const;
     for (const k of keys) {
       const face = f.fonts[k];
       const bytes = readFileSync(join(ROOT, face.woff2));

@@ -1,5 +1,5 @@
 {
-  "about": "fitText(layer, text): words = text split on single spaces (text is sanitised and filled). If any word holds a code point the layer's font has no advance for, the answer is {fits:false, pt:null, lines:[], reason:\"cannot_print\"}: fitText never throws on words (HA-3758 rule 1). Sizes are tried from maxPt down to minPt in steps of 0.5. At a size, words are placed greedily: a word goes on the current line if (lineUnits + spaceUnits + wordUnits) * pt <= rect.w * unitsPerEm, else it starts a new line; a single word whose units * pt > rect.w * unitsPerEm fails that size. The size fits when lines <= maxLines and lines * pt * lineHeight <= rect.h (evaluated left to right). Units are the sum of the font's advances (fonts.v1.json), no kerning. The first size that fits wins, with reason null; if none does, {fits:false, pt:null, lines:[], reason:\"does_not_fit\"}. An empty text fits with no lines. The worst case for a limit of n characters (the note's 320; tokens.words.legalMaxChars, LEGAL_MAX_CHARS) is the first n characters of \"Mmm wow Mmm wow ...\" with a final space made \"M\" (so it is exactly n characters); LEGAL_MAX_CHARS is the largest n whose worst case fits every entry's legal slot at 6 pt or more, and the legal cases show n fits and n + 1 does not. Expectations computed by an independent Python reference.",
+  "about": "fitText(layer, text): words = text split on single spaces (text is sanitised and filled). If any word holds a code point the layer's font has no advance for, the answer is {fits:false, pt:null, lines:[], reason:\"cannot_print\"}: fitText never throws on words (HA-3758 rule 1). Sizes are tried from maxPt down to minPt in steps of 0.5. At a size, words are placed greedily: a word goes on the current line if (lineUnits + spaceUnits + wordUnits) * pt <= rect.w * unitsPerEm, else it starts a new line; a single word whose units * pt > rect.w * unitsPerEm fails that size. The size fits when lines <= maxLines and lines * pt * lineHeight <= rect.h (evaluated left to right). Units are the sum of the font's advances (fonts.v1.json), no kerning. The first size that fits wins, with reason null; if none does, {fits:false, pt:null, lines:[], reason:\"does_not_fit\"}. An empty text fits with no lines. The worst case for a limit of n characters (the note's 320; tokens.words.legalMaxChars, LEGAL_MAX_CHARS) is the first n characters of \"Mmm wow Mmm wow ...\" with a final space made \"M\" (so it is exactly n characters); LEGAL_MAX_CHARS is the largest n whose worst case fits every entry's legal slot at 6 pt or more, and the legal cases show n fits and n + 1 does not. Expectations computed by an independent Python reference. v3: an entry is measured with the fonts file its tokens name (tokens v3 -> fonts.v2.json). A layer with `case` or `tracking` (entry schema 2) is fitted on its words as printed: case \"upper\" maps each code point in a [lo, hi, to] range of tokens.type.upperMap to to + (c - lo), the rest as typed; widths are in thousandths, each code point (the space too) advance * 1000 + tracking * unitsPerEm, compared with rect.w * unitsPerEm * 1000. Cases named \"v3 ...\".",
   "cases": [
     {
       "entry": "A",
@@ -2180,6 +2180,4196 @@
       "name": "D@2 legal default, largest fills (64, 96 and 32 characters, worst case)",
       "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM, real estate agent with Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM. License #Mmm wow Mmm wow Mmm wow Mmm wowM. Equal Housing Opportunity. Values are estimates.",
       "version": 2
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Your home has",
+          "its own page."
+        ],
+        "pt": 48,
+        "reason": null
+      },
+      "layer": "headline",
+      "name": "v3 E farm default headline, longest fills",
+      "text": "Your home has its own page.",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Your home has",
+          "its own page."
+        ],
+        "pt": 48,
+        "reason": null
+      },
+      "layer": "headline",
+      "name": "v3 E farm default headline, no fills",
+      "text": "Your home has its own page.",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "See your home’s",
+          "own page."
+        ],
+        "pt": 46,
+        "reason": null
+      },
+      "layer": "headline",
+      "name": "v3 E sphere default headline, longest fills",
+      "text": "See your home’s own page.",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "See your home’s",
+          "own page."
+        ],
+        "pt": 46,
+        "reason": null
+      },
+      "layer": "headline",
+      "name": "v3 E sphere default headline, no fills",
+      "text": "See your home’s own page.",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Hi Testfirstabcdefghijklmno, your 14820 W Sample Ridge",
+          "Mountain View Dr Unit 12000 home now has its own free",
+          "page. It shows what’s on public record for it and more, and it",
+          "stays up to date. Scan the code below to take a look."
+        ],
+        "pt": 11.5,
+        "reason": null
+      },
+      "layer": "note",
+      "name": "v3 E farm default note, longest fills",
+      "text": "Hi Testfirstabcdefghijklmno, your 14820 W Sample Ridge Mountain View Dr Unit 12000 home now has its own free page. It shows what’s on public record for it and more, and it stays up to date. Scan the code below to take a look.",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Hi, your home now has its own free page. It shows what’s on",
+          "public record for it and more, and it stays up to date. Scan",
+          "the code below to take a look."
+        ],
+        "pt": 11.5,
+        "reason": null
+      },
+      "layer": "note",
+      "name": "v3 E farm default note, no fills",
+      "text": "Hi, your home now has its own free page. It shows what’s on public record for it and more, and it stays up to date. Scan the code below to take a look.",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "I set up a free page for the homes of the people I know, and",
+          "yours is ready. It shows what’s on public record for it and",
+          "more. Scan the code below to take a look."
+        ],
+        "pt": 11.5,
+        "reason": null
+      },
+      "layer": "note",
+      "name": "v3 E sphere default note, longest fills",
+      "text": "I set up a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Scan the code below to take a look.",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "I set up a free page for the homes of the people I know, and",
+          "yours is ready. It shows what’s on public record for it and",
+          "more. Scan the code below to take a look."
+        ],
+        "pt": 11.5,
+        "reason": null
+      },
+      "layer": "note",
+      "name": "v3 E sphere default note, no fills",
+      "text": "I set up a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Scan the code below to take a look.",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Its public record and more, all on one free page you",
+          "can open any time."
+        ],
+        "pt": 11,
+        "reason": null
+      },
+      "layer": "support",
+      "name": "v3 E farm default support, longest fills",
+      "text": "Its public record and more, all on one free page you can open any time.",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Its public record and more, all on one free page you",
+          "can open any time."
+        ],
+        "pt": 11,
+        "reason": null
+      },
+      "layer": "support",
+      "name": "v3 E farm default support, no fills",
+      "text": "Its public record and more, all on one free page you can open any time.",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SCAN TO OPEN"
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "ctaLead",
+      "name": "v3 E farm default ctaLead, longest fills",
+      "text": "Scan to open",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SCAN TO OPEN"
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "ctaLead",
+      "name": "v3 E farm default ctaLead, no fills",
+      "text": "Scan to open",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "your home’s page"
+        ],
+        "pt": 23,
+        "reason": null
+      },
+      "layer": "cta",
+      "name": "v3 E farm default cta, longest fills",
+      "text": "your home’s page",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "your home’s page"
+        ],
+        "pt": 23,
+        "reason": null
+      },
+      "layer": "cta",
+      "name": "v3 E farm default cta, no fills",
+      "text": "your home’s page",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "REAL ESTATE AGENT"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "agentTitle",
+      "name": "v3 E farm default agentTitle, longest fills",
+      "text": "Real estate agent",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "REAL ESTATE AGENT"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "agentTitle",
+      "name": "v3 E farm default agentTitle, no fills",
+      "text": "Real estate agent",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Call or text me any time."
+        ],
+        "pt": 17,
+        "reason": null
+      },
+      "layer": "callMe",
+      "name": "v3 E farm default callMe, longest fills",
+      "text": "Call or text me any time.",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Call or text me any time."
+        ],
+        "pt": 17,
+        "reason": null
+      },
+      "layer": "callMe",
+      "name": "v3 E farm default callMe, no fills",
+      "text": "Call or text me any time.",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "A NOTE FOR YOU"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "noteKicker",
+      "name": "v3 E farm default noteKicker, longest fills",
+      "text": "A note for you",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "A NOTE FOR YOU"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "noteKicker",
+      "name": "v3 E farm default noteKicker, no fills",
+      "text": "A note for you",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "FREE TO OPEN"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "point1",
+      "name": "v3 E farm default point1, longest fills",
+      "text": "Free to open",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "FREE TO OPEN"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "point1",
+      "name": "v3 E farm default point1, no fills",
+      "text": "Free to open",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "PUBLIC RECORD"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "point2",
+      "name": "v3 E farm default point2, longest fills",
+      "text": "Public record",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "PUBLIC RECORD"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "point2",
+      "name": "v3 E farm default point2, no fills",
+      "text": "Public record",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "KEPT UP TO DATE"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "point3",
+      "name": "v3 E farm default point3, longest fills",
+      "text": "Kept up to date",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "KEPT UP TO DATE"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "point3",
+      "name": "v3 E farm default point3, no fills",
+      "text": "Kept up to date",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SCAN TO OPEN"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "backCtaLead",
+      "name": "v3 E farm default backCtaLead, longest fills",
+      "text": "Scan to open",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SCAN TO OPEN"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "backCtaLead",
+      "name": "v3 E farm default backCtaLead, no fills",
+      "text": "Scan to open",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "your home’s page"
+        ],
+        "pt": 22,
+        "reason": null
+      },
+      "layer": "backCta",
+      "name": "v3 E farm default backCta, longest fills",
+      "text": "your home’s page",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "your home’s page"
+        ],
+        "pt": 22,
+        "reason": null
+      },
+      "layer": "backCta",
+      "name": "v3 E farm default backCta, no fills",
+      "text": "your home’s page",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "headline",
+      "name": "v3 E headline of 60 W (does not fit)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "note",
+      "name": "v3 E note of the note's maxChars, the worst case",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "cannot_print"
+      },
+      "layer": "note",
+      "name": "v3 E note with 東京, a glyph the font lacks: unfit, never a throw",
+      "text": "Your home on 東京 has its own page.",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "legal",
+      "name": "v3 E legal words of LEGAL_MAX_CHARS (575), the worst case: fits",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wowM, real estate agent with Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wowM. License #Mmm wow Mmm wow Mmm wow Mmm wowM. Equal",
+          "Housing Opportunity. Values are estimates."
+        ],
+        "pt": 6.5,
+        "reason": null
+      },
+      "layer": "legal",
+      "name": "v3 E legal default, largest fills (64, 96 and 32 characters, worst case)",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM, real estate agent with Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM. License #Mmm wow Mmm wow Mmm wow Mmm wowM. Equal Housing Opportunity. Values are estimates.",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Front photo: Testphotographer Sample / Unsplash"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "credit",
+      "name": "v3 E credit, a usual name: one line",
+      "text": "Front photo: Testphotographer Sample / Unsplash",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Front photo: Testphotographer Abcdefghijklmnop Qrstuvwxyzabcdef Ghijklmnopqrstuv",
+          "Wxyzabcdefghijkl Sample / Unsplash"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "credit",
+      "name": "v3 E credit, a long name: a second line, never cut",
+      "text": "Front photo: Testphotographer Abcdefghijklmnop Qrstuvwxyzabcdef Ghijklmnopqrstuv Wxyzabcdefghijkl Sample / Unsplash",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "1482 E SAMPLE RIDGE DR"
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "kicker",
+      "name": "v3 E data kicker (homeStreet) = '1482 E Sample Ridge Dr'",
+      "text": "1482 E Sample Ridge Dr",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "kicker",
+      "name": "v3 E data kicker (homeStreet) = '14820 W Sample Ridge Mountain View Dr Unit 12000', the longest",
+      "text": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "kicker",
+      "name": "v3 E data kicker (homeStreet), 120 W's: fits at no size (left out, the rest of the card prints)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "STRAßE µ SAMPLETON"
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "kicker",
+      "name": "v3 E data kicker: case upper, ß and µ have no capital in upperMap and print as typed",
+      "text": "Straße µ Sampleton",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "testagent@example.com"
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "agentEmail",
+      "name": "v3 E data agentEmail (agentEmail) = 'testagent@example.com'",
+      "text": "testagent@example.com",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "testagent.abcdefgh@sampleridgerealty.com"
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "agentEmail",
+      "name": "v3 E data agentEmail (agentEmail) = 'testagent.abcdefgh@sampleridgerealty.com', the longest",
+      "text": "testagent.abcdefgh@sampleridgerealty.com",
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "agentEmail",
+      "name": "v3 E data agentEmail (agentEmail), 120 W's: fits at no size (left out, the rest of the card prints)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "at a glance"
+        ],
+        "pt": 50,
+        "reason": null
+      },
+      "layer": "headline",
+      "name": "v3 F farm default headline, longest fills",
+      "text": "at a glance",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "at a glance"
+        ],
+        "pt": 50,
+        "reason": null
+      },
+      "layer": "headline",
+      "name": "v3 F farm default headline, no fills",
+      "text": "at a glance",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Hi Testfirstabcdefghijklmno, I put together a free page",
+          "just for your 14820 W Sample Ridge Mountain View Dr",
+          "Unit 12000 home. It shows what’s on public record for it",
+          "and more, and it stays up to date. Have a look whenever",
+          "you like."
+        ],
+        "pt": 10.5,
+        "reason": null
+      },
+      "layer": "note",
+      "name": "v3 F farm default note, longest fills",
+      "text": "Hi Testfirstabcdefghijklmno, I put together a free page just for your 14820 W Sample Ridge Mountain View Dr Unit 12000 home. It shows what’s on public record for it and more, and it stays up to date. Have a look whenever you like.",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Hi, I put together a free page just for your home. It",
+          "shows what’s on public record for it and more, and it",
+          "stays up to date. Have a look whenever you like."
+        ],
+        "pt": 10.5,
+        "reason": null
+      },
+      "layer": "note",
+      "name": "v3 F farm default note, no fills",
+      "text": "Hi, I put together a free page just for your home. It shows what’s on public record for it and more, and it stays up to date. Have a look whenever you like.",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "I put together a free page for the homes of the people I",
+          "know, and yours is ready. It shows what’s on public",
+          "record for it and more. Have a look whenever you like."
+        ],
+        "pt": 10.5,
+        "reason": null
+      },
+      "layer": "note",
+      "name": "v3 F sphere default note, longest fills",
+      "text": "I put together a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Have a look whenever you like.",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "I put together a free page for the homes of the people I",
+          "know, and yours is ready. It shows what’s on public",
+          "record for it and more. Have a look whenever you like."
+        ],
+        "pt": 10.5,
+        "reason": null
+      },
+      "layer": "note",
+      "name": "v3 F sphere default note, no fills",
+      "text": "I put together a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Have a look whenever you like.",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "YOUR HOME,"
+        ],
+        "pt": 9,
+        "reason": null
+      },
+      "layer": "kicker",
+      "name": "v3 F farm default kicker, longest fills",
+      "text": "Your home,",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "YOUR HOME,"
+        ],
+        "pt": 9,
+        "reason": null
+      },
+      "layer": "kicker",
+      "name": "v3 F farm default kicker, no fills",
+      "text": "Your home,",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Your 14820 W Sample Ridge Mountain View Dr",
+          "Unit 12000 home has its own free page, with its",
+          "public record and more."
+        ],
+        "pt": 10,
+        "reason": null
+      },
+      "layer": "support",
+      "name": "v3 F farm default support, longest fills",
+      "text": "Your 14820 W Sample Ridge Mountain View Dr Unit 12000 home has its own free page, with its public record and more.",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Your home has its own free page, with its public",
+          "record and more."
+        ],
+        "pt": 10,
+        "reason": null
+      },
+      "layer": "support",
+      "name": "v3 F farm default support, no fills",
+      "text": "Your home has its own free page, with its public record and more.",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "I made your home its own free page, with its",
+          "public record and more."
+        ],
+        "pt": 10,
+        "reason": null
+      },
+      "layer": "support",
+      "name": "v3 F sphere default support, longest fills",
+      "text": "I made your home its own free page, with its public record and more.",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "I made your home its own free page, with its",
+          "public record and more."
+        ],
+        "pt": 10,
+        "reason": null
+      },
+      "layer": "support",
+      "name": "v3 F sphere default support, no fills",
+      "text": "I made your home its own free page, with its public record and more.",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SCAN FOR"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "ctaLead",
+      "name": "v3 F farm default ctaLead, longest fills",
+      "text": "Scan for",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SCAN FOR"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "ctaLead",
+      "name": "v3 F farm default ctaLead, no fills",
+      "text": "Scan for",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "your home’s page"
+        ],
+        "pt": 17,
+        "reason": null
+      },
+      "layer": "cta",
+      "name": "v3 F farm default cta, longest fills",
+      "text": "your home’s page",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "your home’s page"
+        ],
+        "pt": 17,
+        "reason": null
+      },
+      "layer": "cta",
+      "name": "v3 F farm default cta, no fills",
+      "text": "your home’s page",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "A NOTE FOR YOU"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "noteKicker",
+      "name": "v3 F farm default noteKicker, longest fills",
+      "text": "A note for you",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "A NOTE FOR YOU"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "noteKicker",
+      "name": "v3 F farm default noteKicker, no fills",
+      "text": "A note for you",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "ON YOUR PAGE"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "pointsTitle",
+      "name": "v3 F farm default pointsTitle, longest fills",
+      "text": "On your page",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "ON YOUR PAGE"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "pointsTitle",
+      "name": "v3 F farm default pointsTitle, no fills",
+      "text": "On your page",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "What’s on public record"
+        ],
+        "pt": 13,
+        "reason": null
+      },
+      "layer": "point1",
+      "name": "v3 F farm default point1, longest fills",
+      "text": "What’s on public record",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "What’s on public record"
+        ],
+        "pt": 13,
+        "reason": null
+      },
+      "layer": "point1",
+      "name": "v3 F farm default point1, no fills",
+      "text": "What’s on public record",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Your home’s own details"
+        ],
+        "pt": 13,
+        "reason": null
+      },
+      "layer": "point2",
+      "name": "v3 F farm default point2, longest fills",
+      "text": "Your home’s own details",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Your home’s own details"
+        ],
+        "pt": 13,
+        "reason": null
+      },
+      "layer": "point2",
+      "name": "v3 F farm default point2, no fills",
+      "text": "Your home’s own details",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Free to open, any time"
+        ],
+        "pt": 13,
+        "reason": null
+      },
+      "layer": "point3",
+      "name": "v3 F farm default point3, longest fills",
+      "text": "Free to open, any time",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Free to open, any time"
+        ],
+        "pt": 13,
+        "reason": null
+      },
+      "layer": "point3",
+      "name": "v3 F farm default point3, no fills",
+      "text": "Free to open, any time",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "REAL ESTATE AGENT"
+        ],
+        "pt": 7,
+        "reason": null
+      },
+      "layer": "agentTitle",
+      "name": "v3 F farm default agentTitle, longest fills",
+      "text": "Real estate agent",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "REAL ESTATE AGENT"
+        ],
+        "pt": 7,
+        "reason": null
+      },
+      "layer": "agentTitle",
+      "name": "v3 F farm default agentTitle, no fills",
+      "text": "Real estate agent",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SCAN FOR"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "backCtaLead",
+      "name": "v3 F farm default backCtaLead, longest fills",
+      "text": "Scan for",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SCAN FOR"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "backCtaLead",
+      "name": "v3 F farm default backCtaLead, no fills",
+      "text": "Scan for",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "your home’s page"
+        ],
+        "pt": 17,
+        "reason": null
+      },
+      "layer": "backCta",
+      "name": "v3 F farm default backCta, longest fills",
+      "text": "your home’s page",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "your home’s page"
+        ],
+        "pt": 17,
+        "reason": null
+      },
+      "layer": "backCta",
+      "name": "v3 F farm default backCta, no fills",
+      "text": "your home’s page",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "headline",
+      "name": "v3 F headline of 60 W (does not fit)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wowM"
+        ],
+        "pt": 9,
+        "reason": null
+      },
+      "layer": "note",
+      "name": "v3 F note of the note's maxChars, the worst case",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "cannot_print"
+      },
+      "layer": "note",
+      "name": "v3 F note with 東京, a glyph the font lacks: unfit, never a throw",
+      "text": "Your home on 東京 has its own page.",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "legal",
+      "name": "v3 F legal words of LEGAL_MAX_CHARS (575), the worst case: fits",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wowM, real estate agent with Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wowM. License #Mmm wow Mmm wow Mmm wow Mmm wowM. Equal",
+          "Housing Opportunity. Values are estimates."
+        ],
+        "pt": 6.5,
+        "reason": null
+      },
+      "layer": "legal",
+      "name": "v3 F legal default, largest fills (64, 96 and 32 characters, worst case)",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM, real estate agent with Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM. License #Mmm wow Mmm wow Mmm wow Mmm wowM. Equal Housing Opportunity. Values are estimates.",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Front photo: Testphotographer Sample / Unsplash"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "credit",
+      "name": "v3 F credit, a usual name: one line",
+      "text": "Front photo: Testphotographer Sample / Unsplash",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Front photo: Testphotographer Abcdefghijklmnop Qrstuvwxyzabcdef Ghijklmnopqrstuv",
+          "Wxyzabcdefghijkl Sample / Unsplash"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "credit",
+      "name": "v3 F credit, a long name: a second line, never cut",
+      "text": "Front photo: Testphotographer Abcdefghijklmnop Qrstuvwxyzabcdef Ghijklmnopqrstuv Wxyzabcdefghijkl Sample / Unsplash",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "testagent@example.com"
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "agentEmail",
+      "name": "v3 F data agentEmail (agentEmail) = 'testagent@example.com'",
+      "text": "testagent@example.com",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "testagent.abcdefgh@sampleridgerealty.com"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "agentEmail",
+      "name": "v3 F data agentEmail (agentEmail) = 'testagent.abcdefgh@sampleridgerealty.com', the longest",
+      "text": "testagent.abcdefgh@sampleridgerealty.com",
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "agentEmail",
+      "name": "v3 F data agentEmail (agentEmail), 120 W's: fits at no size (left out, the rest of the card prints)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Get your home",
+          "ready for winter."
+        ],
+        "pt": 38,
+        "reason": null
+      },
+      "layer": "headline",
+      "name": "v3 G farm default headline, longest fills",
+      "text": "Get your home ready for winter.",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Get your home",
+          "ready for winter."
+        ],
+        "pt": 38,
+        "reason": null
+      },
+      "layer": "headline",
+      "name": "v3 G farm default headline, no fills",
+      "text": "Get your home ready for winter.",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Hi Testfirstabcdefghijklmno, I made this winter list for you and your",
+          "neighbors. Your home also has its own free page: scan the code to",
+          "see it."
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "note",
+      "name": "v3 G farm default note, longest fills",
+      "text": "Hi Testfirstabcdefghijklmno, I made this winter list for you and your neighbors. Your home also has its own free page: scan the code to see it.",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Hi, I made this winter list for you and your neighbors. Your home",
+          "also has its own free page: scan the code to see it."
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "note",
+      "name": "v3 G farm default note, no fills",
+      "text": "Hi, I made this winter list for you and your neighbors. Your home also has its own free page: scan the code to see it.",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "THIS WINTER"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "kicker",
+      "name": "v3 G farm default kicker, longest fills",
+      "text": "This winter",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "THIS WINTER"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "kicker",
+      "name": "v3 G farm default kicker, no fills",
+      "text": "This winter",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Your home has its own free page too, with its public",
+          "record and more."
+        ],
+        "pt": 10.5,
+        "reason": null
+      },
+      "layer": "support",
+      "name": "v3 G farm default support, longest fills",
+      "text": "Your home has its own free page too, with its public record and more.",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Your home has its own free page too, with its public",
+          "record and more."
+        ],
+        "pt": 10.5,
+        "reason": null
+      },
+      "layer": "support",
+      "name": "v3 G farm default support, no fills",
+      "text": "Your home has its own free page too, with its public record and more.",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SCAN FOR YOUR"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "ctaLead",
+      "name": "v3 G farm default ctaLead, longest fills",
+      "text": "Scan for your",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SCAN FOR YOUR"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "ctaLead",
+      "name": "v3 G farm default ctaLead, no fills",
+      "text": "Scan for your",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "home’s page"
+        ],
+        "pt": 20,
+        "reason": null
+      },
+      "layer": "cta",
+      "name": "v3 G farm default cta, longest fills",
+      "text": "home’s page",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "home’s page"
+        ],
+        "pt": 20,
+        "reason": null
+      },
+      "layer": "cta",
+      "name": "v3 G farm default cta, no fills",
+      "text": "home’s page",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "And keep the winter list on the back."
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "teaser",
+      "name": "v3 G farm default teaser, longest fills",
+      "text": "And keep the winter list on the back.",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "And keep the winter list on the back."
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "teaser",
+      "name": "v3 G farm default teaser, no fills",
+      "text": "And keep the winter list on the back.",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "REAL ESTATE AGENT"
+        ],
+        "pt": 7,
+        "reason": null
+      },
+      "layer": "agentTitle",
+      "name": "v3 G farm default agentTitle, longest fills",
+      "text": "Real estate agent",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "REAL ESTATE AGENT"
+        ],
+        "pt": 7,
+        "reason": null
+      },
+      "layer": "agentTitle",
+      "name": "v3 G farm default agentTitle, no fills",
+      "text": "Real estate agent",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SCAN FOR YOUR"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "backCtaLead",
+      "name": "v3 G farm default backCtaLead, longest fills",
+      "text": "Scan for your",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SCAN FOR YOUR"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "backCtaLead",
+      "name": "v3 G farm default backCtaLead, no fills",
+      "text": "Scan for your",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "home’s page"
+        ],
+        "pt": 19,
+        "reason": null
+      },
+      "layer": "backCta",
+      "name": "v3 G farm default backCta, longest fills",
+      "text": "home’s page",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "home’s page"
+        ],
+        "pt": 19,
+        "reason": null
+      },
+      "layer": "backCta",
+      "name": "v3 G farm default backCta, no fills",
+      "text": "home’s page",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Its public record and more."
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "ctaNote",
+      "name": "v3 G farm default ctaNote, longest fills",
+      "text": "Its public record and more.",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Its public record and more."
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "ctaNote",
+      "name": "v3 G farm default ctaNote, no fills",
+      "text": "Its public record and more.",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "KEEP THIS ON THE FRIDGE"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "noteKicker",
+      "name": "v3 G farm default noteKicker, longest fills",
+      "text": "Keep this on the fridge",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "KEEP THIS ON THE FRIDGE"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "noteKicker",
+      "name": "v3 G farm default noteKicker, no fills",
+      "text": "Keep this on the fridge",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "A winter list for your home"
+        ],
+        "pt": 23,
+        "reason": null
+      },
+      "layer": "listTitle",
+      "name": "v3 G farm default listTitle, longest fills",
+      "text": "A winter list for your home",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "A winter list for your home"
+        ],
+        "pt": 23,
+        "reason": null
+      },
+      "layer": "listTitle",
+      "name": "v3 G farm default listTitle, no fills",
+      "text": "A winter list for your home",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Change the furnace filter (every 1 to 3 months)"
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "item1",
+      "name": "v3 G farm default item1, longest fills",
+      "text": "Change the furnace filter (every 1 to 3 months)",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Change the furnace filter (every 1 to 3 months)"
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "item1",
+      "name": "v3 G farm default item1, no fills",
+      "text": "Change the furnace filter (every 1 to 3 months)",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Unhook garden hoses before the first hard freeze"
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "item2",
+      "name": "v3 G farm default item2, longest fills",
+      "text": "Unhook garden hoses before the first hard freeze",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Unhook garden hoses before the first hard freeze"
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "item2",
+      "name": "v3 G farm default item2, no fills",
+      "text": "Unhook garden hoses before the first hard freeze",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Test smoke and carbon monoxide alarms"
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "item3",
+      "name": "v3 G farm default item3, longest fills",
+      "text": "Test smoke and carbon monoxide alarms",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Test smoke and carbon monoxide alarms"
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "item3",
+      "name": "v3 G farm default item3, no fills",
+      "text": "Test smoke and carbon monoxide alarms",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Clear leaves from gutters and downspouts"
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "item4",
+      "name": "v3 G farm default item4, longest fills",
+      "text": "Clear leaves from gutters and downspouts",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Clear leaves from gutters and downspouts"
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "item4",
+      "name": "v3 G farm default item4, no fills",
+      "text": "Clear leaves from gutters and downspouts",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Keep the gas meter and vents clear of snow"
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "item5",
+      "name": "v3 G farm default item5, longest fills",
+      "text": "Keep the gas meter and vents clear of snow",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Keep the gas meter and vents clear of snow"
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "item5",
+      "name": "v3 G farm default item5, no fills",
+      "text": "Keep the gas meter and vents clear of snow",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Check under the water heater for drips"
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "item6",
+      "name": "v3 G farm default item6, longest fills",
+      "text": "Check under the water heater for drips",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Check under the water heater for drips"
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "item6",
+      "name": "v3 G farm default item6, no fills",
+      "text": "Check under the water heater for drips",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "headline",
+      "name": "v3 G headline of 60 W (does not fit)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "note",
+      "name": "v3 G note of the note's maxChars, the worst case",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "cannot_print"
+      },
+      "layer": "note",
+      "name": "v3 G note with 東京, a glyph the font lacks: unfit, never a throw",
+      "text": "Your home on 東京 has its own page.",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "legal",
+      "name": "v3 G legal words of LEGAL_MAX_CHARS (575), the worst case: fits",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wowM, real estate agent with Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wowM. License #Mmm wow Mmm wow Mmm wow Mmm wowM. Equal",
+          "Housing Opportunity. Values are estimates."
+        ],
+        "pt": 6.5,
+        "reason": null
+      },
+      "layer": "legal",
+      "name": "v3 G legal default, largest fills (64, 96 and 32 characters, worst case)",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM, real estate agent with Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM. License #Mmm wow Mmm wow Mmm wow Mmm wowM. Equal Housing Opportunity. Values are estimates.",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Front photo: Testphotographer Sample / Unsplash"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "credit",
+      "name": "v3 G credit, a usual name: one line",
+      "text": "Front photo: Testphotographer Sample / Unsplash",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Front photo: Testphotographer Abcdefghijklmnop Qrstuvwxyzabcdef Ghijklmnopqrstuv",
+          "Wxyzabcdefghijkl Sample / Unsplash"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "credit",
+      "name": "v3 G credit, a long name: a second line, never cut",
+      "text": "Front photo: Testphotographer Abcdefghijklmnop Qrstuvwxyzabcdef Ghijklmnopqrstuv Wxyzabcdefghijkl Sample / Unsplash",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "testagent@example.com"
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "agentEmail",
+      "name": "v3 G data agentEmail (agentEmail) = 'testagent@example.com'",
+      "text": "testagent@example.com",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "testagent.abcdefgh@sampleridgerealty.com"
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "agentEmail",
+      "name": "v3 G data agentEmail (agentEmail) = 'testagent.abcdefgh@sampleridgerealty.com', the longest",
+      "text": "testagent.abcdefgh@sampleridgerealty.com",
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "agentEmail",
+      "name": "v3 G data agentEmail (agentEmail), 120 W's: fits at no size (left out, the rest of the card prints)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Your home, on",
+          "one page."
+        ],
+        "pt": 43,
+        "reason": null
+      },
+      "layer": "headline",
+      "name": "v3 H farm default headline, longest fills",
+      "text": "Your home, on one page.",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Your home, on",
+          "one page."
+        ],
+        "pt": 43,
+        "reason": null
+      },
+      "layer": "headline",
+      "name": "v3 H farm default headline, no fills",
+      "text": "Your home, on one page.",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Hi Testfirstabcdefghijklmno, the free page for your 14820 W",
+          "Sample Ridge Mountain View Dr Unit 12000 home is ready. It",
+          "shows what the county has on record for it, and more. Scan the",
+          "code to see it, and call me with any question."
+        ],
+        "pt": 10,
+        "reason": null
+      },
+      "layer": "note",
+      "name": "v3 H farm default note, longest fills",
+      "text": "Hi Testfirstabcdefghijklmno, the free page for your 14820 W Sample Ridge Mountain View Dr Unit 12000 home is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Hi, the free page for your home is ready. It shows what the",
+          "county has on record for it, and more. Scan the code to see it,",
+          "and call me with any question."
+        ],
+        "pt": 10,
+        "reason": null
+      },
+      "layer": "note",
+      "name": "v3 H farm default note, no fills",
+      "text": "Hi, the free page for your home is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "I keep a free page for the homes of the people I know, and yours",
+          "is ready. It shows what the county has on record for it, and more.",
+          "Scan the code to see it, and call me with any question."
+        ],
+        "pt": 10,
+        "reason": null
+      },
+      "layer": "note",
+      "name": "v3 H sphere default note, longest fills",
+      "text": "I keep a free page for the homes of the people I know, and yours is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "I keep a free page for the homes of the people I know, and yours",
+          "is ready. It shows what the county has on record for it, and more.",
+          "Scan the code to see it, and call me with any question."
+        ],
+        "pt": 10,
+        "reason": null
+      },
+      "layer": "note",
+      "name": "v3 H sphere default note, no fills",
+      "text": "I keep a free page for the homes of the people I know, and yours is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "YOUR HOME’S PAGE"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "kicker",
+      "name": "v3 H farm default kicker, longest fills",
+      "text": "Your home’s page",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "YOUR HOME’S PAGE"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "kicker",
+      "name": "v3 H farm default kicker, no fills",
+      "text": "Your home’s page",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "One free page for your 14820 W Sample Ridge Mountain",
+          "View Dr Unit 12000 home: its public record and more,",
+          "kept up to date."
+        ],
+        "pt": 10.5,
+        "reason": null
+      },
+      "layer": "support",
+      "name": "v3 H farm default support, longest fills",
+      "text": "One free page for your 14820 W Sample Ridge Mountain View Dr Unit 12000 home: its public record and more, kept up to date.",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "One free page for your home: its public record and more,",
+          "kept up to date."
+        ],
+        "pt": 10.5,
+        "reason": null
+      },
+      "layer": "support",
+      "name": "v3 H farm default support, no fills",
+      "text": "One free page for your home: its public record and more, kept up to date.",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "I made your home its own free page: its public record and",
+          "more, kept up to date."
+        ],
+        "pt": 10.5,
+        "reason": null
+      },
+      "layer": "support",
+      "name": "v3 H sphere default support, longest fills",
+      "text": "I made your home its own free page: its public record and more, kept up to date.",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "I made your home its own free page: its public record and",
+          "more, kept up to date."
+        ],
+        "pt": 10.5,
+        "reason": null
+      },
+      "layer": "support",
+      "name": "v3 H sphere default support, no fills",
+      "text": "I made your home its own free page: its public record and more, kept up to date.",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SCAN TO SEE YOUR PAGE"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "ctaLead",
+      "name": "v3 H farm default ctaLead, longest fills",
+      "text": "Scan to see your page",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SCAN TO SEE YOUR PAGE"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "ctaLead",
+      "name": "v3 H farm default ctaLead, no fills",
+      "text": "Scan to see your page",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Point your phone’s camera at",
+          "the code."
+        ],
+        "pt": 12.5,
+        "reason": null
+      },
+      "layer": "cta",
+      "name": "v3 H farm default cta, longest fills",
+      "text": "Point your phone’s camera at the code.",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Point your phone’s camera at",
+          "the code."
+        ],
+        "pt": 12.5,
+        "reason": null
+      },
+      "layer": "cta",
+      "name": "v3 H farm default cta, no fills",
+      "text": "Point your phone’s camera at the code.",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Real estate agent"
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "agentTitle",
+      "name": "v3 H farm default agentTitle, longest fills",
+      "text": "Real estate agent",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Real estate agent"
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "agentTitle",
+      "name": "v3 H farm default agentTitle, no fills",
+      "text": "Real estate agent",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "CALL OR TEXT"
+        ],
+        "pt": 7,
+        "reason": null
+      },
+      "layer": "callMe",
+      "name": "v3 H farm default callMe, longest fills",
+      "text": "Call or text",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "CALL OR TEXT"
+        ],
+        "pt": 7,
+        "reason": null
+      },
+      "layer": "callMe",
+      "name": "v3 H farm default callMe, no fills",
+      "text": "Call or text",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "A NOTE FOR YOU"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "noteKicker",
+      "name": "v3 H farm default noteKicker, longest fills",
+      "text": "A note for you",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "A NOTE FOR YOU"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "noteKicker",
+      "name": "v3 H farm default noteKicker, no fills",
+      "text": "A note for you",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SCAN TO SEE YOUR PAGE"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "backCtaLead",
+      "name": "v3 H farm default backCtaLead, longest fills",
+      "text": "Scan to see your page",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SCAN TO SEE YOUR PAGE"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "backCtaLead",
+      "name": "v3 H farm default backCtaLead, no fills",
+      "text": "Scan to see your page",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Point your phone’s camera",
+          "at the code."
+        ],
+        "pt": 15.5,
+        "reason": null
+      },
+      "layer": "backCta",
+      "name": "v3 H farm default backCta, longest fills",
+      "text": "Point your phone’s camera at the code.",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Point your phone’s camera",
+          "at the code."
+        ],
+        "pt": 15.5,
+        "reason": null
+      },
+      "layer": "backCta",
+      "name": "v3 H farm default backCta, no fills",
+      "text": "Point your phone’s camera at the code.",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "WHAT YOUR PAGE SHOWS"
+        ],
+        "pt": 7,
+        "reason": null
+      },
+      "layer": "pointsTitle",
+      "name": "v3 H farm default pointsTitle, longest fills",
+      "text": "What your page shows",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "WHAT YOUR PAGE SHOWS"
+        ],
+        "pt": 7,
+        "reason": null
+      },
+      "layer": "pointsTitle",
+      "name": "v3 H farm default pointsTitle, no fills",
+      "text": "What your page shows",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "What the county has on record"
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "point1",
+      "name": "v3 H farm default point1, longest fills",
+      "text": "What the county has on record",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "What the county has on record"
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "point1",
+      "name": "v3 H farm default point1, no fills",
+      "text": "What the county has on record",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Your home’s own details"
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "point2",
+      "name": "v3 H farm default point2, longest fills",
+      "text": "Your home’s own details",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Your home’s own details"
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "point2",
+      "name": "v3 H farm default point2, no fills",
+      "text": "Your home’s own details",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Kept up to date for you"
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "point3",
+      "name": "v3 H farm default point3, longest fills",
+      "text": "Kept up to date for you",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Kept up to date for you"
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "point3",
+      "name": "v3 H farm default point3, no fills",
+      "text": "Kept up to date for you",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "headline",
+      "name": "v3 H headline of 60 W (does not fit)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "note",
+      "name": "v3 H note of the note's maxChars, the worst case",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "cannot_print"
+      },
+      "layer": "note",
+      "name": "v3 H note with 東京, a glyph the font lacks: unfit, never a throw",
+      "text": "Your home on 東京 has its own page.",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "legal",
+      "name": "v3 H legal words of LEGAL_MAX_CHARS (575), the worst case: fits",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wowM, real estate agent with Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wowM. License #Mmm wow Mmm wow Mmm wow Mmm wowM. Equal",
+          "Housing Opportunity. Values are estimates."
+        ],
+        "pt": 6.5,
+        "reason": null
+      },
+      "layer": "legal",
+      "name": "v3 H legal default, largest fills (64, 96 and 32 characters, worst case)",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM, real estate agent with Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM. License #Mmm wow Mmm wow Mmm wow Mmm wowM. Equal Housing Opportunity. Values are estimates.",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Front photo: Testphotographer Sample / Unsplash"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "credit",
+      "name": "v3 H credit, a usual name: one line",
+      "text": "Front photo: Testphotographer Sample / Unsplash",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Front photo: Testphotographer Abcdefghijklmnop Qrstuvwxyzabcdef Ghijklmnopqrstuv",
+          "Wxyzabcdefghijkl Sample / Unsplash"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "credit",
+      "name": "v3 H credit, a long name: a second line, never cut",
+      "text": "Front photo: Testphotographer Abcdefghijklmnop Qrstuvwxyzabcdef Ghijklmnopqrstuv Wxyzabcdefghijkl Sample / Unsplash",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "1482 E Sample Ridge Dr"
+        ],
+        "pt": 15,
+        "reason": null
+      },
+      "layer": "homeStreet",
+      "name": "v3 H data homeStreet (homeStreet) = '1482 E Sample Ridge Dr'",
+      "text": "1482 E Sample Ridge Dr",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "14820 W Sample Ridge Mountain View Dr Unit 12000"
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "homeStreet",
+      "name": "v3 H data homeStreet (homeStreet) = '14820 W Sample Ridge Mountain View Dr Unit 12000', the longest",
+      "text": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "homeStreet",
+      "name": "v3 H data homeStreet (homeStreet), 120 W's: fits at no size (left out, the rest of the card prints)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Sampleton, UT 84121"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "homePlace",
+      "name": "v3 H data homePlace (homePlace) = 'Sampleton, UT 84121'",
+      "text": "Sampleton, UT 84121",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "homePlace",
+      "name": "v3 H data homePlace (homePlace), 120 W's: fits at no size (left out, the rest of the card prints)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "$612,000"
+        ],
+        "pt": 26,
+        "reason": null
+      },
+      "layer": "homeValue",
+      "name": "v3 H data homeValue (homeValue) = '$612,000'",
+      "text": "$612,000",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "$12,345,000"
+        ],
+        "pt": 22.5,
+        "reason": null
+      },
+      "layer": "homeValue",
+      "name": "v3 H data homeValue (homeValue) = '$12,345,000', the longest",
+      "text": "$12,345,000",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "homeValue",
+      "name": "v3 H data homeValue (homeValue), 120 W's: fits at no size (left out, the rest of the card prints)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "$498,500 in 2019"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "lastSale",
+      "name": "v3 H data lastSale (lastSale) = '$498,500 in 2019'",
+      "text": "$498,500 in 2019",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "lastSale",
+      "name": "v3 H data lastSale (lastSale), 120 W's: fits at no size (left out, the rest of the card prints)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "$3,214 in 2025"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "taxBill",
+      "name": "v3 H data taxBill (taxBill) = '$3,214 in 2025'",
+      "text": "$3,214 in 2025",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "taxBill",
+      "name": "v3 H data taxBill (taxBill), 120 W's: fits at no size (left out, the rest of the card prints)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "testagent@example.com"
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "agentEmail",
+      "name": "v3 H data agentEmail (agentEmail) = 'testagent@example.com'",
+      "text": "testagent@example.com",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "testagent.abcdefgh@sampleridgerealty.com"
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "agentEmail",
+      "name": "v3 H data agentEmail (agentEmail) = 'testagent.abcdefgh@sampleridgerealty.com', the longest",
+      "text": "testagent.abcdefgh@sampleridgerealty.com",
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "agentEmail",
+      "name": "v3 H data agentEmail (agentEmail), 120 W's: fits at no size (left out, the rest of the card prints)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "JUST LISTED"
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "headline",
+      "name": "v3 I farm default headline, longest fills",
+      "text": "Just listed",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "JUST LISTED"
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "headline",
+      "name": "v3 I farm default headline, no fills",
+      "text": "Just listed",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Hi Testfirstabcdefghijklmno, a home a few streets from you",
+          "just came up for sale. Scan the code for the photos and",
+          "details, or call me and I’ll show you around. And if you’ve",
+          "wondered what your own home would bring, I’m happy to talk",
+          "it through."
+        ],
+        "pt": 10.5,
+        "reason": null
+      },
+      "layer": "note",
+      "name": "v3 I farm default note, longest fills",
+      "text": "Hi Testfirstabcdefghijklmno, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Hi, a home a few streets from you just came up for sale. Scan",
+          "the code for the photos and details, or call me and I’ll show",
+          "you around. And if you’ve wondered what your own home",
+          "would bring, I’m happy to talk it through."
+        ],
+        "pt": 10.5,
+        "reason": null
+      },
+      "layer": "note",
+      "name": "v3 I farm default note, no fills",
+      "text": "Hi, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "OFFERED AT"
+        ],
+        "pt": 7,
+        "reason": null
+      },
+      "layer": "priceLead",
+      "name": "v3 I farm default priceLead, longest fills",
+      "text": "Offered at",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "OFFERED AT"
+        ],
+        "pt": 7,
+        "reason": null
+      },
+      "layer": "priceLead",
+      "name": "v3 I farm default priceLead, no fills",
+      "text": "Offered at",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Scan for every photo"
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "cta",
+      "name": "v3 I farm default cta, longest fills",
+      "text": "Scan for every photo",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Scan for every photo"
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "cta",
+      "name": "v3 I farm default cta, no fills",
+      "text": "Scan for every photo",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "LISTING AGENT"
+        ],
+        "pt": 7,
+        "reason": null
+      },
+      "layer": "agentTitle",
+      "name": "v3 I farm default agentTitle, longest fills",
+      "text": "Listing agent",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "LISTING AGENT"
+        ],
+        "pt": 7,
+        "reason": null
+      },
+      "layer": "agentTitle",
+      "name": "v3 I farm default agentTitle, no fills",
+      "text": "Listing agent",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Want to see it in person? Call or text me",
+          "and I’ll open the door."
+        ],
+        "pt": 13,
+        "reason": null
+      },
+      "layer": "callMe",
+      "name": "v3 I farm default callMe, longest fills",
+      "text": "Want to see it in person? Call or text me and I’ll open the door.",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Want to see it in person? Call or text me",
+          "and I’ll open the door."
+        ],
+        "pt": 13,
+        "reason": null
+      },
+      "layer": "callMe",
+      "name": "v3 I farm default callMe, no fills",
+      "text": "Want to see it in person? Call or text me and I’ll open the door.",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "JUST LISTED NEAR YOU"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "backKicker",
+      "name": "v3 I farm default backKicker, longest fills",
+      "text": "Just listed near you",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "JUST LISTED NEAR YOU"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "backKicker",
+      "name": "v3 I farm default backKicker, no fills",
+      "text": "Just listed near you",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "A home near you is now for",
+          "sale."
+        ],
+        "pt": 21,
+        "reason": null
+      },
+      "layer": "backHeadline",
+      "name": "v3 I farm default backHeadline, longest fills",
+      "text": "A home near you is now for sale.",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "A home near you is now for",
+          "sale."
+        ],
+        "pt": 21,
+        "reason": null
+      },
+      "layer": "backHeadline",
+      "name": "v3 I farm default backHeadline, no fills",
+      "text": "A home near you is now for sale.",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SCAN FOR PHOTOS"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "backCtaLead",
+      "name": "v3 I farm default backCtaLead, longest fills",
+      "text": "Scan for photos",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SCAN FOR PHOTOS"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "backCtaLead",
+      "name": "v3 I farm default backCtaLead, no fills",
+      "text": "Scan for photos",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Every room, the price and the",
+          "details."
+        ],
+        "pt": 14,
+        "reason": null
+      },
+      "layer": "backCta",
+      "name": "v3 I farm default backCta, longest fills",
+      "text": "Every room, the price and the details.",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Every room, the price and the",
+          "details."
+        ],
+        "pt": 14,
+        "reason": null
+      },
+      "layer": "backCta",
+      "name": "v3 I farm default backCta, no fills",
+      "text": "Every room, the price and the details.",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "headline",
+      "name": "v3 I headline of 60 W (does not fit)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM"
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "note",
+      "name": "v3 I note of the note's maxChars, the worst case",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "cannot_print"
+      },
+      "layer": "note",
+      "name": "v3 I note with 東京, a glyph the font lacks: unfit, never a throw",
+      "text": "Your home on 東京 has its own page.",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "legal",
+      "name": "v3 I legal words of LEGAL_MAX_CHARS (575), the worst case: fits",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wowM, real estate agent with Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wowM. License #Mmm wow Mmm wow Mmm wow Mmm wowM. Equal",
+          "Housing Opportunity. Values are estimates."
+        ],
+        "pt": 6.5,
+        "reason": null
+      },
+      "layer": "legal",
+      "name": "v3 I legal default, largest fills (64, 96 and 32 characters, worst case)",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM, real estate agent with Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM. License #Mmm wow Mmm wow Mmm wow Mmm wowM. Equal Housing Opportunity. Values are estimates.",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Front photo: Testphotographer Sample / Unsplash"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "credit",
+      "name": "v3 I credit, a usual name: one line",
+      "text": "Front photo: Testphotographer Sample / Unsplash",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Front photo: Testphotographer Abcdefghijklmnop Qrstuvwxyzabcdef Ghijklmnopqrstuv",
+          "Wxyzabcdefghijkl Sample / Unsplash"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "credit",
+      "name": "v3 I credit, a long name: a second line, never cut",
+      "text": "Front photo: Testphotographer Abcdefghijklmnop Qrstuvwxyzabcdef Ghijklmnopqrstuv Wxyzabcdefghijkl Sample / Unsplash",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "1482 E Sample Ridge Dr"
+        ],
+        "pt": 27,
+        "reason": null
+      },
+      "layer": "listingStreet",
+      "name": "v3 I data listingStreet (listingStreet) = '1482 E Sample Ridge Dr'",
+      "text": "1482 E Sample Ridge Dr",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "14820 W Sample Ridge Mountain View Dr Unit 12000"
+        ],
+        "pt": 13.5,
+        "reason": null
+      },
+      "layer": "listingStreet",
+      "name": "v3 I data listingStreet (listingStreet) = '14820 W Sample Ridge Mountain View Dr Unit 12000', the longest",
+      "text": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "listingStreet",
+      "name": "v3 I data listingStreet (listingStreet), 120 W's: fits at no size (left out, the rest of the card prints)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SAMPLETON, UT 84121"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "listingPlace",
+      "name": "v3 I data listingPlace (listingPlace) = 'Sampleton, UT 84121'",
+      "text": "Sampleton, UT 84121",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "listingPlace",
+      "name": "v3 I data listingPlace (listingPlace), 120 W's: fits at no size (left out, the rest of the card prints)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "STRAßE µ SAMPLETON"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "listingPlace",
+      "name": "v3 I data listingPlace: case upper, ß and µ have no capital in upperMap and print as typed",
+      "text": "Straße µ Sampleton",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "4 beds · 3 baths · 2,840 sq ft"
+        ],
+        "pt": 10,
+        "reason": null
+      },
+      "layer": "listingFacts",
+      "name": "v3 I data listingFacts (listingFacts) = '4 beds · 3 baths · 2,840 sq ft'",
+      "text": "4 beds · 3 baths · 2,840 sq ft",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "listingFacts",
+      "name": "v3 I data listingFacts (listingFacts), 120 W's: fits at no size (left out, the rest of the card prints)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "$749,000"
+        ],
+        "pt": 25,
+        "reason": null
+      },
+      "layer": "listingPrice",
+      "name": "v3 I data listingPrice (listingPrice) = '$749,000'",
+      "text": "$749,000",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "$12,345,000"
+        ],
+        "pt": 22.5,
+        "reason": null
+      },
+      "layer": "listingPrice",
+      "name": "v3 I data listingPrice (listingPrice) = '$12,345,000', the longest",
+      "text": "$12,345,000",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "listingPrice",
+      "name": "v3 I data listingPrice (listingPrice), 120 W's: fits at no size (left out, the rest of the card prints)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "testagent@example.com"
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "agentEmail",
+      "name": "v3 I data agentEmail (agentEmail) = 'testagent@example.com'",
+      "text": "testagent@example.com",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "testagent.abcdefgh@sampleridgerealty.com"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "agentEmail",
+      "name": "v3 I data agentEmail (agentEmail) = 'testagent.abcdefgh@sampleridgerealty.com', the longest",
+      "text": "testagent.abcdefgh@sampleridgerealty.com",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "agentEmail",
+      "name": "v3 I data agentEmail (agentEmail), 120 W's: fits at no size (left out, the rest of the card prints)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "4 beds · 3 baths · 2,840 sq ft"
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "backFacts",
+      "name": "v3 I data backFacts (listingFacts) = '4 beds · 3 baths · 2,840 sq ft'",
+      "text": "4 beds · 3 baths · 2,840 sq ft",
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "backFacts",
+      "name": "v3 I data backFacts (listingFacts), 120 W's: fits at no size (left out, the rest of the card prints)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "I help neighbors here buy",
+          "and sell homes."
+        ],
+        "pt": 31,
+        "reason": null
+      },
+      "layer": "headline",
+      "name": "v3 J farm default headline, longest fills",
+      "text": "I help neighbors here buy and sell homes.",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "I help neighbors here buy",
+          "and sell homes."
+        ],
+        "pt": 31,
+        "reason": null
+      },
+      "layer": "headline",
+      "name": "v3 J farm default headline, no fills",
+      "text": "I help neighbors here buy and sell homes.",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "I help families here buy and sell homes. Your 14820 W Sample",
+          "Ridge Mountain View Dr Unit 12000 home now has its own free",
+          "page; scan the code to see it, and call me any time you have a",
+          "question."
+        ],
+        "pt": 11,
+        "reason": null
+      },
+      "layer": "note",
+      "name": "v3 J farm default note, longest fills",
+      "text": "I help families here buy and sell homes. Your 14820 W Sample Ridge Mountain View Dr Unit 12000 home now has its own free page; scan the code to see it, and call me any time you have a question.",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "I help families here buy and sell homes. Your home now has its",
+          "own free page; scan the code to see it, and call me any time",
+          "you have a question."
+        ],
+        "pt": 11,
+        "reason": null
+      },
+      "layer": "note",
+      "name": "v3 J farm default note, no fills",
+      "text": "I help families here buy and sell homes. Your home now has its own free page; scan the code to see it, and call me any time you have a question.",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SAY HELLO"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "ctaLead",
+      "name": "v3 J farm default ctaLead, longest fills",
+      "text": "Say hello",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SAY HELLO"
+        ],
+        "pt": 8,
+        "reason": null
+      },
+      "layer": "ctaLead",
+      "name": "v3 J farm default ctaLead, no fills",
+      "text": "Say hello",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Hello,"
+        ],
+        "pt": 53.5,
+        "reason": null
+      },
+      "layer": "greeting",
+      "name": "v3 J farm default greeting, longest fills",
+      "text": "Hello,",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Hello,"
+        ],
+        "pt": 53.5,
+        "reason": null
+      },
+      "layer": "greeting",
+      "name": "v3 J farm default greeting, no fills",
+      "text": "Hello,",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Ask me anything about buying or selling a home here. I’m a call",
+          "away."
+        ],
+        "pt": 10.5,
+        "reason": null
+      },
+      "layer": "support",
+      "name": "v3 J farm default support, longest fills",
+      "text": "Ask me anything about buying or selling a home here. I’m a call away.",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Ask me anything about buying or selling a home here. I’m a call",
+          "away."
+        ],
+        "pt": 10.5,
+        "reason": null
+      },
+      "layer": "support",
+      "name": "v3 J farm default support, no fills",
+      "text": "Ask me anything about buying or selling a home here. I’m a call away.",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "REAL ESTATE AGENT"
+        ],
+        "pt": 7,
+        "reason": null
+      },
+      "layer": "agentTitle",
+      "name": "v3 J farm default agentTitle, longest fills",
+      "text": "Real estate agent",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "REAL ESTATE AGENT"
+        ],
+        "pt": 7,
+        "reason": null
+      },
+      "layer": "agentTitle",
+      "name": "v3 J farm default agentTitle, no fills",
+      "text": "Real estate agent",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SCAN TO SEE"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "backCtaLead",
+      "name": "v3 J farm default backCtaLead, longest fills",
+      "text": "Scan to see",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "SCAN TO SEE"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "backCtaLead",
+      "name": "v3 J farm default backCtaLead, no fills",
+      "text": "Scan to see",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "your home’s page"
+        ],
+        "pt": 20,
+        "reason": null
+      },
+      "layer": "backCta",
+      "name": "v3 J farm default backCta, longest fills",
+      "text": "your home’s page",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "your home’s page"
+        ],
+        "pt": 20,
+        "reason": null
+      },
+      "layer": "backCta",
+      "name": "v3 J farm default backCta, no fills",
+      "text": "your home’s page",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "A LITTLE ABOUT ME"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "backKicker",
+      "name": "v3 J farm default backKicker, longest fills",
+      "text": "A little about me",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "A LITTLE ABOUT ME"
+        ],
+        "pt": 7.5,
+        "reason": null
+      },
+      "layer": "backKicker",
+      "name": "v3 J farm default backKicker, no fills",
+      "text": "A little about me",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Nice to meet you, Testfirstabcdefghijklmno."
+        ],
+        "pt": 17,
+        "reason": null
+      },
+      "layer": "backHeadline",
+      "name": "v3 J farm default backHeadline, longest fills",
+      "text": "Nice to meet you, Testfirstabcdefghijklmno.",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Nice to meet you."
+        ],
+        "pt": 25,
+        "reason": null
+      },
+      "layer": "backHeadline",
+      "name": "v3 J farm default backHeadline, no fills",
+      "text": "Nice to meet you.",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Lives nearby"
+        ],
+        "pt": 14,
+        "reason": null
+      },
+      "layer": "thing1",
+      "name": "v3 J farm default thing1, longest fills",
+      "text": "Lives nearby",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Lives nearby"
+        ],
+        "pt": 14,
+        "reason": null
+      },
+      "layer": "thing1",
+      "name": "v3 J farm default thing1, no fills",
+      "text": "Lives nearby",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Knows the local",
+          "sales"
+        ],
+        "pt": 14,
+        "reason": null
+      },
+      "layer": "thing2",
+      "name": "v3 J farm default thing2, longest fills",
+      "text": "Knows the local sales",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Knows the local",
+          "sales"
+        ],
+        "pt": 14,
+        "reason": null
+      },
+      "layer": "thing2",
+      "name": "v3 J farm default thing2, no fills",
+      "text": "Knows the local sales",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Answers the",
+          "phone"
+        ],
+        "pt": 14,
+        "reason": null
+      },
+      "layer": "thing3",
+      "name": "v3 J farm default thing3, longest fills",
+      "text": "Answers the phone",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Answers the",
+          "phone"
+        ],
+        "pt": 14,
+        "reason": null
+      },
+      "layer": "thing3",
+      "name": "v3 J farm default thing3, no fills",
+      "text": "Answers the phone",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "headline",
+      "name": "v3 J headline of 60 W (does not fit)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wowM"
+        ],
+        "pt": 9.5,
+        "reason": null
+      },
+      "layer": "note",
+      "name": "v3 J note of the note's maxChars, the worst case",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "cannot_print"
+      },
+      "layer": "note",
+      "name": "v3 J note with 東京, a glyph the font lacks: unfit, never a throw",
+      "text": "Your home on 東京 has its own page.",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "legal",
+      "name": "v3 J legal words of LEGAL_MAX_CHARS (575), the worst case: fits",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wowM, real estate agent with Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow",
+          "Mmm wowM. License #Mmm wow Mmm wow Mmm wow Mmm wowM. Equal",
+          "Housing Opportunity. Values are estimates."
+        ],
+        "pt": 6.5,
+        "reason": null
+      },
+      "layer": "legal",
+      "name": "v3 J legal default, largest fills (64, 96 and 32 characters, worst case)",
+      "text": "Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM, real estate agent with Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wow Mmm wowM. License #Mmm wow Mmm wow Mmm wow Mmm wowM. Equal Housing Opportunity. Values are estimates.",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Front photo: Testphotographer Sample / Unsplash"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "credit",
+      "name": "v3 J credit, a usual name: one line",
+      "text": "Front photo: Testphotographer Sample / Unsplash",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "Front photo: Testphotographer Abcdefghijklmnop Qrstuvwxyzabcdef Ghijklmnopqrstuv",
+          "Wxyzabcdefghijkl Sample / Unsplash"
+        ],
+        "pt": 6,
+        "reason": null
+      },
+      "layer": "credit",
+      "name": "v3 J credit, a long name: a second line, never cut",
+      "text": "Front photo: Testphotographer Abcdefghijklmnop Qrstuvwxyzabcdef Ghijklmnopqrstuv Wxyzabcdefghijkl Sample / Unsplash",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "testagent@example.com"
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "email",
+      "name": "v3 J data email (agentEmail) = 'testagent@example.com'",
+      "text": "testagent@example.com",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "testagent.abcdefgh@sampleridgerealty.com"
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "email",
+      "name": "v3 J data email (agentEmail) = 'testagent.abcdefgh@sampleridgerealty.com', the longest",
+      "text": "testagent.abcdefgh@sampleridgerealty.com",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "email",
+      "name": "v3 J data email (agentEmail), 120 W's: fits at no size (left out, the rest of the card prints)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "testagent@example.com"
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "agentEmail",
+      "name": "v3 J data agentEmail (agentEmail) = 'testagent@example.com'",
+      "text": "testagent@example.com",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": true,
+        "lines": [
+          "testagent.abcdefgh@sampleridgerealty.com"
+        ],
+        "pt": 8.5,
+        "reason": null
+      },
+      "layer": "agentEmail",
+      "name": "v3 J data agentEmail (agentEmail) = 'testagent.abcdefgh@sampleridgerealty.com', the longest",
+      "text": "testagent.abcdefgh@sampleridgerealty.com",
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "fits": false,
+        "lines": [],
+        "pt": null,
+        "reason": "does_not_fit"
+      },
+      "layer": "agentEmail",
+      "name": "v3 J data agentEmail (agentEmail), 120 W's: fits at no size (left out, the rest of the card prints)",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "version": 1
     }
   ]
 }

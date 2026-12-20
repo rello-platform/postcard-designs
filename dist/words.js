@@ -1,7 +1,7 @@
 // The agent's words (RE-36 §4.3). One rule for the counter on screen, the save in Rello and the render in Report-Engine,
 // pinned by vectors/fill.json and vectors/sanitize.json. Every character class comes from tokens.words, so a port reads
 // the same ranges instead of re-typing them.
-import { fitTextWith, unitsOf } from "./fit.js";
+import { caseWith, fitTextWith, unitsOf, wordWiderWith } from "./fit.js";
 const inRanges = (cp, ranges) => ranges.some(([lo, hi]) => cp >= lo && cp <= hi);
 /** Unicode code points after NFC (an emoji is 1; "e" + a combining accent is 1). */
 export function countChars(text) {
@@ -38,17 +38,59 @@ export function lenderFoldWith(text, fold) {
     return out;
 }
 const FIELD_NAME = { headline: "a headline", note: "a note", legal: "the legal words" };
+const fieldName = (field) => FIELD_NAME[field] ?? "these words";
 /** The fills a field may use: the agent's in the legal words, the home's in the headline and the note. */
 export function fillsFor(field, words) {
     return field === "legal" ? words.legalFills : words.fills;
 }
-function slotOf(entry, field) {
-    if (field !== "headline" && field !== "note" && field !== "legal")
-        throw new Error(`field must be headline, note or legal, not ${JSON.stringify(field)}`);
-    const layer = [...entry.front.layers, ...entry.back.layers].find((l) => l.type === "text" && l.slot === field);
+/** The text layer a field is set in: the headline, note or legal slot, or (schema 2) the `words` layer of that field. */
+export function slotOf(entry, field) {
+    if (typeof field !== "string" || field === "" || field === "credit" || field === "words")
+        throw new Error(`field must be headline, note, legal or a words field of the entry, not ${JSON.stringify(field)}`);
+    const own = field === "headline" || field === "note" || field === "legal";
+    const layer = [...entry.front.layers, ...entry.back.layers].find((l) => l.type === "text" && (own ? l.slot === field : l.slot === "words" && l.field === field));
     if (!layer || (field !== "legal" && layer.maxChars === undefined))
         throw new Error(`${entry.id}@${entry.version} has no ${field} slot`);
     return layer;
+}
+/**
+ * USPS (KA 1494): a message-side slot reaching below the entry's own tokens' zipRule line. checkWords refuses a typed ZIP in
+ * it, and printedWords refuses one a fill brings in (AUDIT 160 HA-4154): one predicate for both, so they cannot drift.
+ */
+export function lowSlot(entry, layer, tokens) {
+    const rule = tokens.zipRule;
+    return rule !== undefined && entry.back.layers.includes(layer) && "rect" in layer && layer.rect.y + layer.rect.h > rule.belowY;
+}
+/** USPS state, district, territory and military codes (Publication 28, appendix B), for zipAfterFills rule 2. */
+export const USPS_STATES = Object.freeze([
+    "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD",
+    "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD",
+    "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY", "AS", "GU", "MP", "PR", "VI", "FM", "MH", "PW", "AA", "AE", "AP",
+]);
+/** The state codes in either case, ASCII letters only: "UT" -> "[Uu][Tt]" (HA-4165). */
+const STATE_EITHER_CASE = USPS_STATES.map((st) => [...st].map((ch) => `[${ch}${ch.toLowerCase()}]`).join("")).join("|");
+/**
+ * AUDIT 160 HA-4154 (KA 1524 ruling, shape (b)), corrected by HA-4165 (the governing wording): does text, exactly as it
+ * prints (the fills put in and the layer's case transform applied: printedWords passes it so), carry a ZIP? Yes when one of
+ * these is a whole token (no ASCII letter or digit touching it on either side):
+ *   1. the mailing's own ZIP fill (`zip`, five digits), when one is supplied and is a value the fill rule takes;
+ *   2. a USPS state code in either case ("UT", "ut", "Ut"), one space, five digits, optionally -four ("UT 84070",
+ *      "ut 84070-1234");
+ *   3. any five digits, a hyphen, four digits ("84070-1234").
+ * A bare five-digit run on its own (a house or unit number: "14820 S 2700 W") is not one. This reads only what fills bring in:
+ * checkWords' rule for typed words (every five-digit run) is unchanged. "Either case" is spelled out letter by letter as
+ * ASCII classes ([Uu][Tt]), never a regex case-blind flag: Python's re.IGNORECASE also matches the long s and the dotless i to
+ * ASCII letters and JavaScript's /i does not, so the two ports would disagree on those.
+ */
+export function zipAfterFills(text, values, words) {
+    const edge = (core) => new RegExp(`(?<![0-9A-Za-z])(?:${core})(?![0-9A-Za-z])`);
+    const zipFill = words.fills.find((f) => f.key === "zip");
+    const own = zipFill ? fillValue(values, zipFill, words) : null;
+    if (own !== null && /^[0-9]{5}$/.test(own) && edge(own).test(text))
+        return true;
+    if (edge(`(?:${STATE_EITHER_CASE}) [0-9]{5}(?:-[0-9]{4})?`).test(text))
+        return true;
+    return edge("[0-9]{5}-[0-9]{4}").test(text);
 }
 /**
  * Checks an agent's words for a slot. The legal words (RO-5, RE-37) are checked as the note is, except: cleared words are
@@ -63,7 +105,7 @@ export function checkWordsWith(entry, field, text, tokens, fonts) {
     if (clean === "") {
         if (legal)
             return { ok: true, text: clean, problems: [] };
-        return { ok: false, text: clean, problems: [{ code: "empty", detail: "", message: `Write ${FIELD_NAME[field]}, or use the suggested words.` }] };
+        return { ok: false, text: clean, problems: [{ code: "empty", detail: "", message: `Write ${fieldName(field)}, or use the suggested words.` }] };
     }
     const problems = [];
     // A headline is one line as typed (KA 14:45Z, §4.3): a typed line break is refused there. In a note it is a space.
@@ -72,7 +114,7 @@ export function checkWordsWith(entry, field, text, tokens, fonts) {
     }
     const n = countChars(clean);
     if (n > maxChars) {
-        problems.push({ code: "too_long", detail: `${n}/${maxChars}`, message: `That's ${n} characters; ${FIELD_NAME[field]} can have ${maxChars}.` });
+        problems.push({ code: "too_long", detail: `${n}/${maxChars}`, message: `That's ${n} characters; ${fieldName(field)} can have ${maxChars}.` });
     }
     const fillList = fillsFor(field, tokens.words);
     const fills = fillList.map((f) => f.token);
@@ -94,8 +136,9 @@ export function checkWordsWith(entry, field, text, tokens, fonts) {
     }
     const advances = fonts.fonts[layer.font].advances;
     const seenChars = new Set();
+    // A character prints as typed, or (schema 2, case "upper") as its capital: both must be in the font.
     for (const ch of clean) {
-        if (advances[String(ch.codePointAt(0))] !== undefined || seenChars.has(ch))
+        if ((advances[String(ch.codePointAt(0))] !== undefined && advances[String(caseWith(ch, layer, tokens.type.upperMap).codePointAt(0))] !== undefined) || seenChars.has(ch))
             continue;
         seenChars.add(ch);
         problems.push({ code: "cannot_print", detail: ch, message: `The ${ch} can't be printed; please remove it.` });
@@ -120,7 +163,7 @@ export function checkWordsWith(entry, field, text, tokens, fonts) {
     // Read from the slot's own rect and the tokens' line, so it is data, never per design. A words check like the length check:
     // it refuses at save and nothing holds a send (printedWords prints the default for refused words).
     const rule = tokens.zipRule;
-    if (rule && entry.back.layers.includes(layer) && layer.rect.y + layer.rect.h > rule.belowY) {
+    if (rule && lowSlot(entry, layer, tokens)) {
         const seen = new Set();
         const refuse = (detail) => {
             if (seen.has(detail))
@@ -574,11 +617,13 @@ function applyFills(clean, missing, present, pairs) {
  *      a value with a code point the font lacks ("cannot_print"), or with a word wider than the slot at minPt
  *      ("too_wide"), is dropped as if missing, and the fill rule re-reads the sentence without it.
  *   3. Words empty after the fills (a field that is only a token, rule 4), that hold lender words after the fills (HA-3772),
- *      or that fit at no size, print the entry's default for the mailing's kind with every fill missing. The validator
- *      proves that is not empty and fits.
+ *      that carry a ZIP a fill brought into a low slot (AUDIT 160 HA-4154, zipAfterFills: why "refused"), or that fit at no
+ *      size, print the entry's default for the mailing's kind with every fill missing. The validator proves that is not
+ *      empty and fits.
  * The legal words (RO-5, RE-37) differ in three ways: cleared words print nothing (text "", pt null, no lines); there is
  * no lender-words check; and their default is tokens.words.legalDefault, filled by steps 2-3 with the same values (the
- * agent's name and licence stay), or with every fill missing if that does not fit (the validator proves this one fits).
+ * agent's name and licence stay), or with every fill missing if that does not fit or carries a ZIP a fill brought into the
+ * low slot (the validator proves this one fits).
  * Nothing here holds a card: there is always something to print.
  */
 export function printedWordsWith(entry, kind, field, text, values, tokens, fonts) {
@@ -588,6 +633,7 @@ export function printedWordsWith(entry, kind, field, text, values, tokens, fonts
     const legal = field === "legal";
     const fills = fillsFor(field, tokens.words);
     const face = fonts.fonts[layer.font];
+    const upperMap = tokens.type.upperMap;
     /** Step 2 for the sanitised words: the values that can print, and the fills dropped because they can't. */
     const usableFor = (clean) => {
         const usable = {};
@@ -598,9 +644,9 @@ export function printedWordsWith(entry, kind, field, text, values, tokens, fonts
             const v = fillValue(values, f, tokens.words);
             if (v === null)
                 continue;
-            if (unitsOf(face.advances, v) === null)
+            if (unitsOf(face.advances, v) === null || unitsOf(face.advances, caseWith(v, layer, upperMap)) === null)
                 dropped.push({ key: f.key, reason: "cannot_print" });
-            else if (v.split(" ").some((w) => unitsOf(face.advances, w) * layer.minPt > layer.rect.w * face.unitsPerEm))
+            else if (v.split(" ").some((w) => wordWiderWith(layer, w, layer.minPt, fonts, upperMap) === true))
                 dropped.push({ key: f.key, reason: "too_wide" });
             else
                 usable[f.key] = v;
@@ -609,20 +655,24 @@ export function printedWordsWith(entry, kind, field, text, values, tokens, fonts
     };
     const floor = (words, why, dropped) => {
         const t = fillWordsWith(words, {}, tokens.words, fills);
-        const f = fitTextWith(layer, t, fonts);
+        const f = fitTextWith(layer, t, fonts, upperMap);
         // loadCatalogue's validator makes this impossible for a catalogue entry; an entry edited by a caller can reach it.
         if (t === "" || !f.fits)
             throw new Error(`${entry.id}@${entry.version} default ${field} is empty or does not fit with every fill missing: not a valid catalogue entry`);
         return { text: t, pt: f.pt, lines: f.lines, words: "default_used", why, dropped };
     };
+    // AUDIT 160 HA-4154: in a low slot, the words as they print (fills put in) carry no ZIP a fill brought in (zipAfterFills).
+    const low = lowSlot(entry, layer, tokens);
+    // HA-4165: the words exactly as they print, after the fills and the layer's case transform.
+    const zipped = (t) => low && zipAfterFills(caseWith(t, layer, upperMap), values, tokens.words);
     const fallback = (why, droppedSoFar) => {
         if (!legal)
             return floor(entry.defaults[kind][field], why, droppedSoFar);
         const words = tokens.words.legalDefault;
         const { usable, dropped } = usableFor(sanitizeWith(words, tokens.words));
         const t = fillWordsWith(words, usable, tokens.words, fills);
-        const f = fitTextWith(layer, t, fonts);
-        if (t !== "" && f.fits)
+        const f = fitTextWith(layer, t, fonts, upperMap);
+        if (t !== "" && f.fits && !zipped(t))
             return { text: t, pt: f.pt, lines: f.lines, words: "default_used", why, dropped };
         return floor(words, why, dropped);
     };
@@ -637,7 +687,9 @@ export function printedWordsWith(entry, kind, field, text, values, tokens, fonts
         return fallback("empty", dropped);
     if (!legal && hasLenderWords(filled, tokens.words))
         return fallback("lender_words", dropped);
-    const fit = fitTextWith(layer, filled, fonts);
+    if (zipped(filled))
+        return fallback("refused", dropped);
+    const fit = fitTextWith(layer, filled, fonts, upperMap);
     if (!fit.fits)
         return fallback("does_not_fit", dropped);
     return { text: filled, pt: fit.pt, lines: fit.lines, words: "as_sent", why: null, dropped };

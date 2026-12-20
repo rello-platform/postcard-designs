@@ -1,14 +1,14 @@
 // Spec test (1): the schema refuses an entry missing a text slot's maxChars, a QR rect, or defaults.
 import { describe, expect, it } from "vitest";
 import { validateEntry } from "../src/index.js";
-import { codes, disk, entryFromDisk, layerOf, tokensOf } from "./helpers.js";
+import { codes, disk, entryFromDisk, fontsOf, layerOf, tokensOf } from "./helpers.js";
 
 const { tokens, fonts } = disk();
 const schemaProblems = (e: unknown) => validateEntry(e, tokens, fonts).filter((p) => p.code === "schema");
 
 describe("(1) schema", () => {
   it("every published entry passes the whole validator", () => {
-    for (const e of disk().designs) expect(validateEntry(e, tokensOf(e), fonts), `${e.id}@${e.version}`).toEqual([]); // each against ITS OWN tokens
+    for (const e of disk().designs) expect(validateEntry(e, tokensOf(e), fontsOf(e)), `${e.id}@${e.version}`).toEqual([]); // each against ITS OWN tokens and fonts
   });
 
   it("refuses a headline with no maxChars", () => {

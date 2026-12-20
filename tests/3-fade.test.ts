@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { validateEntry } from "../src/index.js";
 import type { Layer, Rect } from "../src/types.js";
-import { codes, disk, entryFromDisk } from "./helpers.js";
+import { codes, disk, entryFromDisk, schema1 } from "./helpers.js";
 
 const { tokens, fonts } = disk();
 const intersects = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -13,7 +13,8 @@ const isWords = (l: Layer) => l.type === "text" || l.type === "sender";
 describe("(3) words over a photo sit over a fade", () => {
   it("in every published entry, each text or sender layer over a photo has a covering fade between them (read directly)", () => {
     let checked = 0;
-    for (const e of disk().designs) {
+    // Entry schema 1 (A-D); schema 2's rule (a fade or a covering fill) is read directly in tests/15.
+    for (const e of schema1(disk().designs)) {
       const layers = e.front.layers;
       layers.forEach((l, i) => {
         if (!isWords(l)) return;

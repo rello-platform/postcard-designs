@@ -10,8 +10,8 @@ import type { PublishedLock } from "../src/types.js";
 import { codes, disk, entryFromDisk, readJson, ROOT } from "./helpers.js";
 
 const filesOf = () => {
-  const { tokenSets, fonts } = disk();
-  return { tokens: [tokenSets[1]!, tokenSets[2]!], fonts };
+  const { tokenSets, fontSets } = disk();
+  return { tokens: [tokenSets[1]!, tokenSets[2]!, tokenSets[3]!], fonts: [fontSets[1]!, fontSets[2]!] };
 };
 
 describe("(2) published.lock.json", () => {
@@ -76,51 +76,66 @@ describe("(2) published.lock.json", () => {
   });
 
   it("H-2665: the lock pins every tokens file and fonts.v1.json by the sha256 of their canonical JSON (as entries are)", () => {
-    const { tokenSets, fonts, lock } = disk();
+    const { tokenSets, fontSets, lock } = disk();
     expect(lock.files).toEqual({
-      "catalogue/fonts.v1.json": sha256Hex(canonicalJson(fonts)),
+      "catalogue/fonts.v1.json": sha256Hex(canonicalJson(fontSets[1])),
+      "catalogue/fonts.v2.json": sha256Hex(canonicalJson(fontSets[2])),
       "catalogue/tokens.v1.json": sha256Hex(canonicalJson(tokenSets[1])),
       "catalogue/tokens.v2.json": sha256Hex(canonicalJson(tokenSets[2])),
+      "catalogue/tokens.v3.json": sha256Hex(canonicalJson(tokenSets[3])),
     });
   });
 
   it("H-2665: a changed token is refused, under unchanged entry hashes", () => {
-    const { designs, lock, tokens, tokenSets, fonts } = disk();
+    const { designs, lock, tokens, tokenSets } = disk();
     tokens.qr.quietZoneModules = 3;
-    const p = lockProblems(designs, lock, { tokens: [tokens, tokenSets[2]!], fonts });
+    const p = lockProblems(designs, lock, { tokens: [tokens, tokenSets[2]!, tokenSets[3]!], fonts: filesOf().fonts });
     expect(codes(p)).toEqual(["lock_file_mismatch"]);
     expect(p[0]!.where).toBe("catalogue/tokens.v1.json");
   });
 
   it("H-2665: a changed font metric is refused", () => {
-    const { designs, lock, fonts } = disk();
+    const { designs, lock, fonts, fontSets } = disk();
     fonts.fonts.text.advances["87"] = fonts.fonts.text.advances["87"]! + 1;
-    const p = lockProblems(designs, lock, { tokens: filesOf().tokens, fonts });
+    const p = lockProblems(designs, lock, { tokens: filesOf().tokens, fonts: [fonts, fontSets[2]!] });
     expect(codes(p)).toEqual(["lock_file_mismatch"]);
     expect(p[0]!.where).toBe("catalogue/fonts.v1.json");
+    // fonts v2 is pinned the same way (one changed advance in one of its new faces)
+    const v2 = disk().fontSets[2]!;
+    v2.fonts.jost!.advances["87"] = v2.fonts.jost!.advances["87"]! + 1;
+    const p2 = lockProblems(designs, lock, { tokens: filesOf().tokens, fonts: [disk().fontSets[1]!, v2] });
+    expect(codes(p2)).toEqual(["lock_file_mismatch"]);
+    expect(p2[0]!.where).toBe("catalogue/fonts.v2.json");
   });
 
   it("H-2665: a tokens or fonts file with no lock line, or a line with no file, is refused", () => {
     const { designs, lock, tokens, fonts } = disk();
-    const noTokens = { ...lock, files: { "catalogue/fonts.v1.json": lock.files["catalogue/fonts.v1.json"]! } };
-    expect(codes(lockProblems(designs, noTokens, filesOf()))).toEqual(["lock_file_unpublished", "lock_file_unpublished"]);
+    const noTokens = { ...lock, files: { "catalogue/fonts.v1.json": lock.files["catalogue/fonts.v1.json"]!, "catalogue/fonts.v2.json": lock.files["catalogue/fonts.v2.json"]! } };
+    expect(codes(lockProblems(designs, noTokens, filesOf()))).toEqual(["lock_file_unpublished", "lock_file_unpublished", "lock_file_unpublished"]);
     const noV2 = { ...lock, files: { ...lock.files } };
     delete noV2.files["catalogue/tokens.v2.json"];
     expect(codes(lockProblems(designs, noV2, filesOf()))).toEqual(["lock_file_unpublished"]);
-    const v3 = { ...tokens, cardTokens: 3 };
-    expect(codes(lockProblems(designs, lock, { tokens: [filesOf().tokens[0]!, v3], fonts }))).toEqual(["lock_file_missing", "lock_file_unpublished"]);
-    // the v1-only call the package's first release made still works on its own lock
-    expect(codes(lockProblems(designs, lock, { tokens, fonts }))).toEqual(["lock_file_missing"]);
+    const noFontsV2 = { ...lock, files: { ...lock.files } };
+    delete noFontsV2.files["catalogue/fonts.v2.json"];
+    expect(codes(lockProblems(designs, noFontsV2, filesOf()))).toEqual(["lock_file_unpublished"]);
+    const v4 = { ...tokens, cardTokens: 4 };
+    expect(codes(lockProblems(designs, lock, { tokens: [...filesOf().tokens, v4], fonts: filesOf().fonts }))).toEqual(["lock_file_unpublished"]);
+    // a call that leaves files out is refused for each published line it no longer names
+    expect(codes(lockProblems(designs, lock, { tokens, fonts }))).toEqual(["lock_file_missing", "lock_file_missing", "lock_file_missing"]);
   });
 
   it("H-2665: every entry names its cardTokens version, the one the lock pins; tokens name the fonts version they draw with", () => {
-    const { designs, tokenSets, fonts, lock } = disk();
+    const { designs, tokenSets, fontSets, lock } = disk();
     for (const d of designs) {
       expect(tokenSets[d.cardTokens]?.cardTokens, `${d.id}@${d.version}`).toBe(d.cardTokens);
       expect(lock.files[`catalogue/tokens.v${d.cardTokens}.json`], `${d.id}@${d.version}`).toMatch(/^[0-9a-f]{64}$/);
     }
-    for (const t of Object.values(tokenSets)) expect(t.fontsVersion).toBe(fonts.fontsVersion);
-    expect(lock.files[`catalogue/fonts.v${fonts.fontsVersion}.json`]).toMatch(/^[0-9a-f]{64}$/);
+    // tokens v1/v2 draw with fonts v1 (published; never changed), tokens v3 with fonts v2 (KA 1494 ruling 1)
+    expect(Object.values(tokenSets).map((t) => [t.cardTokens, t.fontsVersion])).toEqual([[1, 1], [2, 1], [3, 2]]);
+    for (const t of Object.values(tokenSets)) {
+      expect(fontSets[t.fontsVersion]?.fontsVersion).toBe(t.fontsVersion);
+      expect(lock.files[`catalogue/fonts.v${t.fontsVersion}.json`]).toMatch(/^[0-9a-f]{64}$/);
+    }
   });
 
   it("H-2665: an entry naming a cardTokens version the tokens it is checked with do not hold is refused", () => {

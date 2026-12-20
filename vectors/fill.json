@@ -2263,6 +2263,4326 @@
       "values": {
         "brokerage": "West Co."
       }
+    },
+    {
+      "field": "headline",
+      "name": "v3 E default farm headline: all present",
+      "out": "Your home has its own page.",
+      "text": "Your home has its own page.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 E default farm headline: first name missing",
+      "out": "Your home has its own page.",
+      "text": "Your home has its own page.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 E default farm headline: street missing",
+      "out": "Your home has its own page.",
+      "text": "Your home has its own page.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 E default farm headline: zip missing",
+      "out": "Your home has its own page.",
+      "text": "Your home has its own page.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 E default farm headline: all missing",
+      "out": "Your home has its own page.",
+      "text": "Your home has its own page.",
+      "values": {}
+    },
+    {
+      "field": "headline",
+      "name": "v3 E default sphere headline: all present",
+      "out": "See your home’s own page.",
+      "text": "See your home’s own page.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 E default sphere headline: first name missing",
+      "out": "See your home’s own page.",
+      "text": "See your home’s own page.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 E default sphere headline: street missing",
+      "out": "See your home’s own page.",
+      "text": "See your home’s own page.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 E default sphere headline: zip missing",
+      "out": "See your home’s own page.",
+      "text": "See your home’s own page.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 E default sphere headline: all missing",
+      "out": "See your home’s own page.",
+      "text": "See your home’s own page.",
+      "values": {}
+    },
+    {
+      "field": "note",
+      "name": "v3 E default farm note: all present",
+      "out": "Hi Testfirst, your 1482 E Sample Ridge Dr home now has its own free page. It shows what’s on public record for it and more, and it stays up to date. Scan the code below to take a look.",
+      "text": "Hi {first name}, your {street} home now has its own free page. It shows what’s on public record for it and more, and it stays up to date. Scan the code below to take a look.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 E default farm note: first name missing",
+      "out": "Hi, your 1482 E Sample Ridge Dr home now has its own free page. It shows what’s on public record for it and more, and it stays up to date. Scan the code below to take a look.",
+      "text": "Hi {first name}, your {street} home now has its own free page. It shows what’s on public record for it and more, and it stays up to date. Scan the code below to take a look.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 E default farm note: street missing",
+      "out": "Hi Testfirst, your home now has its own free page. It shows what’s on public record for it and more, and it stays up to date. Scan the code below to take a look.",
+      "text": "Hi {first name}, your {street} home now has its own free page. It shows what’s on public record for it and more, and it stays up to date. Scan the code below to take a look.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 E default farm note: zip missing",
+      "out": "Hi Testfirst, your 1482 E Sample Ridge Dr home now has its own free page. It shows what’s on public record for it and more, and it stays up to date. Scan the code below to take a look.",
+      "text": "Hi {first name}, your {street} home now has its own free page. It shows what’s on public record for it and more, and it stays up to date. Scan the code below to take a look.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 E default farm note: all missing",
+      "out": "Hi, your home now has its own free page. It shows what’s on public record for it and more, and it stays up to date. Scan the code below to take a look.",
+      "text": "Hi {first name}, your {street} home now has its own free page. It shows what’s on public record for it and more, and it stays up to date. Scan the code below to take a look.",
+      "values": {}
+    },
+    {
+      "field": "note",
+      "name": "v3 E default sphere note: all present",
+      "out": "I set up a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Scan the code below to take a look.",
+      "text": "I set up a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Scan the code below to take a look.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 E default sphere note: first name missing",
+      "out": "I set up a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Scan the code below to take a look.",
+      "text": "I set up a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Scan the code below to take a look.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 E default sphere note: street missing",
+      "out": "I set up a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Scan the code below to take a look.",
+      "text": "I set up a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Scan the code below to take a look.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 E default sphere note: zip missing",
+      "out": "I set up a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Scan the code below to take a look.",
+      "text": "I set up a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Scan the code below to take a look.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 E default sphere note: all missing",
+      "out": "I set up a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Scan the code below to take a look.",
+      "text": "I set up a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Scan the code below to take a look.",
+      "values": {}
+    },
+    {
+      "field": "support",
+      "name": "v3 E default farm and sphere support: all present",
+      "out": "Its public record and more, all on one free page you can open any time.",
+      "text": "Its public record and more, all on one free page you can open any time.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 E default farm and sphere support: first name missing",
+      "out": "Its public record and more, all on one free page you can open any time.",
+      "text": "Its public record and more, all on one free page you can open any time.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 E default farm and sphere support: street missing",
+      "out": "Its public record and more, all on one free page you can open any time.",
+      "text": "Its public record and more, all on one free page you can open any time.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 E default farm and sphere support: zip missing",
+      "out": "Its public record and more, all on one free page you can open any time.",
+      "text": "Its public record and more, all on one free page you can open any time.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 E default farm and sphere support: all missing",
+      "out": "Its public record and more, all on one free page you can open any time.",
+      "text": "Its public record and more, all on one free page you can open any time.",
+      "values": {}
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 E default farm and sphere ctaLead: all present",
+      "out": "Scan to open",
+      "text": "Scan to open",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 E default farm and sphere ctaLead: first name missing",
+      "out": "Scan to open",
+      "text": "Scan to open",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 E default farm and sphere ctaLead: street missing",
+      "out": "Scan to open",
+      "text": "Scan to open",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 E default farm and sphere ctaLead: zip missing",
+      "out": "Scan to open",
+      "text": "Scan to open",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 E default farm and sphere ctaLead: all missing",
+      "out": "Scan to open",
+      "text": "Scan to open",
+      "values": {}
+    },
+    {
+      "field": "cta",
+      "name": "v3 E default farm and sphere cta: all present",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "cta",
+      "name": "v3 E default farm and sphere cta: first name missing",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "cta",
+      "name": "v3 E default farm and sphere cta: street missing",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "cta",
+      "name": "v3 E default farm and sphere cta: zip missing",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "cta",
+      "name": "v3 E default farm and sphere cta: all missing",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {}
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 E default farm and sphere agentTitle: all present",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 E default farm and sphere agentTitle: first name missing",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 E default farm and sphere agentTitle: street missing",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 E default farm and sphere agentTitle: zip missing",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 E default farm and sphere agentTitle: all missing",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {}
+    },
+    {
+      "field": "callMe",
+      "name": "v3 E default farm and sphere callMe: all present",
+      "out": "Call or text me any time.",
+      "text": "Call or text me any time.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "callMe",
+      "name": "v3 E default farm and sphere callMe: first name missing",
+      "out": "Call or text me any time.",
+      "text": "Call or text me any time.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "callMe",
+      "name": "v3 E default farm and sphere callMe: street missing",
+      "out": "Call or text me any time.",
+      "text": "Call or text me any time.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "callMe",
+      "name": "v3 E default farm and sphere callMe: zip missing",
+      "out": "Call or text me any time.",
+      "text": "Call or text me any time.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "callMe",
+      "name": "v3 E default farm and sphere callMe: all missing",
+      "out": "Call or text me any time.",
+      "text": "Call or text me any time.",
+      "values": {}
+    },
+    {
+      "field": "noteKicker",
+      "name": "v3 E default farm and sphere noteKicker: all present",
+      "out": "A note for you",
+      "text": "A note for you",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "noteKicker",
+      "name": "v3 E default farm and sphere noteKicker: first name missing",
+      "out": "A note for you",
+      "text": "A note for you",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "noteKicker",
+      "name": "v3 E default farm and sphere noteKicker: street missing",
+      "out": "A note for you",
+      "text": "A note for you",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "noteKicker",
+      "name": "v3 E default farm and sphere noteKicker: zip missing",
+      "out": "A note for you",
+      "text": "A note for you",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "noteKicker",
+      "name": "v3 E default farm and sphere noteKicker: all missing",
+      "out": "A note for you",
+      "text": "A note for you",
+      "values": {}
+    },
+    {
+      "field": "point1",
+      "name": "v3 E default farm and sphere point1: all present",
+      "out": "Free to open",
+      "text": "Free to open",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point1",
+      "name": "v3 E default farm and sphere point1: first name missing",
+      "out": "Free to open",
+      "text": "Free to open",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point1",
+      "name": "v3 E default farm and sphere point1: street missing",
+      "out": "Free to open",
+      "text": "Free to open",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point1",
+      "name": "v3 E default farm and sphere point1: zip missing",
+      "out": "Free to open",
+      "text": "Free to open",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "point1",
+      "name": "v3 E default farm and sphere point1: all missing",
+      "out": "Free to open",
+      "text": "Free to open",
+      "values": {}
+    },
+    {
+      "field": "point2",
+      "name": "v3 E default farm and sphere point2: all present",
+      "out": "Public record",
+      "text": "Public record",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point2",
+      "name": "v3 E default farm and sphere point2: first name missing",
+      "out": "Public record",
+      "text": "Public record",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point2",
+      "name": "v3 E default farm and sphere point2: street missing",
+      "out": "Public record",
+      "text": "Public record",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point2",
+      "name": "v3 E default farm and sphere point2: zip missing",
+      "out": "Public record",
+      "text": "Public record",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "point2",
+      "name": "v3 E default farm and sphere point2: all missing",
+      "out": "Public record",
+      "text": "Public record",
+      "values": {}
+    },
+    {
+      "field": "point3",
+      "name": "v3 E default farm and sphere point3: all present",
+      "out": "Kept up to date",
+      "text": "Kept up to date",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point3",
+      "name": "v3 E default farm and sphere point3: first name missing",
+      "out": "Kept up to date",
+      "text": "Kept up to date",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point3",
+      "name": "v3 E default farm and sphere point3: street missing",
+      "out": "Kept up to date",
+      "text": "Kept up to date",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point3",
+      "name": "v3 E default farm and sphere point3: zip missing",
+      "out": "Kept up to date",
+      "text": "Kept up to date",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "point3",
+      "name": "v3 E default farm and sphere point3: all missing",
+      "out": "Kept up to date",
+      "text": "Kept up to date",
+      "values": {}
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 E default farm and sphere backCtaLead: all present",
+      "out": "Scan to open",
+      "text": "Scan to open",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 E default farm and sphere backCtaLead: first name missing",
+      "out": "Scan to open",
+      "text": "Scan to open",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 E default farm and sphere backCtaLead: street missing",
+      "out": "Scan to open",
+      "text": "Scan to open",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 E default farm and sphere backCtaLead: zip missing",
+      "out": "Scan to open",
+      "text": "Scan to open",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 E default farm and sphere backCtaLead: all missing",
+      "out": "Scan to open",
+      "text": "Scan to open",
+      "values": {}
+    },
+    {
+      "field": "backCta",
+      "name": "v3 E default farm and sphere backCta: all present",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 E default farm and sphere backCta: first name missing",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 E default farm and sphere backCta: street missing",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 E default farm and sphere backCta: zip missing",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 E default farm and sphere backCta: all missing",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {}
+    },
+    {
+      "field": "headline",
+      "name": "v3 F default farm and sphere headline: all present",
+      "out": "at a glance",
+      "text": "at a glance",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 F default farm and sphere headline: first name missing",
+      "out": "at a glance",
+      "text": "at a glance",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 F default farm and sphere headline: street missing",
+      "out": "at a glance",
+      "text": "at a glance",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 F default farm and sphere headline: zip missing",
+      "out": "at a glance",
+      "text": "at a glance",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 F default farm and sphere headline: all missing",
+      "out": "at a glance",
+      "text": "at a glance",
+      "values": {}
+    },
+    {
+      "field": "note",
+      "name": "v3 F default farm note: all present",
+      "out": "Hi Testfirst, I put together a free page just for your 1482 E Sample Ridge Dr home. It shows what’s on public record for it and more, and it stays up to date. Have a look whenever you like.",
+      "text": "Hi {first name}, I put together a free page just for your {street} home. It shows what’s on public record for it and more, and it stays up to date. Have a look whenever you like.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 F default farm note: first name missing",
+      "out": "Hi, I put together a free page just for your 1482 E Sample Ridge Dr home. It shows what’s on public record for it and more, and it stays up to date. Have a look whenever you like.",
+      "text": "Hi {first name}, I put together a free page just for your {street} home. It shows what’s on public record for it and more, and it stays up to date. Have a look whenever you like.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 F default farm note: street missing",
+      "out": "Hi Testfirst, I put together a free page just for your home. It shows what’s on public record for it and more, and it stays up to date. Have a look whenever you like.",
+      "text": "Hi {first name}, I put together a free page just for your {street} home. It shows what’s on public record for it and more, and it stays up to date. Have a look whenever you like.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 F default farm note: zip missing",
+      "out": "Hi Testfirst, I put together a free page just for your 1482 E Sample Ridge Dr home. It shows what’s on public record for it and more, and it stays up to date. Have a look whenever you like.",
+      "text": "Hi {first name}, I put together a free page just for your {street} home. It shows what’s on public record for it and more, and it stays up to date. Have a look whenever you like.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 F default farm note: all missing",
+      "out": "Hi, I put together a free page just for your home. It shows what’s on public record for it and more, and it stays up to date. Have a look whenever you like.",
+      "text": "Hi {first name}, I put together a free page just for your {street} home. It shows what’s on public record for it and more, and it stays up to date. Have a look whenever you like.",
+      "values": {}
+    },
+    {
+      "field": "note",
+      "name": "v3 F default sphere note: all present",
+      "out": "I put together a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Have a look whenever you like.",
+      "text": "I put together a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Have a look whenever you like.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 F default sphere note: first name missing",
+      "out": "I put together a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Have a look whenever you like.",
+      "text": "I put together a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Have a look whenever you like.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 F default sphere note: street missing",
+      "out": "I put together a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Have a look whenever you like.",
+      "text": "I put together a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Have a look whenever you like.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 F default sphere note: zip missing",
+      "out": "I put together a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Have a look whenever you like.",
+      "text": "I put together a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Have a look whenever you like.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 F default sphere note: all missing",
+      "out": "I put together a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Have a look whenever you like.",
+      "text": "I put together a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Have a look whenever you like.",
+      "values": {}
+    },
+    {
+      "field": "kicker",
+      "name": "v3 F default farm and sphere kicker: all present",
+      "out": "Your home,",
+      "text": "Your home,",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "kicker",
+      "name": "v3 F default farm and sphere kicker: first name missing",
+      "out": "Your home,",
+      "text": "Your home,",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "kicker",
+      "name": "v3 F default farm and sphere kicker: street missing",
+      "out": "Your home,",
+      "text": "Your home,",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "kicker",
+      "name": "v3 F default farm and sphere kicker: zip missing",
+      "out": "Your home,",
+      "text": "Your home,",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "kicker",
+      "name": "v3 F default farm and sphere kicker: all missing",
+      "out": "Your home,",
+      "text": "Your home,",
+      "values": {}
+    },
+    {
+      "field": "support",
+      "name": "v3 F default farm support: all present",
+      "out": "Your 1482 E Sample Ridge Dr home has its own free page, with its public record and more.",
+      "text": "Your {street} home has its own free page, with its public record and more.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 F default farm support: first name missing",
+      "out": "Your 1482 E Sample Ridge Dr home has its own free page, with its public record and more.",
+      "text": "Your {street} home has its own free page, with its public record and more.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 F default farm support: street missing",
+      "out": "Your home has its own free page, with its public record and more.",
+      "text": "Your {street} home has its own free page, with its public record and more.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 F default farm support: zip missing",
+      "out": "Your 1482 E Sample Ridge Dr home has its own free page, with its public record and more.",
+      "text": "Your {street} home has its own free page, with its public record and more.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 F default farm support: all missing",
+      "out": "Your home has its own free page, with its public record and more.",
+      "text": "Your {street} home has its own free page, with its public record and more.",
+      "values": {}
+    },
+    {
+      "field": "support",
+      "name": "v3 F default sphere support: all present",
+      "out": "I made your home its own free page, with its public record and more.",
+      "text": "I made your home its own free page, with its public record and more.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 F default sphere support: first name missing",
+      "out": "I made your home its own free page, with its public record and more.",
+      "text": "I made your home its own free page, with its public record and more.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 F default sphere support: street missing",
+      "out": "I made your home its own free page, with its public record and more.",
+      "text": "I made your home its own free page, with its public record and more.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 F default sphere support: zip missing",
+      "out": "I made your home its own free page, with its public record and more.",
+      "text": "I made your home its own free page, with its public record and more.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 F default sphere support: all missing",
+      "out": "I made your home its own free page, with its public record and more.",
+      "text": "I made your home its own free page, with its public record and more.",
+      "values": {}
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 F default farm and sphere ctaLead: all present",
+      "out": "Scan for",
+      "text": "Scan for",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 F default farm and sphere ctaLead: first name missing",
+      "out": "Scan for",
+      "text": "Scan for",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 F default farm and sphere ctaLead: street missing",
+      "out": "Scan for",
+      "text": "Scan for",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 F default farm and sphere ctaLead: zip missing",
+      "out": "Scan for",
+      "text": "Scan for",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 F default farm and sphere ctaLead: all missing",
+      "out": "Scan for",
+      "text": "Scan for",
+      "values": {}
+    },
+    {
+      "field": "cta",
+      "name": "v3 F default farm and sphere cta: all present",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "cta",
+      "name": "v3 F default farm and sphere cta: first name missing",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "cta",
+      "name": "v3 F default farm and sphere cta: street missing",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "cta",
+      "name": "v3 F default farm and sphere cta: zip missing",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "cta",
+      "name": "v3 F default farm and sphere cta: all missing",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {}
+    },
+    {
+      "field": "noteKicker",
+      "name": "v3 F default farm and sphere noteKicker: all present",
+      "out": "A note for you",
+      "text": "A note for you",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "noteKicker",
+      "name": "v3 F default farm and sphere noteKicker: first name missing",
+      "out": "A note for you",
+      "text": "A note for you",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "noteKicker",
+      "name": "v3 F default farm and sphere noteKicker: street missing",
+      "out": "A note for you",
+      "text": "A note for you",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "noteKicker",
+      "name": "v3 F default farm and sphere noteKicker: zip missing",
+      "out": "A note for you",
+      "text": "A note for you",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "noteKicker",
+      "name": "v3 F default farm and sphere noteKicker: all missing",
+      "out": "A note for you",
+      "text": "A note for you",
+      "values": {}
+    },
+    {
+      "field": "pointsTitle",
+      "name": "v3 F default farm and sphere pointsTitle: all present",
+      "out": "On your page",
+      "text": "On your page",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "pointsTitle",
+      "name": "v3 F default farm and sphere pointsTitle: first name missing",
+      "out": "On your page",
+      "text": "On your page",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "pointsTitle",
+      "name": "v3 F default farm and sphere pointsTitle: street missing",
+      "out": "On your page",
+      "text": "On your page",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "pointsTitle",
+      "name": "v3 F default farm and sphere pointsTitle: zip missing",
+      "out": "On your page",
+      "text": "On your page",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "pointsTitle",
+      "name": "v3 F default farm and sphere pointsTitle: all missing",
+      "out": "On your page",
+      "text": "On your page",
+      "values": {}
+    },
+    {
+      "field": "point1",
+      "name": "v3 F default farm and sphere point1: all present",
+      "out": "What’s on public record",
+      "text": "What’s on public record",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point1",
+      "name": "v3 F default farm and sphere point1: first name missing",
+      "out": "What’s on public record",
+      "text": "What’s on public record",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point1",
+      "name": "v3 F default farm and sphere point1: street missing",
+      "out": "What’s on public record",
+      "text": "What’s on public record",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point1",
+      "name": "v3 F default farm and sphere point1: zip missing",
+      "out": "What’s on public record",
+      "text": "What’s on public record",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "point1",
+      "name": "v3 F default farm and sphere point1: all missing",
+      "out": "What’s on public record",
+      "text": "What’s on public record",
+      "values": {}
+    },
+    {
+      "field": "point2",
+      "name": "v3 F default farm and sphere point2: all present",
+      "out": "Your home’s own details",
+      "text": "Your home’s own details",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point2",
+      "name": "v3 F default farm and sphere point2: first name missing",
+      "out": "Your home’s own details",
+      "text": "Your home’s own details",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point2",
+      "name": "v3 F default farm and sphere point2: street missing",
+      "out": "Your home’s own details",
+      "text": "Your home’s own details",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point2",
+      "name": "v3 F default farm and sphere point2: zip missing",
+      "out": "Your home’s own details",
+      "text": "Your home’s own details",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "point2",
+      "name": "v3 F default farm and sphere point2: all missing",
+      "out": "Your home’s own details",
+      "text": "Your home’s own details",
+      "values": {}
+    },
+    {
+      "field": "point3",
+      "name": "v3 F default farm and sphere point3: all present",
+      "out": "Free to open, any time",
+      "text": "Free to open, any time",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point3",
+      "name": "v3 F default farm and sphere point3: first name missing",
+      "out": "Free to open, any time",
+      "text": "Free to open, any time",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point3",
+      "name": "v3 F default farm and sphere point3: street missing",
+      "out": "Free to open, any time",
+      "text": "Free to open, any time",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point3",
+      "name": "v3 F default farm and sphere point3: zip missing",
+      "out": "Free to open, any time",
+      "text": "Free to open, any time",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "point3",
+      "name": "v3 F default farm and sphere point3: all missing",
+      "out": "Free to open, any time",
+      "text": "Free to open, any time",
+      "values": {}
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 F default farm and sphere agentTitle: all present",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 F default farm and sphere agentTitle: first name missing",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 F default farm and sphere agentTitle: street missing",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 F default farm and sphere agentTitle: zip missing",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 F default farm and sphere agentTitle: all missing",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {}
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 F default farm and sphere backCtaLead: all present",
+      "out": "Scan for",
+      "text": "Scan for",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 F default farm and sphere backCtaLead: first name missing",
+      "out": "Scan for",
+      "text": "Scan for",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 F default farm and sphere backCtaLead: street missing",
+      "out": "Scan for",
+      "text": "Scan for",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 F default farm and sphere backCtaLead: zip missing",
+      "out": "Scan for",
+      "text": "Scan for",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 F default farm and sphere backCtaLead: all missing",
+      "out": "Scan for",
+      "text": "Scan for",
+      "values": {}
+    },
+    {
+      "field": "backCta",
+      "name": "v3 F default farm and sphere backCta: all present",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 F default farm and sphere backCta: first name missing",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 F default farm and sphere backCta: street missing",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 F default farm and sphere backCta: zip missing",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 F default farm and sphere backCta: all missing",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {}
+    },
+    {
+      "field": "headline",
+      "name": "v3 G default farm and sphere headline: all present",
+      "out": "Get your home ready for winter.",
+      "text": "Get your home ready for winter.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 G default farm and sphere headline: first name missing",
+      "out": "Get your home ready for winter.",
+      "text": "Get your home ready for winter.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 G default farm and sphere headline: street missing",
+      "out": "Get your home ready for winter.",
+      "text": "Get your home ready for winter.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 G default farm and sphere headline: zip missing",
+      "out": "Get your home ready for winter.",
+      "text": "Get your home ready for winter.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 G default farm and sphere headline: all missing",
+      "out": "Get your home ready for winter.",
+      "text": "Get your home ready for winter.",
+      "values": {}
+    },
+    {
+      "field": "note",
+      "name": "v3 G default farm and sphere note: all present",
+      "out": "Hi Testfirst, I made this winter list for you and your neighbors. Your home also has its own free page: scan the code to see it.",
+      "text": "Hi {first name}, I made this winter list for you and your neighbors. Your home also has its own free page: scan the code to see it.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 G default farm and sphere note: first name missing",
+      "out": "Hi, I made this winter list for you and your neighbors. Your home also has its own free page: scan the code to see it.",
+      "text": "Hi {first name}, I made this winter list for you and your neighbors. Your home also has its own free page: scan the code to see it.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 G default farm and sphere note: street missing",
+      "out": "Hi Testfirst, I made this winter list for you and your neighbors. Your home also has its own free page: scan the code to see it.",
+      "text": "Hi {first name}, I made this winter list for you and your neighbors. Your home also has its own free page: scan the code to see it.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 G default farm and sphere note: zip missing",
+      "out": "Hi Testfirst, I made this winter list for you and your neighbors. Your home also has its own free page: scan the code to see it.",
+      "text": "Hi {first name}, I made this winter list for you and your neighbors. Your home also has its own free page: scan the code to see it.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 G default farm and sphere note: all missing",
+      "out": "Hi, I made this winter list for you and your neighbors. Your home also has its own free page: scan the code to see it.",
+      "text": "Hi {first name}, I made this winter list for you and your neighbors. Your home also has its own free page: scan the code to see it.",
+      "values": {}
+    },
+    {
+      "field": "kicker",
+      "name": "v3 G default farm and sphere kicker: all present",
+      "out": "This winter",
+      "text": "This winter",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "kicker",
+      "name": "v3 G default farm and sphere kicker: first name missing",
+      "out": "This winter",
+      "text": "This winter",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "kicker",
+      "name": "v3 G default farm and sphere kicker: street missing",
+      "out": "This winter",
+      "text": "This winter",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "kicker",
+      "name": "v3 G default farm and sphere kicker: zip missing",
+      "out": "This winter",
+      "text": "This winter",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "kicker",
+      "name": "v3 G default farm and sphere kicker: all missing",
+      "out": "This winter",
+      "text": "This winter",
+      "values": {}
+    },
+    {
+      "field": "support",
+      "name": "v3 G default farm and sphere support: all present",
+      "out": "Your home has its own free page too, with its public record and more.",
+      "text": "Your home has its own free page too, with its public record and more.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 G default farm and sphere support: first name missing",
+      "out": "Your home has its own free page too, with its public record and more.",
+      "text": "Your home has its own free page too, with its public record and more.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 G default farm and sphere support: street missing",
+      "out": "Your home has its own free page too, with its public record and more.",
+      "text": "Your home has its own free page too, with its public record and more.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 G default farm and sphere support: zip missing",
+      "out": "Your home has its own free page too, with its public record and more.",
+      "text": "Your home has its own free page too, with its public record and more.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 G default farm and sphere support: all missing",
+      "out": "Your home has its own free page too, with its public record and more.",
+      "text": "Your home has its own free page too, with its public record and more.",
+      "values": {}
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 G default farm and sphere ctaLead: all present",
+      "out": "Scan for your",
+      "text": "Scan for your",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 G default farm and sphere ctaLead: first name missing",
+      "out": "Scan for your",
+      "text": "Scan for your",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 G default farm and sphere ctaLead: street missing",
+      "out": "Scan for your",
+      "text": "Scan for your",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 G default farm and sphere ctaLead: zip missing",
+      "out": "Scan for your",
+      "text": "Scan for your",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 G default farm and sphere ctaLead: all missing",
+      "out": "Scan for your",
+      "text": "Scan for your",
+      "values": {}
+    },
+    {
+      "field": "cta",
+      "name": "v3 G default farm and sphere cta: all present",
+      "out": "home’s page",
+      "text": "home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "cta",
+      "name": "v3 G default farm and sphere cta: first name missing",
+      "out": "home’s page",
+      "text": "home’s page",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "cta",
+      "name": "v3 G default farm and sphere cta: street missing",
+      "out": "home’s page",
+      "text": "home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "cta",
+      "name": "v3 G default farm and sphere cta: zip missing",
+      "out": "home’s page",
+      "text": "home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "cta",
+      "name": "v3 G default farm and sphere cta: all missing",
+      "out": "home’s page",
+      "text": "home’s page",
+      "values": {}
+    },
+    {
+      "field": "teaser",
+      "name": "v3 G default farm and sphere teaser: all present",
+      "out": "And keep the winter list on the back.",
+      "text": "And keep the winter list on the back.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "teaser",
+      "name": "v3 G default farm and sphere teaser: first name missing",
+      "out": "And keep the winter list on the back.",
+      "text": "And keep the winter list on the back.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "teaser",
+      "name": "v3 G default farm and sphere teaser: street missing",
+      "out": "And keep the winter list on the back.",
+      "text": "And keep the winter list on the back.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "teaser",
+      "name": "v3 G default farm and sphere teaser: zip missing",
+      "out": "And keep the winter list on the back.",
+      "text": "And keep the winter list on the back.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "teaser",
+      "name": "v3 G default farm and sphere teaser: all missing",
+      "out": "And keep the winter list on the back.",
+      "text": "And keep the winter list on the back.",
+      "values": {}
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 G default farm and sphere agentTitle: all present",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 G default farm and sphere agentTitle: first name missing",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 G default farm and sphere agentTitle: street missing",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 G default farm and sphere agentTitle: zip missing",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 G default farm and sphere agentTitle: all missing",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {}
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 G default farm and sphere backCtaLead: all present",
+      "out": "Scan for your",
+      "text": "Scan for your",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 G default farm and sphere backCtaLead: first name missing",
+      "out": "Scan for your",
+      "text": "Scan for your",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 G default farm and sphere backCtaLead: street missing",
+      "out": "Scan for your",
+      "text": "Scan for your",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 G default farm and sphere backCtaLead: zip missing",
+      "out": "Scan for your",
+      "text": "Scan for your",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 G default farm and sphere backCtaLead: all missing",
+      "out": "Scan for your",
+      "text": "Scan for your",
+      "values": {}
+    },
+    {
+      "field": "backCta",
+      "name": "v3 G default farm and sphere backCta: all present",
+      "out": "home’s page",
+      "text": "home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 G default farm and sphere backCta: first name missing",
+      "out": "home’s page",
+      "text": "home’s page",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 G default farm and sphere backCta: street missing",
+      "out": "home’s page",
+      "text": "home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 G default farm and sphere backCta: zip missing",
+      "out": "home’s page",
+      "text": "home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 G default farm and sphere backCta: all missing",
+      "out": "home’s page",
+      "text": "home’s page",
+      "values": {}
+    },
+    {
+      "field": "ctaNote",
+      "name": "v3 G default farm and sphere ctaNote: all present",
+      "out": "Its public record and more.",
+      "text": "Its public record and more.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "ctaNote",
+      "name": "v3 G default farm and sphere ctaNote: first name missing",
+      "out": "Its public record and more.",
+      "text": "Its public record and more.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "ctaNote",
+      "name": "v3 G default farm and sphere ctaNote: street missing",
+      "out": "Its public record and more.",
+      "text": "Its public record and more.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "ctaNote",
+      "name": "v3 G default farm and sphere ctaNote: zip missing",
+      "out": "Its public record and more.",
+      "text": "Its public record and more.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "ctaNote",
+      "name": "v3 G default farm and sphere ctaNote: all missing",
+      "out": "Its public record and more.",
+      "text": "Its public record and more.",
+      "values": {}
+    },
+    {
+      "field": "noteKicker",
+      "name": "v3 G default farm and sphere noteKicker: all present",
+      "out": "Keep this on the fridge",
+      "text": "Keep this on the fridge",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "noteKicker",
+      "name": "v3 G default farm and sphere noteKicker: first name missing",
+      "out": "Keep this on the fridge",
+      "text": "Keep this on the fridge",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "noteKicker",
+      "name": "v3 G default farm and sphere noteKicker: street missing",
+      "out": "Keep this on the fridge",
+      "text": "Keep this on the fridge",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "noteKicker",
+      "name": "v3 G default farm and sphere noteKicker: zip missing",
+      "out": "Keep this on the fridge",
+      "text": "Keep this on the fridge",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "noteKicker",
+      "name": "v3 G default farm and sphere noteKicker: all missing",
+      "out": "Keep this on the fridge",
+      "text": "Keep this on the fridge",
+      "values": {}
+    },
+    {
+      "field": "listTitle",
+      "name": "v3 G default farm and sphere listTitle: all present",
+      "out": "A winter list for your home",
+      "text": "A winter list for your home",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "listTitle",
+      "name": "v3 G default farm and sphere listTitle: first name missing",
+      "out": "A winter list for your home",
+      "text": "A winter list for your home",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "listTitle",
+      "name": "v3 G default farm and sphere listTitle: street missing",
+      "out": "A winter list for your home",
+      "text": "A winter list for your home",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "listTitle",
+      "name": "v3 G default farm and sphere listTitle: zip missing",
+      "out": "A winter list for your home",
+      "text": "A winter list for your home",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "listTitle",
+      "name": "v3 G default farm and sphere listTitle: all missing",
+      "out": "A winter list for your home",
+      "text": "A winter list for your home",
+      "values": {}
+    },
+    {
+      "field": "item1",
+      "name": "v3 G default farm and sphere item1: all present",
+      "out": "Change the furnace filter (every 1 to 3 months)",
+      "text": "Change the furnace filter (every 1 to 3 months)",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "item1",
+      "name": "v3 G default farm and sphere item1: first name missing",
+      "out": "Change the furnace filter (every 1 to 3 months)",
+      "text": "Change the furnace filter (every 1 to 3 months)",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "item1",
+      "name": "v3 G default farm and sphere item1: street missing",
+      "out": "Change the furnace filter (every 1 to 3 months)",
+      "text": "Change the furnace filter (every 1 to 3 months)",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "item1",
+      "name": "v3 G default farm and sphere item1: zip missing",
+      "out": "Change the furnace filter (every 1 to 3 months)",
+      "text": "Change the furnace filter (every 1 to 3 months)",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "item1",
+      "name": "v3 G default farm and sphere item1: all missing",
+      "out": "Change the furnace filter (every 1 to 3 months)",
+      "text": "Change the furnace filter (every 1 to 3 months)",
+      "values": {}
+    },
+    {
+      "field": "item2",
+      "name": "v3 G default farm and sphere item2: all present",
+      "out": "Unhook garden hoses before the first hard freeze",
+      "text": "Unhook garden hoses before the first hard freeze",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "item2",
+      "name": "v3 G default farm and sphere item2: first name missing",
+      "out": "Unhook garden hoses before the first hard freeze",
+      "text": "Unhook garden hoses before the first hard freeze",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "item2",
+      "name": "v3 G default farm and sphere item2: street missing",
+      "out": "Unhook garden hoses before the first hard freeze",
+      "text": "Unhook garden hoses before the first hard freeze",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "item2",
+      "name": "v3 G default farm and sphere item2: zip missing",
+      "out": "Unhook garden hoses before the first hard freeze",
+      "text": "Unhook garden hoses before the first hard freeze",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "item2",
+      "name": "v3 G default farm and sphere item2: all missing",
+      "out": "Unhook garden hoses before the first hard freeze",
+      "text": "Unhook garden hoses before the first hard freeze",
+      "values": {}
+    },
+    {
+      "field": "item3",
+      "name": "v3 G default farm and sphere item3: all present",
+      "out": "Test smoke and carbon monoxide alarms",
+      "text": "Test smoke and carbon monoxide alarms",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "item3",
+      "name": "v3 G default farm and sphere item3: first name missing",
+      "out": "Test smoke and carbon monoxide alarms",
+      "text": "Test smoke and carbon monoxide alarms",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "item3",
+      "name": "v3 G default farm and sphere item3: street missing",
+      "out": "Test smoke and carbon monoxide alarms",
+      "text": "Test smoke and carbon monoxide alarms",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "item3",
+      "name": "v3 G default farm and sphere item3: zip missing",
+      "out": "Test smoke and carbon monoxide alarms",
+      "text": "Test smoke and carbon monoxide alarms",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "item3",
+      "name": "v3 G default farm and sphere item3: all missing",
+      "out": "Test smoke and carbon monoxide alarms",
+      "text": "Test smoke and carbon monoxide alarms",
+      "values": {}
+    },
+    {
+      "field": "item4",
+      "name": "v3 G default farm and sphere item4: all present",
+      "out": "Clear leaves from gutters and downspouts",
+      "text": "Clear leaves from gutters and downspouts",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "item4",
+      "name": "v3 G default farm and sphere item4: first name missing",
+      "out": "Clear leaves from gutters and downspouts",
+      "text": "Clear leaves from gutters and downspouts",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "item4",
+      "name": "v3 G default farm and sphere item4: street missing",
+      "out": "Clear leaves from gutters and downspouts",
+      "text": "Clear leaves from gutters and downspouts",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "item4",
+      "name": "v3 G default farm and sphere item4: zip missing",
+      "out": "Clear leaves from gutters and downspouts",
+      "text": "Clear leaves from gutters and downspouts",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "item4",
+      "name": "v3 G default farm and sphere item4: all missing",
+      "out": "Clear leaves from gutters and downspouts",
+      "text": "Clear leaves from gutters and downspouts",
+      "values": {}
+    },
+    {
+      "field": "item5",
+      "name": "v3 G default farm and sphere item5: all present",
+      "out": "Keep the gas meter and vents clear of snow",
+      "text": "Keep the gas meter and vents clear of snow",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "item5",
+      "name": "v3 G default farm and sphere item5: first name missing",
+      "out": "Keep the gas meter and vents clear of snow",
+      "text": "Keep the gas meter and vents clear of snow",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "item5",
+      "name": "v3 G default farm and sphere item5: street missing",
+      "out": "Keep the gas meter and vents clear of snow",
+      "text": "Keep the gas meter and vents clear of snow",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "item5",
+      "name": "v3 G default farm and sphere item5: zip missing",
+      "out": "Keep the gas meter and vents clear of snow",
+      "text": "Keep the gas meter and vents clear of snow",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "item5",
+      "name": "v3 G default farm and sphere item5: all missing",
+      "out": "Keep the gas meter and vents clear of snow",
+      "text": "Keep the gas meter and vents clear of snow",
+      "values": {}
+    },
+    {
+      "field": "item6",
+      "name": "v3 G default farm and sphere item6: all present",
+      "out": "Check under the water heater for drips",
+      "text": "Check under the water heater for drips",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "item6",
+      "name": "v3 G default farm and sphere item6: first name missing",
+      "out": "Check under the water heater for drips",
+      "text": "Check under the water heater for drips",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "item6",
+      "name": "v3 G default farm and sphere item6: street missing",
+      "out": "Check under the water heater for drips",
+      "text": "Check under the water heater for drips",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "item6",
+      "name": "v3 G default farm and sphere item6: zip missing",
+      "out": "Check under the water heater for drips",
+      "text": "Check under the water heater for drips",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "item6",
+      "name": "v3 G default farm and sphere item6: all missing",
+      "out": "Check under the water heater for drips",
+      "text": "Check under the water heater for drips",
+      "values": {}
+    },
+    {
+      "field": "headline",
+      "name": "v3 H default farm and sphere headline: all present",
+      "out": "Your home, on one page.",
+      "text": "Your home, on one page.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 H default farm and sphere headline: first name missing",
+      "out": "Your home, on one page.",
+      "text": "Your home, on one page.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 H default farm and sphere headline: street missing",
+      "out": "Your home, on one page.",
+      "text": "Your home, on one page.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 H default farm and sphere headline: zip missing",
+      "out": "Your home, on one page.",
+      "text": "Your home, on one page.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 H default farm and sphere headline: all missing",
+      "out": "Your home, on one page.",
+      "text": "Your home, on one page.",
+      "values": {}
+    },
+    {
+      "field": "note",
+      "name": "v3 H default farm note: all present",
+      "out": "Hi Testfirst, the free page for your 1482 E Sample Ridge Dr home is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "text": "Hi {first name}, the free page for your {street} home is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 H default farm note: first name missing",
+      "out": "Hi, the free page for your 1482 E Sample Ridge Dr home is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "text": "Hi {first name}, the free page for your {street} home is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 H default farm note: street missing",
+      "out": "Hi Testfirst, the free page for your home is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "text": "Hi {first name}, the free page for your {street} home is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 H default farm note: zip missing",
+      "out": "Hi Testfirst, the free page for your 1482 E Sample Ridge Dr home is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "text": "Hi {first name}, the free page for your {street} home is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 H default farm note: all missing",
+      "out": "Hi, the free page for your home is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "text": "Hi {first name}, the free page for your {street} home is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "values": {}
+    },
+    {
+      "field": "note",
+      "name": "v3 H default sphere note: all present",
+      "out": "I keep a free page for the homes of the people I know, and yours is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "text": "I keep a free page for the homes of the people I know, and yours is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 H default sphere note: first name missing",
+      "out": "I keep a free page for the homes of the people I know, and yours is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "text": "I keep a free page for the homes of the people I know, and yours is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 H default sphere note: street missing",
+      "out": "I keep a free page for the homes of the people I know, and yours is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "text": "I keep a free page for the homes of the people I know, and yours is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 H default sphere note: zip missing",
+      "out": "I keep a free page for the homes of the people I know, and yours is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "text": "I keep a free page for the homes of the people I know, and yours is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 H default sphere note: all missing",
+      "out": "I keep a free page for the homes of the people I know, and yours is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "text": "I keep a free page for the homes of the people I know, and yours is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "values": {}
+    },
+    {
+      "field": "kicker",
+      "name": "v3 H default farm and sphere kicker: all present",
+      "out": "Your home’s page",
+      "text": "Your home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "kicker",
+      "name": "v3 H default farm and sphere kicker: first name missing",
+      "out": "Your home’s page",
+      "text": "Your home’s page",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "kicker",
+      "name": "v3 H default farm and sphere kicker: street missing",
+      "out": "Your home’s page",
+      "text": "Your home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "kicker",
+      "name": "v3 H default farm and sphere kicker: zip missing",
+      "out": "Your home’s page",
+      "text": "Your home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "kicker",
+      "name": "v3 H default farm and sphere kicker: all missing",
+      "out": "Your home’s page",
+      "text": "Your home’s page",
+      "values": {}
+    },
+    {
+      "field": "support",
+      "name": "v3 H default farm support: all present",
+      "out": "One free page for your 1482 E Sample Ridge Dr home: its public record and more, kept up to date.",
+      "text": "One free page for your {street} home: its public record and more, kept up to date.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 H default farm support: first name missing",
+      "out": "One free page for your 1482 E Sample Ridge Dr home: its public record and more, kept up to date.",
+      "text": "One free page for your {street} home: its public record and more, kept up to date.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 H default farm support: street missing",
+      "out": "One free page for your home: its public record and more, kept up to date.",
+      "text": "One free page for your {street} home: its public record and more, kept up to date.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 H default farm support: zip missing",
+      "out": "One free page for your 1482 E Sample Ridge Dr home: its public record and more, kept up to date.",
+      "text": "One free page for your {street} home: its public record and more, kept up to date.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 H default farm support: all missing",
+      "out": "One free page for your home: its public record and more, kept up to date.",
+      "text": "One free page for your {street} home: its public record and more, kept up to date.",
+      "values": {}
+    },
+    {
+      "field": "support",
+      "name": "v3 H default sphere support: all present",
+      "out": "I made your home its own free page: its public record and more, kept up to date.",
+      "text": "I made your home its own free page: its public record and more, kept up to date.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 H default sphere support: first name missing",
+      "out": "I made your home its own free page: its public record and more, kept up to date.",
+      "text": "I made your home its own free page: its public record and more, kept up to date.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 H default sphere support: street missing",
+      "out": "I made your home its own free page: its public record and more, kept up to date.",
+      "text": "I made your home its own free page: its public record and more, kept up to date.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 H default sphere support: zip missing",
+      "out": "I made your home its own free page: its public record and more, kept up to date.",
+      "text": "I made your home its own free page: its public record and more, kept up to date.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 H default sphere support: all missing",
+      "out": "I made your home its own free page: its public record and more, kept up to date.",
+      "text": "I made your home its own free page: its public record and more, kept up to date.",
+      "values": {}
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 H default farm and sphere ctaLead: all present",
+      "out": "Scan to see your page",
+      "text": "Scan to see your page",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 H default farm and sphere ctaLead: first name missing",
+      "out": "Scan to see your page",
+      "text": "Scan to see your page",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 H default farm and sphere ctaLead: street missing",
+      "out": "Scan to see your page",
+      "text": "Scan to see your page",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 H default farm and sphere ctaLead: zip missing",
+      "out": "Scan to see your page",
+      "text": "Scan to see your page",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 H default farm and sphere ctaLead: all missing",
+      "out": "Scan to see your page",
+      "text": "Scan to see your page",
+      "values": {}
+    },
+    {
+      "field": "cta",
+      "name": "v3 H default farm and sphere cta: all present",
+      "out": "Point your phone’s camera at the code.",
+      "text": "Point your phone’s camera at the code.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "cta",
+      "name": "v3 H default farm and sphere cta: first name missing",
+      "out": "Point your phone’s camera at the code.",
+      "text": "Point your phone’s camera at the code.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "cta",
+      "name": "v3 H default farm and sphere cta: street missing",
+      "out": "Point your phone’s camera at the code.",
+      "text": "Point your phone’s camera at the code.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "cta",
+      "name": "v3 H default farm and sphere cta: zip missing",
+      "out": "Point your phone’s camera at the code.",
+      "text": "Point your phone’s camera at the code.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "cta",
+      "name": "v3 H default farm and sphere cta: all missing",
+      "out": "Point your phone’s camera at the code.",
+      "text": "Point your phone’s camera at the code.",
+      "values": {}
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 H default farm and sphere agentTitle: all present",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 H default farm and sphere agentTitle: first name missing",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 H default farm and sphere agentTitle: street missing",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 H default farm and sphere agentTitle: zip missing",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 H default farm and sphere agentTitle: all missing",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {}
+    },
+    {
+      "field": "callMe",
+      "name": "v3 H default farm and sphere callMe: all present",
+      "out": "Call or text",
+      "text": "Call or text",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "callMe",
+      "name": "v3 H default farm and sphere callMe: first name missing",
+      "out": "Call or text",
+      "text": "Call or text",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "callMe",
+      "name": "v3 H default farm and sphere callMe: street missing",
+      "out": "Call or text",
+      "text": "Call or text",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "callMe",
+      "name": "v3 H default farm and sphere callMe: zip missing",
+      "out": "Call or text",
+      "text": "Call or text",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "callMe",
+      "name": "v3 H default farm and sphere callMe: all missing",
+      "out": "Call or text",
+      "text": "Call or text",
+      "values": {}
+    },
+    {
+      "field": "noteKicker",
+      "name": "v3 H default farm and sphere noteKicker: all present",
+      "out": "A note for you",
+      "text": "A note for you",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "noteKicker",
+      "name": "v3 H default farm and sphere noteKicker: first name missing",
+      "out": "A note for you",
+      "text": "A note for you",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "noteKicker",
+      "name": "v3 H default farm and sphere noteKicker: street missing",
+      "out": "A note for you",
+      "text": "A note for you",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "noteKicker",
+      "name": "v3 H default farm and sphere noteKicker: zip missing",
+      "out": "A note for you",
+      "text": "A note for you",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "noteKicker",
+      "name": "v3 H default farm and sphere noteKicker: all missing",
+      "out": "A note for you",
+      "text": "A note for you",
+      "values": {}
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 H default farm and sphere backCtaLead: all present",
+      "out": "Scan to see your page",
+      "text": "Scan to see your page",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 H default farm and sphere backCtaLead: first name missing",
+      "out": "Scan to see your page",
+      "text": "Scan to see your page",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 H default farm and sphere backCtaLead: street missing",
+      "out": "Scan to see your page",
+      "text": "Scan to see your page",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 H default farm and sphere backCtaLead: zip missing",
+      "out": "Scan to see your page",
+      "text": "Scan to see your page",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 H default farm and sphere backCtaLead: all missing",
+      "out": "Scan to see your page",
+      "text": "Scan to see your page",
+      "values": {}
+    },
+    {
+      "field": "backCta",
+      "name": "v3 H default farm and sphere backCta: all present",
+      "out": "Point your phone’s camera at the code.",
+      "text": "Point your phone’s camera at the code.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 H default farm and sphere backCta: first name missing",
+      "out": "Point your phone’s camera at the code.",
+      "text": "Point your phone’s camera at the code.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 H default farm and sphere backCta: street missing",
+      "out": "Point your phone’s camera at the code.",
+      "text": "Point your phone’s camera at the code.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 H default farm and sphere backCta: zip missing",
+      "out": "Point your phone’s camera at the code.",
+      "text": "Point your phone’s camera at the code.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 H default farm and sphere backCta: all missing",
+      "out": "Point your phone’s camera at the code.",
+      "text": "Point your phone’s camera at the code.",
+      "values": {}
+    },
+    {
+      "field": "pointsTitle",
+      "name": "v3 H default farm and sphere pointsTitle: all present",
+      "out": "What your page shows",
+      "text": "What your page shows",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "pointsTitle",
+      "name": "v3 H default farm and sphere pointsTitle: first name missing",
+      "out": "What your page shows",
+      "text": "What your page shows",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "pointsTitle",
+      "name": "v3 H default farm and sphere pointsTitle: street missing",
+      "out": "What your page shows",
+      "text": "What your page shows",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "pointsTitle",
+      "name": "v3 H default farm and sphere pointsTitle: zip missing",
+      "out": "What your page shows",
+      "text": "What your page shows",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "pointsTitle",
+      "name": "v3 H default farm and sphere pointsTitle: all missing",
+      "out": "What your page shows",
+      "text": "What your page shows",
+      "values": {}
+    },
+    {
+      "field": "point1",
+      "name": "v3 H default farm and sphere point1: all present",
+      "out": "What the county has on record",
+      "text": "What the county has on record",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point1",
+      "name": "v3 H default farm and sphere point1: first name missing",
+      "out": "What the county has on record",
+      "text": "What the county has on record",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point1",
+      "name": "v3 H default farm and sphere point1: street missing",
+      "out": "What the county has on record",
+      "text": "What the county has on record",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point1",
+      "name": "v3 H default farm and sphere point1: zip missing",
+      "out": "What the county has on record",
+      "text": "What the county has on record",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "point1",
+      "name": "v3 H default farm and sphere point1: all missing",
+      "out": "What the county has on record",
+      "text": "What the county has on record",
+      "values": {}
+    },
+    {
+      "field": "point2",
+      "name": "v3 H default farm and sphere point2: all present",
+      "out": "Your home’s own details",
+      "text": "Your home’s own details",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point2",
+      "name": "v3 H default farm and sphere point2: first name missing",
+      "out": "Your home’s own details",
+      "text": "Your home’s own details",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point2",
+      "name": "v3 H default farm and sphere point2: street missing",
+      "out": "Your home’s own details",
+      "text": "Your home’s own details",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point2",
+      "name": "v3 H default farm and sphere point2: zip missing",
+      "out": "Your home’s own details",
+      "text": "Your home’s own details",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "point2",
+      "name": "v3 H default farm and sphere point2: all missing",
+      "out": "Your home’s own details",
+      "text": "Your home’s own details",
+      "values": {}
+    },
+    {
+      "field": "point3",
+      "name": "v3 H default farm and sphere point3: all present",
+      "out": "Kept up to date for you",
+      "text": "Kept up to date for you",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point3",
+      "name": "v3 H default farm and sphere point3: first name missing",
+      "out": "Kept up to date for you",
+      "text": "Kept up to date for you",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point3",
+      "name": "v3 H default farm and sphere point3: street missing",
+      "out": "Kept up to date for you",
+      "text": "Kept up to date for you",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "point3",
+      "name": "v3 H default farm and sphere point3: zip missing",
+      "out": "Kept up to date for you",
+      "text": "Kept up to date for you",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "point3",
+      "name": "v3 H default farm and sphere point3: all missing",
+      "out": "Kept up to date for you",
+      "text": "Kept up to date for you",
+      "values": {}
+    },
+    {
+      "field": "headline",
+      "name": "v3 I default farm and sphere headline: all present",
+      "out": "Just listed",
+      "text": "Just listed",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 I default farm and sphere headline: first name missing",
+      "out": "Just listed",
+      "text": "Just listed",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 I default farm and sphere headline: street missing",
+      "out": "Just listed",
+      "text": "Just listed",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 I default farm and sphere headline: zip missing",
+      "out": "Just listed",
+      "text": "Just listed",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 I default farm and sphere headline: all missing",
+      "out": "Just listed",
+      "text": "Just listed",
+      "values": {}
+    },
+    {
+      "field": "note",
+      "name": "v3 I default farm and sphere note: all present",
+      "out": "Hi Testfirst, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+      "text": "Hi {first name}, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 I default farm and sphere note: first name missing",
+      "out": "Hi, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+      "text": "Hi {first name}, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 I default farm and sphere note: street missing",
+      "out": "Hi Testfirst, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+      "text": "Hi {first name}, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 I default farm and sphere note: zip missing",
+      "out": "Hi Testfirst, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+      "text": "Hi {first name}, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 I default farm and sphere note: all missing",
+      "out": "Hi, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+      "text": "Hi {first name}, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+      "values": {}
+    },
+    {
+      "field": "priceLead",
+      "name": "v3 I default farm and sphere priceLead: all present",
+      "out": "Offered at",
+      "text": "Offered at",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "priceLead",
+      "name": "v3 I default farm and sphere priceLead: first name missing",
+      "out": "Offered at",
+      "text": "Offered at",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "priceLead",
+      "name": "v3 I default farm and sphere priceLead: street missing",
+      "out": "Offered at",
+      "text": "Offered at",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "priceLead",
+      "name": "v3 I default farm and sphere priceLead: zip missing",
+      "out": "Offered at",
+      "text": "Offered at",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "priceLead",
+      "name": "v3 I default farm and sphere priceLead: all missing",
+      "out": "Offered at",
+      "text": "Offered at",
+      "values": {}
+    },
+    {
+      "field": "cta",
+      "name": "v3 I default farm and sphere cta: all present",
+      "out": "Scan for every photo",
+      "text": "Scan for every photo",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "cta",
+      "name": "v3 I default farm and sphere cta: first name missing",
+      "out": "Scan for every photo",
+      "text": "Scan for every photo",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "cta",
+      "name": "v3 I default farm and sphere cta: street missing",
+      "out": "Scan for every photo",
+      "text": "Scan for every photo",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "cta",
+      "name": "v3 I default farm and sphere cta: zip missing",
+      "out": "Scan for every photo",
+      "text": "Scan for every photo",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "cta",
+      "name": "v3 I default farm and sphere cta: all missing",
+      "out": "Scan for every photo",
+      "text": "Scan for every photo",
+      "values": {}
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 I default farm and sphere agentTitle: all present",
+      "out": "Listing agent",
+      "text": "Listing agent",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 I default farm and sphere agentTitle: first name missing",
+      "out": "Listing agent",
+      "text": "Listing agent",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 I default farm and sphere agentTitle: street missing",
+      "out": "Listing agent",
+      "text": "Listing agent",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 I default farm and sphere agentTitle: zip missing",
+      "out": "Listing agent",
+      "text": "Listing agent",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 I default farm and sphere agentTitle: all missing",
+      "out": "Listing agent",
+      "text": "Listing agent",
+      "values": {}
+    },
+    {
+      "field": "callMe",
+      "name": "v3 I default farm and sphere callMe: all present",
+      "out": "Want to see it in person? Call or text me and I’ll open the door.",
+      "text": "Want to see it in person? Call or text me and I’ll open the door.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "callMe",
+      "name": "v3 I default farm and sphere callMe: first name missing",
+      "out": "Want to see it in person? Call or text me and I’ll open the door.",
+      "text": "Want to see it in person? Call or text me and I’ll open the door.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "callMe",
+      "name": "v3 I default farm and sphere callMe: street missing",
+      "out": "Want to see it in person? Call or text me and I’ll open the door.",
+      "text": "Want to see it in person? Call or text me and I’ll open the door.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "callMe",
+      "name": "v3 I default farm and sphere callMe: zip missing",
+      "out": "Want to see it in person? Call or text me and I’ll open the door.",
+      "text": "Want to see it in person? Call or text me and I’ll open the door.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "callMe",
+      "name": "v3 I default farm and sphere callMe: all missing",
+      "out": "Want to see it in person? Call or text me and I’ll open the door.",
+      "text": "Want to see it in person? Call or text me and I’ll open the door.",
+      "values": {}
+    },
+    {
+      "field": "backKicker",
+      "name": "v3 I default farm and sphere backKicker: all present",
+      "out": "Just listed near you",
+      "text": "Just listed near you",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backKicker",
+      "name": "v3 I default farm and sphere backKicker: first name missing",
+      "out": "Just listed near you",
+      "text": "Just listed near you",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backKicker",
+      "name": "v3 I default farm and sphere backKicker: street missing",
+      "out": "Just listed near you",
+      "text": "Just listed near you",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backKicker",
+      "name": "v3 I default farm and sphere backKicker: zip missing",
+      "out": "Just listed near you",
+      "text": "Just listed near you",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "backKicker",
+      "name": "v3 I default farm and sphere backKicker: all missing",
+      "out": "Just listed near you",
+      "text": "Just listed near you",
+      "values": {}
+    },
+    {
+      "field": "backHeadline",
+      "name": "v3 I default farm and sphere backHeadline: all present",
+      "out": "A home near you is now for sale.",
+      "text": "A home near you is now for sale.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backHeadline",
+      "name": "v3 I default farm and sphere backHeadline: first name missing",
+      "out": "A home near you is now for sale.",
+      "text": "A home near you is now for sale.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backHeadline",
+      "name": "v3 I default farm and sphere backHeadline: street missing",
+      "out": "A home near you is now for sale.",
+      "text": "A home near you is now for sale.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backHeadline",
+      "name": "v3 I default farm and sphere backHeadline: zip missing",
+      "out": "A home near you is now for sale.",
+      "text": "A home near you is now for sale.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "backHeadline",
+      "name": "v3 I default farm and sphere backHeadline: all missing",
+      "out": "A home near you is now for sale.",
+      "text": "A home near you is now for sale.",
+      "values": {}
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 I default farm and sphere backCtaLead: all present",
+      "out": "Scan for photos",
+      "text": "Scan for photos",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 I default farm and sphere backCtaLead: first name missing",
+      "out": "Scan for photos",
+      "text": "Scan for photos",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 I default farm and sphere backCtaLead: street missing",
+      "out": "Scan for photos",
+      "text": "Scan for photos",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 I default farm and sphere backCtaLead: zip missing",
+      "out": "Scan for photos",
+      "text": "Scan for photos",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 I default farm and sphere backCtaLead: all missing",
+      "out": "Scan for photos",
+      "text": "Scan for photos",
+      "values": {}
+    },
+    {
+      "field": "backCta",
+      "name": "v3 I default farm and sphere backCta: all present",
+      "out": "Every room, the price and the details.",
+      "text": "Every room, the price and the details.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 I default farm and sphere backCta: first name missing",
+      "out": "Every room, the price and the details.",
+      "text": "Every room, the price and the details.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 I default farm and sphere backCta: street missing",
+      "out": "Every room, the price and the details.",
+      "text": "Every room, the price and the details.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 I default farm and sphere backCta: zip missing",
+      "out": "Every room, the price and the details.",
+      "text": "Every room, the price and the details.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 I default farm and sphere backCta: all missing",
+      "out": "Every room, the price and the details.",
+      "text": "Every room, the price and the details.",
+      "values": {}
+    },
+    {
+      "field": "headline",
+      "name": "v3 J default farm and sphere headline: all present",
+      "out": "I help neighbors here buy and sell homes.",
+      "text": "I help neighbors here buy and sell homes.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 J default farm and sphere headline: first name missing",
+      "out": "I help neighbors here buy and sell homes.",
+      "text": "I help neighbors here buy and sell homes.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 J default farm and sphere headline: street missing",
+      "out": "I help neighbors here buy and sell homes.",
+      "text": "I help neighbors here buy and sell homes.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 J default farm and sphere headline: zip missing",
+      "out": "I help neighbors here buy and sell homes.",
+      "text": "I help neighbors here buy and sell homes.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "headline",
+      "name": "v3 J default farm and sphere headline: all missing",
+      "out": "I help neighbors here buy and sell homes.",
+      "text": "I help neighbors here buy and sell homes.",
+      "values": {}
+    },
+    {
+      "field": "note",
+      "name": "v3 J default farm and sphere note: all present",
+      "out": "I help families here buy and sell homes. Your 1482 E Sample Ridge Dr home now has its own free page; scan the code to see it, and call me any time you have a question.",
+      "text": "I help families here buy and sell homes. Your {street} home now has its own free page; scan the code to see it, and call me any time you have a question.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 J default farm and sphere note: first name missing",
+      "out": "I help families here buy and sell homes. Your 1482 E Sample Ridge Dr home now has its own free page; scan the code to see it, and call me any time you have a question.",
+      "text": "I help families here buy and sell homes. Your {street} home now has its own free page; scan the code to see it, and call me any time you have a question.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 J default farm and sphere note: street missing",
+      "out": "I help families here buy and sell homes. Your home now has its own free page; scan the code to see it, and call me any time you have a question.",
+      "text": "I help families here buy and sell homes. Your {street} home now has its own free page; scan the code to see it, and call me any time you have a question.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 J default farm and sphere note: zip missing",
+      "out": "I help families here buy and sell homes. Your 1482 E Sample Ridge Dr home now has its own free page; scan the code to see it, and call me any time you have a question.",
+      "text": "I help families here buy and sell homes. Your {street} home now has its own free page; scan the code to see it, and call me any time you have a question.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "note",
+      "name": "v3 J default farm and sphere note: all missing",
+      "out": "I help families here buy and sell homes. Your home now has its own free page; scan the code to see it, and call me any time you have a question.",
+      "text": "I help families here buy and sell homes. Your {street} home now has its own free page; scan the code to see it, and call me any time you have a question.",
+      "values": {}
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 J default farm and sphere ctaLead: all present",
+      "out": "Say hello",
+      "text": "Say hello",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 J default farm and sphere ctaLead: first name missing",
+      "out": "Say hello",
+      "text": "Say hello",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 J default farm and sphere ctaLead: street missing",
+      "out": "Say hello",
+      "text": "Say hello",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 J default farm and sphere ctaLead: zip missing",
+      "out": "Say hello",
+      "text": "Say hello",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "ctaLead",
+      "name": "v3 J default farm and sphere ctaLead: all missing",
+      "out": "Say hello",
+      "text": "Say hello",
+      "values": {}
+    },
+    {
+      "field": "greeting",
+      "name": "v3 J default farm and sphere greeting: all present",
+      "out": "Hello,",
+      "text": "Hello,",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "greeting",
+      "name": "v3 J default farm and sphere greeting: first name missing",
+      "out": "Hello,",
+      "text": "Hello,",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "greeting",
+      "name": "v3 J default farm and sphere greeting: street missing",
+      "out": "Hello,",
+      "text": "Hello,",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "greeting",
+      "name": "v3 J default farm and sphere greeting: zip missing",
+      "out": "Hello,",
+      "text": "Hello,",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "greeting",
+      "name": "v3 J default farm and sphere greeting: all missing",
+      "out": "Hello,",
+      "text": "Hello,",
+      "values": {}
+    },
+    {
+      "field": "support",
+      "name": "v3 J default farm and sphere support: all present",
+      "out": "Ask me anything about buying or selling a home here. I’m a call away.",
+      "text": "Ask me anything about buying or selling a home here. I’m a call away.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 J default farm and sphere support: first name missing",
+      "out": "Ask me anything about buying or selling a home here. I’m a call away.",
+      "text": "Ask me anything about buying or selling a home here. I’m a call away.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 J default farm and sphere support: street missing",
+      "out": "Ask me anything about buying or selling a home here. I’m a call away.",
+      "text": "Ask me anything about buying or selling a home here. I’m a call away.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 J default farm and sphere support: zip missing",
+      "out": "Ask me anything about buying or selling a home here. I’m a call away.",
+      "text": "Ask me anything about buying or selling a home here. I’m a call away.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "support",
+      "name": "v3 J default farm and sphere support: all missing",
+      "out": "Ask me anything about buying or selling a home here. I’m a call away.",
+      "text": "Ask me anything about buying or selling a home here. I’m a call away.",
+      "values": {}
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 J default farm and sphere agentTitle: all present",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 J default farm and sphere agentTitle: first name missing",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 J default farm and sphere agentTitle: street missing",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 J default farm and sphere agentTitle: zip missing",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "agentTitle",
+      "name": "v3 J default farm and sphere agentTitle: all missing",
+      "out": "Real estate agent",
+      "text": "Real estate agent",
+      "values": {}
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 J default farm and sphere backCtaLead: all present",
+      "out": "Scan to see",
+      "text": "Scan to see",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 J default farm and sphere backCtaLead: first name missing",
+      "out": "Scan to see",
+      "text": "Scan to see",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 J default farm and sphere backCtaLead: street missing",
+      "out": "Scan to see",
+      "text": "Scan to see",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 J default farm and sphere backCtaLead: zip missing",
+      "out": "Scan to see",
+      "text": "Scan to see",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "backCtaLead",
+      "name": "v3 J default farm and sphere backCtaLead: all missing",
+      "out": "Scan to see",
+      "text": "Scan to see",
+      "values": {}
+    },
+    {
+      "field": "backCta",
+      "name": "v3 J default farm and sphere backCta: all present",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 J default farm and sphere backCta: first name missing",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 J default farm and sphere backCta: street missing",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 J default farm and sphere backCta: zip missing",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "backCta",
+      "name": "v3 J default farm and sphere backCta: all missing",
+      "out": "your home’s page",
+      "text": "your home’s page",
+      "values": {}
+    },
+    {
+      "field": "backKicker",
+      "name": "v3 J default farm and sphere backKicker: all present",
+      "out": "A little about me",
+      "text": "A little about me",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backKicker",
+      "name": "v3 J default farm and sphere backKicker: first name missing",
+      "out": "A little about me",
+      "text": "A little about me",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backKicker",
+      "name": "v3 J default farm and sphere backKicker: street missing",
+      "out": "A little about me",
+      "text": "A little about me",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backKicker",
+      "name": "v3 J default farm and sphere backKicker: zip missing",
+      "out": "A little about me",
+      "text": "A little about me",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "backKicker",
+      "name": "v3 J default farm and sphere backKicker: all missing",
+      "out": "A little about me",
+      "text": "A little about me",
+      "values": {}
+    },
+    {
+      "field": "backHeadline",
+      "name": "v3 J default farm and sphere backHeadline: all present",
+      "out": "Nice to meet you, Testfirst.",
+      "text": "Nice to meet you, {first name}.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backHeadline",
+      "name": "v3 J default farm and sphere backHeadline: first name missing",
+      "out": "Nice to meet you.",
+      "text": "Nice to meet you, {first name}.",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backHeadline",
+      "name": "v3 J default farm and sphere backHeadline: street missing",
+      "out": "Nice to meet you, Testfirst.",
+      "text": "Nice to meet you, {first name}.",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "backHeadline",
+      "name": "v3 J default farm and sphere backHeadline: zip missing",
+      "out": "Nice to meet you, Testfirst.",
+      "text": "Nice to meet you, {first name}.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "backHeadline",
+      "name": "v3 J default farm and sphere backHeadline: all missing",
+      "out": "Nice to meet you.",
+      "text": "Nice to meet you, {first name}.",
+      "values": {}
+    },
+    {
+      "field": "thing1",
+      "name": "v3 J default farm and sphere thing1: all present",
+      "out": "Lives nearby",
+      "text": "Lives nearby",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "thing1",
+      "name": "v3 J default farm and sphere thing1: first name missing",
+      "out": "Lives nearby",
+      "text": "Lives nearby",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "thing1",
+      "name": "v3 J default farm and sphere thing1: street missing",
+      "out": "Lives nearby",
+      "text": "Lives nearby",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "thing1",
+      "name": "v3 J default farm and sphere thing1: zip missing",
+      "out": "Lives nearby",
+      "text": "Lives nearby",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "thing1",
+      "name": "v3 J default farm and sphere thing1: all missing",
+      "out": "Lives nearby",
+      "text": "Lives nearby",
+      "values": {}
+    },
+    {
+      "field": "thing2",
+      "name": "v3 J default farm and sphere thing2: all present",
+      "out": "Knows the local sales",
+      "text": "Knows the local sales",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "thing2",
+      "name": "v3 J default farm and sphere thing2: first name missing",
+      "out": "Knows the local sales",
+      "text": "Knows the local sales",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "thing2",
+      "name": "v3 J default farm and sphere thing2: street missing",
+      "out": "Knows the local sales",
+      "text": "Knows the local sales",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "thing2",
+      "name": "v3 J default farm and sphere thing2: zip missing",
+      "out": "Knows the local sales",
+      "text": "Knows the local sales",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "thing2",
+      "name": "v3 J default farm and sphere thing2: all missing",
+      "out": "Knows the local sales",
+      "text": "Knows the local sales",
+      "values": {}
+    },
+    {
+      "field": "thing3",
+      "name": "v3 J default farm and sphere thing3: all present",
+      "out": "Answers the phone",
+      "text": "Answers the phone",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "thing3",
+      "name": "v3 J default farm and sphere thing3: first name missing",
+      "out": "Answers the phone",
+      "text": "Answers the phone",
+      "values": {
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "thing3",
+      "name": "v3 J default farm and sphere thing3: street missing",
+      "out": "Answers the phone",
+      "text": "Answers the phone",
+      "values": {
+        "firstName": "Testfirst",
+        "zip": "84121"
+      }
+    },
+    {
+      "field": "thing3",
+      "name": "v3 J default farm and sphere thing3: zip missing",
+      "out": "Answers the phone",
+      "text": "Answers the phone",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr"
+      }
+    },
+    {
+      "field": "thing3",
+      "name": "v3 J default farm and sphere thing3: all missing",
+      "out": "Answers the phone",
+      "text": "Answers the phone",
+      "values": {}
     }
   ]
 }

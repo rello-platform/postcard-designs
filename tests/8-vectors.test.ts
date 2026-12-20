@@ -1,7 +1,7 @@
 // Spec test (8): the fill vectors (drop-out cases) and the sanitise vectors (controls, bidi, zero-width, NFC, unknown
 // token, out-of-font glyph, lender vocabulary) pass; and the fit vectors (expectations from an independent Python reference).
 import { describe, expect, it } from "vitest";
-import { checkWords, countChars, fillWords, fitText, lenderFold, loadCatalogue, sanitize } from "../src/index.js";
+import { checkWords, countChars, fillWords, fitText, lenderFold, loadCatalogue, sanitize, wordFields } from "../src/index.js";
 import type { FillValues } from "../src/types.js";
 import { layerOf, readJson } from "./helpers.js";
 
@@ -27,10 +27,13 @@ describe("(8) vectors", () => {
       expect(names).toContain(must);
     const s = [...san.sanitize, ...san.checkWords].map((c) => c.name).join("\n");
     for (const must of ["control", "bidi", "zero-width", "NFC", "unknown fill", "cannot draw", "lender"]) expect(s).toContain(must);
-    expect(fit.length).toBe(132); // 66 for A-D at v1 (the legal slot: LEGAL_MAX_CHARS, +1, the default with the largest fills) and the same 66 at v2
+    // 66 for A-D at v1 (the legal slot: LEGAL_MAX_CHARS, +1, the default with the largest fills) and the same 66 at v2; then
+    // catalogue v2's ("v3 ..." cases, U-10): E-J's every words field, data slot, legal and credit (a5-1521 ref gen3).
+    expect(fit.filter((c) => !c.name.startsWith("v3 ")).length).toBe(132);
+    expect(fit.filter((c) => c.name.startsWith("v3 ")).length).toBe(272);
     // HA-3758 (1): every fit vector states its reason; the out-of-font probe is there for every entry.
     for (const c of fit) expect(c.expect, c.name).toHaveProperty("reason");
-    expect(fit.filter((c) => c.text.includes("東京") && c.expect.reason === "cannot_print").length).toBe(16);
+    expect(fit.filter((c) => c.text.includes("東京") && c.expect.reason === "cannot_print").length).toBe(16 + 6); // A-D twice at v1 and v2 (headline, note); E-J the note
   });
 
   it("4b: the credit is one 6 pt line; a second only when the name doesn't fit on one (vectors on every photo entry)", () => {
@@ -111,18 +114,20 @@ describe("(8) vectors", () => {
     let n = 0;
     for (const e of loadCatalogue().designs)
       for (const kind of ["farm", "sphere"] as const)
-        for (const field of ["headline", "note"] as const) {
-          const text = e.defaults[kind][field];
+        for (const field of wordFields(e)) { // headline, note and (schema 2) every words field
+          const text = e.defaults[kind][field]!;
           const have = fill.filter((c) => c.text === text).map((c) => Object.keys(c.values).sort().join(","));
           for (const want of combos) expect(have, `${e.id} ${kind} ${field}: values {${want}}`).toContain(want);
           for (const c of fill.filter((x) => x.text === text)) {
-            // A correct sentence: no token left, no empty slot ("at has"), no stray spacing or leading punctuation.
+            // No token left, no empty slot ("at has"), no stray spacing or leading punctuation.
             expect(c.out, c.name).not.toMatch(/[{}]| {2}| [,.!?;:]|^[,;:]| at has /);
-            expect(c.out, c.name).toMatch(/^[A-Z].*[.?!]$/);
+            // A-D's headline and note, and every note, are sentences. E-J's other words are the designs' short lines
+            // (a kicker "Your home,", a script headline "at a glance", a point "Free to open"), each its own line on the card.
+            if (field === "note" || e.cardTokens < 3) expect(c.out, c.name).toMatch(/^[A-Z].*[.?!]$/);
             n++;
           }
         }
-    expect(n).toBeGreaterThanOrEqual(4 * 4 * 5);
+    expect(n).toBeGreaterThanOrEqual(4 * 4 * 5 * 2 + 450); // A-D, and the 450 "v3 " fill cases of E-J
   });
 
   describe("H-2664: the lender case-fold is data (tokens.words.lenderFold), pinned by vectors", () => {

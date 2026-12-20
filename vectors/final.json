@@ -1,5 +1,5 @@
 {
-  "about": "printedWords(entry, kind, field, text, values) -> what the slot prints for one home (HA-3758, KA 1300). (a) checkWords(entry, field, text); if it is not ok, the default is used (why \"refused\", dropped []). (b) For each fill in tokens.words.fills order whose token is in the sanitised text and whose value is a value by fillWords' rule (sanitised, not empty, within its cap, matching its pattern): if the value holds a code point the slot's font lacks, it is dropped with reason \"cannot_print\"; else if any of its space-separated words has units * minPt > rect.w * unitsPerEm, it is dropped with reason \"too_wide\"; else it is used. A dropped fill is missing for fillWords, which re-reads the sentence without it. (c) text = fillWords(sanitised text, the used values). If it is empty, the default is used (why \"empty\"); if fitText says it does not fit, the default is used (why \"does_not_fit\"); else {text, pt, lines, words: \"as_sent\", why: null, dropped}. The default is fillWords(entry.defaults[kind][field], {}) - every fill missing - with its fitText pt and lines, words \"default_used\", and the dropped list found so far; the validator proves it is not empty and fits. HA-3772 (2): after (c)'s fill, if the filled text folded by tokens.words.lenderFold holds a tokens.words.lenderPhrases entry, the default is used (why \"lender_words\"); the order is empty, lender_words, does_not_fit. The legal words (field \"legal\", RO-5/RE-37) use tokens.words.legalFills; sanitised-empty words print nothing: {text: \"\", pt: null, lines: [], words: \"as_sent\", why: null, dropped: []}; there is no lender_words step; and the default is tokens.words.legalDefault filled by (b)-(c) with the same values (dropped is that pass's list), or, if that is empty or does not fit, with every fill missing (the validator proves that one fits). HA-3774: fillWords' drop tidy (vectors/fill.json) applies at every fill, so words whose only sentence drops with its fill are empty (why \"empty\"). Expectations computed by an independent Python reference.",
+  "about": "printedWords(entry, kind, field, text, values) -> what the slot prints for one home (HA-3758, KA 1300). (a) checkWords(entry, field, text); if it is not ok, the default is used (why \"refused\", dropped []). (b) For each fill in tokens.words.fills order whose token is in the sanitised text and whose value is a value by fillWords' rule (sanitised, not empty, within its cap, matching its pattern): if the value holds a code point the slot's font lacks, it is dropped with reason \"cannot_print\"; else if any of its space-separated words has units * minPt > rect.w * unitsPerEm, it is dropped with reason \"too_wide\"; else it is used. A dropped fill is missing for fillWords, which re-reads the sentence without it. (c) text = fillWords(sanitised text, the used values). If it is empty, the default is used (why \"empty\"); if fitText says it does not fit, the default is used (why \"does_not_fit\"); else {text, pt, lines, words: \"as_sent\", why: null, dropped}. The default is fillWords(entry.defaults[kind][field], {}) - every fill missing - with its fitText pt and lines, words \"default_used\", and the dropped list found so far; the validator proves it is not empty and fits. HA-3772 (2): after (c)'s fill, if the filled text folded by tokens.words.lenderFold holds a tokens.words.lenderPhrases entry, the default is used (why \"lender_words\"); the order is empty, lender_words, does_not_fit. The legal words (field \"legal\", RO-5/RE-37) use tokens.words.legalFills; sanitised-empty words print nothing: {text: \"\", pt: null, lines: [], words: \"as_sent\", why: null, dropped: []}; there is no lender_words step; and the default is tokens.words.legalDefault filled by (b)-(c) with the same values (dropped is that pass's list), or, if that is empty or does not fit, with every fill missing (the validator proves that one fits). HA-3774: fillWords' drop tidy (vectors/fill.json) applies at every fill, so words whose only sentence drops with its fill are empty (why \"empty\"). Expectations computed by an independent Python reference. v3: field may be a words field of a schema-2 entry (E-J): its slot is the text layer with slot \"words\" and that field; it reads as the note does (tokens.words.fills, its own maxChars, the lender check, the zipRule on the back below belowY), its default is entry.defaults[kind][field], and it is measured with its entry's fonts file, case and tracking (vectors/fit.json). Cases named \"v3 ...\". zipAfterFills (AUDIT 160 HA-4154, every entry): in a low back slot, words that after the fills carry, as a whole token (no ASCII letter or digit touching it), the zip fill's value, a USPS state code + one space + 5 digits (optionally -4), or 5 digits - 4 digits print their default (why \"refused\"); a bare 5-digit run is not one. HA-4165: zipAfterFills reads the words exactly as they print (after the fills and the layer's case transform), and the state code counts in either case, ASCII letters only (\"ut 84070\" counts; \"Mſ 84070\" does not).",
   "cases": [
     {
       "entry": "A",
@@ -8337,6 +8337,4151 @@
       "values": {
         "zip": "84121"
       },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "too_wide"
+          }
+        ],
+        "lines": [
+          "Hi Testfirst, your home now has its own free page. It shows",
+          "what’s on public record for it and more, and it stays up to",
+          "date. Scan the code below to take a look."
+        ],
+        "pt": 11.5,
+        "text": "Hi Testfirst, your home now has its own free page. It shows what’s on public record for it and more, and it stays up to date. Scan the code below to take a look.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 E farm default note, 48 W's as the street: dropped if the note has {street}, the rest as sent",
+      "text": "Hi {first name}, your {street} home now has its own free page. It shows what’s on public record for it and more, and it stays up to date. Scan the code below to take a look.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "Hi Testfirst, your home now has its own free page. It shows",
+          "what’s on public record for it and more, and it stays up to",
+          "date. Scan the code below to take a look."
+        ],
+        "pt": 11.5,
+        "text": "Hi Testfirst, your home now has its own free page. It shows what’s on public record for it and more, and it stays up to date. Scan the code below to take a look.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 E farm default note, 東京 as the street: dropped if the note has {street}, the rest as sent",
+      "text": "Hi {first name}, your {street} home now has its own free page. It shows what’s on public record for it and more, and it stays up to date. Scan the code below to take a look.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "東京",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi Testfirstabcdefghijklmno, your 14820 W Sample Ridge",
+          "Mountain View Dr Unit 12000 home now has its own free",
+          "page. It shows what’s on public record for it and more, and it",
+          "stays up to date. Scan the code below to take a look."
+        ],
+        "pt": 11.5,
+        "text": "Hi Testfirstabcdefghijklmno, your 14820 W Sample Ridge Mountain View Dr Unit 12000 home now has its own free page. It shows what’s on public record for it and more, and it stays up to date. Scan the code below to take a look.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 E farm default note, every fill a value: as sent",
+      "text": "Hi {first name}, your {street} home now has its own free page. It shows what’s on public record for it and more, and it stays up to date. Scan the code below to take a look.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi, your home now has its own free page. It shows what’s on",
+          "public record for it and more, and it stays up to date. Scan",
+          "the code below to take a look."
+        ],
+        "pt": 11.5,
+        "text": "Hi, your home now has its own free page. It shows what’s on public record for it and more, and it stays up to date. Scan the code below to take a look.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 E farm default note, no fills: as sent with each fill dropped",
+      "text": "Hi {first name}, your {street} home now has its own free page. It shows what’s on public record for it and more, and it stays up to date. Scan the code below to take a look.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "I set up a free page for the homes of the people I know, and",
+          "yours is ready. It shows what’s on public record for it and",
+          "more. Scan the code below to take a look."
+        ],
+        "pt": 11.5,
+        "text": "I set up a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Scan the code below to take a look.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "sphere",
+      "name": "v3 E sphere default note: as sent",
+      "text": "I set up a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Scan the code below to take a look.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Its public record and more, all on one free page you",
+          "can open any time."
+        ],
+        "pt": 11,
+        "text": "Its public record and more, all on one free page you can open any time.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "support",
+      "kind": "farm",
+      "name": "v3 E words field support: the farm default, every fill: as sent",
+      "text": "Its public record and more, all on one free page you can open any time.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO OPEN"
+        ],
+        "pt": 8.5,
+        "text": "Scan to open",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "ctaLead",
+      "kind": "farm",
+      "name": "v3 E words field ctaLead: the farm default, every fill: as sent",
+      "text": "Scan to open",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "your home’s page"
+        ],
+        "pt": 23,
+        "text": "your home’s page",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "cta",
+      "kind": "farm",
+      "name": "v3 E words field cta: the farm default, every fill: as sent",
+      "text": "your home’s page",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "REAL ESTATE AGENT"
+        ],
+        "pt": 7.5,
+        "text": "Real estate agent",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "agentTitle",
+      "kind": "farm",
+      "name": "v3 E words field agentTitle: the farm default, every fill: as sent",
+      "text": "Real estate agent",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Call or text me any time."
+        ],
+        "pt": 17,
+        "text": "Call or text me any time.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "callMe",
+      "kind": "farm",
+      "name": "v3 E words field callMe: the farm default, every fill: as sent",
+      "text": "Call or text me any time.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "A NOTE FOR YOU"
+        ],
+        "pt": 8,
+        "text": "A note for you",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "noteKicker",
+      "kind": "farm",
+      "name": "v3 E words field noteKicker: the farm default, every fill: as sent",
+      "text": "A note for you",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "FREE TO OPEN"
+        ],
+        "pt": 7.5,
+        "text": "Free to open",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "point1",
+      "kind": "farm",
+      "name": "v3 E words field point1: the farm default, every fill: as sent",
+      "text": "Free to open",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "PUBLIC RECORD"
+        ],
+        "pt": 7.5,
+        "text": "Public record",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "point2",
+      "kind": "farm",
+      "name": "v3 E words field point2: the farm default, every fill: as sent",
+      "text": "Public record",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "KEPT UP TO DATE"
+        ],
+        "pt": 7.5,
+        "text": "Kept up to date",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "point3",
+      "kind": "farm",
+      "name": "v3 E words field point3: the farm default, every fill: as sent",
+      "text": "Kept up to date",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO OPEN"
+        ],
+        "pt": 8,
+        "text": "Scan to open",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 E words field backCtaLead: the farm default, every fill: as sent",
+      "text": "Scan to open",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "your home’s page"
+        ],
+        "pt": 22,
+        "text": "your home’s page",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCta",
+      "kind": "farm",
+      "name": "v3 E words field backCta: the farm default, every fill: as sent",
+      "text": "your home’s page",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Its public record and more, all on one free page you",
+          "can open any time."
+        ],
+        "pt": 11,
+        "text": "Its public record and more, all on one free page you can open any time.",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "support",
+      "kind": "farm",
+      "name": "v3 E words field support with lender words: refused, its default",
+      "text": "Call your loan officer",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Its public record and more, all on one free page you",
+          "can open any time."
+        ],
+        "pt": 11,
+        "text": "Its public record and more, all on one free page you can open any time.",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "support",
+      "kind": "sphere",
+      "name": "v3 E words field support with 東京 typed: refused, its default",
+      "text": "東京",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Its public record and more, all on one free page you",
+          "can open any time."
+        ],
+        "pt": 11,
+        "text": "Its public record and more, all on one free page you can open any time.",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "support",
+      "kind": "farm",
+      "name": "v3 E words field support cleared: empty, its default",
+      "text": "",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home has",
+          "its own page."
+        ],
+        "pt": 48,
+        "text": "Your home has its own page.",
+        "why": "does_not_fit",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "farm",
+      "name": "v3 E headline of 60 W: fits at no size, the default headline",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Testagent Sample, real estate agent with Sample Ridge Realty. License",
+          "#12345678-SA00. Equal Housing Opportunity. Values are estimates."
+        ],
+        "pt": 6.5,
+        "text": "Testagent Sample, real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "v3 E legal: the default with every fill: as sent",
+      "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+      "values": {
+        "agentName": "Testagent Sample",
+        "brokerage": "Sample Ridge Realty",
+        "licenseNumber": "12345678-SA00"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [],
+        "pt": null,
+        "text": "",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "v3 E legal: cleared words print no legal line",
+      "text": "",
+      "values": {
+        "agentName": "Testagent Sample",
+        "brokerage": "Sample Ridge Realty",
+        "licenseNumber": "12345678-SA00"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO OPEN"
+        ],
+        "pt": 8,
+        "text": "Scan to open",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 E USPS: {zip} in the low back words field backCtaLead is refused: its default",
+      "text": "See the {zip} homes.",
+      "values": {
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO OPEN"
+        ],
+        "pt": 8,
+        "text": "Scan to open",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 E USPS: a typed ZIP in the low back words field backCtaLead is refused: its default",
+      "text": "Homes near 84121.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO OPEN"
+        ],
+        "pt": 8,
+        "text": "Scan to open",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 E USPS: a state and ZIP (UT 84070) brought in by the street fill into backCtaLead is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St, Sandy UT 84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO OPEN"
+        ],
+        "pt": 8,
+        "text": "Scan to open",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 E USPS: a lower-case state and ZIP (ut 84070, HA-4165) brought in by the street fill into backCtaLead is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St, Sandy ut 84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO OPEN"
+        ],
+        "pt": 8,
+        "text": "Scan to open",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 E USPS: a ZIP+4 with no state brought in by the street fill into backCtaLead is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "12 Elm St, Draper 84020-1234"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO OPEN"
+        ],
+        "pt": 8,
+        "text": "Scan to open",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 E USPS: the mailing's own zip fill brought in by the street fill into backCtaLead is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "1 Oak Ln 84121",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO OPEN"
+        ],
+        "pt": 8,
+        "text": "Scan to open",
+        "why": "does_not_fit",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 E USPS: a 5-digit house and unit number in the street fill of backCtaLead is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "1 OAK LN 84121"
+        ],
+        "pt": 8,
+        "text": "1 Oak Ln 84121",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 E USPS: a bare 5-digit run that is not the zip fill in the street fill of backCtaLead is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "1 Oak Ln 84121",
+        "zip": "84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "10 MAIN ST XUT 84070"
+        ],
+        "pt": 8,
+        "text": "10 Main St XUT 84070",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 E USPS: a state run into letters (XUT 84070) in the street fill of backCtaLead is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St XUT 84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "SCAN TO OPEN"
+        ],
+        "pt": 8,
+        "text": "Scan to open",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 E USPS: a long s for an s (Mſ 84070, HA-4165) in the street fill of backCtaLead is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St Mſ 84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "E",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "CAFÉ µ STRAßE"
+        ],
+        "pt": 8.5,
+        "text": "Café µ Straße",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "ctaLead",
+      "kind": "farm",
+      "name": "v3 E case upper: ctaLead prints in capitals by upperMap (é -> É; ß, µ as typed)",
+      "text": "Café µ Straße",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "too_wide"
+          }
+        ],
+        "lines": [
+          "Hi Testfirst, I put together a free page just for your",
+          "home. It shows what’s on public record for it and more,",
+          "and it stays up to date. Have a look whenever you like."
+        ],
+        "pt": 10.5,
+        "text": "Hi Testfirst, I put together a free page just for your home. It shows what’s on public record for it and more, and it stays up to date. Have a look whenever you like.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 F farm default note, 48 W's as the street: dropped if the note has {street}, the rest as sent",
+      "text": "Hi {first name}, I put together a free page just for your {street} home. It shows what’s on public record for it and more, and it stays up to date. Have a look whenever you like.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "Hi Testfirst, I put together a free page just for your",
+          "home. It shows what’s on public record for it and more,",
+          "and it stays up to date. Have a look whenever you like."
+        ],
+        "pt": 10.5,
+        "text": "Hi Testfirst, I put together a free page just for your home. It shows what’s on public record for it and more, and it stays up to date. Have a look whenever you like.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 F farm default note, 東京 as the street: dropped if the note has {street}, the rest as sent",
+      "text": "Hi {first name}, I put together a free page just for your {street} home. It shows what’s on public record for it and more, and it stays up to date. Have a look whenever you like.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "東京",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi Testfirstabcdefghijklmno, I put together a free page",
+          "just for your 14820 W Sample Ridge Mountain View Dr",
+          "Unit 12000 home. It shows what’s on public record for it",
+          "and more, and it stays up to date. Have a look whenever",
+          "you like."
+        ],
+        "pt": 10.5,
+        "text": "Hi Testfirstabcdefghijklmno, I put together a free page just for your 14820 W Sample Ridge Mountain View Dr Unit 12000 home. It shows what’s on public record for it and more, and it stays up to date. Have a look whenever you like.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 F farm default note, every fill a value: as sent",
+      "text": "Hi {first name}, I put together a free page just for your {street} home. It shows what’s on public record for it and more, and it stays up to date. Have a look whenever you like.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi, I put together a free page just for your home. It",
+          "shows what’s on public record for it and more, and it",
+          "stays up to date. Have a look whenever you like."
+        ],
+        "pt": 10.5,
+        "text": "Hi, I put together a free page just for your home. It shows what’s on public record for it and more, and it stays up to date. Have a look whenever you like.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 F farm default note, no fills: as sent with each fill dropped",
+      "text": "Hi {first name}, I put together a free page just for your {street} home. It shows what’s on public record for it and more, and it stays up to date. Have a look whenever you like.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "I put together a free page for the homes of the people I",
+          "know, and yours is ready. It shows what’s on public",
+          "record for it and more. Have a look whenever you like."
+        ],
+        "pt": 10.5,
+        "text": "I put together a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Have a look whenever you like.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "sphere",
+      "name": "v3 F sphere default note: as sent",
+      "text": "I put together a free page for the homes of the people I know, and yours is ready. It shows what’s on public record for it and more. Have a look whenever you like.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "YOUR HOME,"
+        ],
+        "pt": 9,
+        "text": "Your home,",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "kicker",
+      "kind": "farm",
+      "name": "v3 F words field kicker: the farm default, every fill: as sent",
+      "text": "Your home,",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your 14820 W Sample Ridge Mountain View Dr",
+          "Unit 12000 home has its own free page, with its",
+          "public record and more."
+        ],
+        "pt": 10,
+        "text": "Your 14820 W Sample Ridge Mountain View Dr Unit 12000 home has its own free page, with its public record and more.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "support",
+      "kind": "farm",
+      "name": "v3 F words field support: the farm default, every fill: as sent",
+      "text": "Your {street} home has its own free page, with its public record and more.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN FOR"
+        ],
+        "pt": 8,
+        "text": "Scan for",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "ctaLead",
+      "kind": "farm",
+      "name": "v3 F words field ctaLead: the farm default, every fill: as sent",
+      "text": "Scan for",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "your home’s page"
+        ],
+        "pt": 17,
+        "text": "your home’s page",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "cta",
+      "kind": "farm",
+      "name": "v3 F words field cta: the farm default, every fill: as sent",
+      "text": "your home’s page",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "A NOTE FOR YOU"
+        ],
+        "pt": 8,
+        "text": "A note for you",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "noteKicker",
+      "kind": "farm",
+      "name": "v3 F words field noteKicker: the farm default, every fill: as sent",
+      "text": "A note for you",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "ON YOUR PAGE"
+        ],
+        "pt": 7.5,
+        "text": "On your page",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "pointsTitle",
+      "kind": "farm",
+      "name": "v3 F words field pointsTitle: the farm default, every fill: as sent",
+      "text": "On your page",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "What’s on public record"
+        ],
+        "pt": 13,
+        "text": "What’s on public record",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "point1",
+      "kind": "farm",
+      "name": "v3 F words field point1: the farm default, every fill: as sent",
+      "text": "What’s on public record",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home’s own details"
+        ],
+        "pt": 13,
+        "text": "Your home’s own details",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "point2",
+      "kind": "farm",
+      "name": "v3 F words field point2: the farm default, every fill: as sent",
+      "text": "Your home’s own details",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Free to open, any time"
+        ],
+        "pt": 13,
+        "text": "Free to open, any time",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "point3",
+      "kind": "farm",
+      "name": "v3 F words field point3: the farm default, every fill: as sent",
+      "text": "Free to open, any time",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "REAL ESTATE AGENT"
+        ],
+        "pt": 7,
+        "text": "Real estate agent",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "agentTitle",
+      "kind": "farm",
+      "name": "v3 F words field agentTitle: the farm default, every fill: as sent",
+      "text": "Real estate agent",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN FOR"
+        ],
+        "pt": 8,
+        "text": "Scan for",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 F words field backCtaLead: the farm default, every fill: as sent",
+      "text": "Scan for",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "your home’s page"
+        ],
+        "pt": 17,
+        "text": "your home’s page",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCta",
+      "kind": "farm",
+      "name": "v3 F words field backCta: the farm default, every fill: as sent",
+      "text": "your home’s page",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "YOUR HOME,"
+        ],
+        "pt": 9,
+        "text": "Your home,",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "kicker",
+      "kind": "farm",
+      "name": "v3 F words field kicker with lender words: refused, its default",
+      "text": "Call your loan officer",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "YOUR HOME,"
+        ],
+        "pt": 9,
+        "text": "Your home,",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "kicker",
+      "kind": "sphere",
+      "name": "v3 F words field kicker with 東京 typed: refused, its default",
+      "text": "東京",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "YOUR HOME,"
+        ],
+        "pt": 9,
+        "text": "Your home,",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "kicker",
+      "kind": "farm",
+      "name": "v3 F words field kicker cleared: empty, its default",
+      "text": "",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "at a glance"
+        ],
+        "pt": 50,
+        "text": "at a glance",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "farm",
+      "name": "v3 F headline of 60 W: fits at no size, the default headline",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Testagent Sample, real estate agent with Sample Ridge Realty. License",
+          "#12345678-SA00. Equal Housing Opportunity. Values are estimates."
+        ],
+        "pt": 6.5,
+        "text": "Testagent Sample, real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "v3 F legal: the default with every fill: as sent",
+      "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+      "values": {
+        "agentName": "Testagent Sample",
+        "brokerage": "Sample Ridge Realty",
+        "licenseNumber": "12345678-SA00"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [],
+        "pt": null,
+        "text": "",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "v3 F legal: cleared words print no legal line",
+      "text": "",
+      "values": {
+        "agentName": "Testagent Sample",
+        "brokerage": "Sample Ridge Realty",
+        "licenseNumber": "12345678-SA00"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home’s own details"
+        ],
+        "pt": 13,
+        "text": "Your home’s own details",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "point2",
+      "kind": "farm",
+      "name": "v3 F USPS: {zip} in the low back words field point2 is refused: its default",
+      "text": "See the {zip} homes.",
+      "values": {
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home’s own details"
+        ],
+        "pt": 13,
+        "text": "Your home’s own details",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "point2",
+      "kind": "farm",
+      "name": "v3 F USPS: a typed ZIP in the low back words field point2 is refused: its default",
+      "text": "Homes near 84121.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home’s own details"
+        ],
+        "pt": 13,
+        "text": "Your home’s own details",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "point2",
+      "kind": "farm",
+      "name": "v3 F USPS: a state and ZIP (UT 84070) brought in by the street fill into point2 is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St, Sandy UT 84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home’s own details"
+        ],
+        "pt": 13,
+        "text": "Your home’s own details",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "point2",
+      "kind": "farm",
+      "name": "v3 F USPS: a lower-case state and ZIP (ut 84070, HA-4165) brought in by the street fill into point2 is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St, Sandy ut 84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home’s own details"
+        ],
+        "pt": 13,
+        "text": "Your home’s own details",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "point2",
+      "kind": "farm",
+      "name": "v3 F USPS: a ZIP+4 with no state brought in by the street fill into point2 is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "12 Elm St, Draper 84020-1234"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home’s own details"
+        ],
+        "pt": 13,
+        "text": "Your home’s own details",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "point2",
+      "kind": "farm",
+      "name": "v3 F USPS: the mailing's own zip fill brought in by the street fill into point2 is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "1 Oak Ln 84121",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "14820 W Sample Ridge Mountain View Dr Unit 12000"
+        ],
+        "pt": 10.5,
+        "text": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "point2",
+      "kind": "farm",
+      "name": "v3 F USPS: a 5-digit house and unit number in the street fill of point2 is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "1 Oak Ln 84121"
+        ],
+        "pt": 13,
+        "text": "1 Oak Ln 84121",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "point2",
+      "kind": "farm",
+      "name": "v3 F USPS: a bare 5-digit run that is not the zip fill in the street fill of point2 is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "1 Oak Ln 84121",
+        "zip": "84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "10 Main St XUT 84070"
+        ],
+        "pt": 13,
+        "text": "10 Main St XUT 84070",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "point2",
+      "kind": "farm",
+      "name": "v3 F USPS: a state run into letters (XUT 84070) in the street fill of point2 is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St XUT 84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "10 Main St Mſ 84070"
+        ],
+        "pt": 13,
+        "text": "10 Main St Mſ 84070",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "point2",
+      "kind": "farm",
+      "name": "v3 F USPS: a long s for an s (Mſ 84070, HA-4165) in the street fill of point2 is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St Mſ 84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "F",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "CAFÉ µ STRAßE"
+        ],
+        "pt": 9,
+        "text": "Café µ Straße",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "kicker",
+      "kind": "farm",
+      "name": "v3 F case upper: kicker prints in capitals by upperMap (é -> É; ß, µ as typed)",
+      "text": "Café µ Straße",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi Testfirst, I made this winter list for you and your neighbors. Your",
+          "home also has its own free page: scan the code to see it."
+        ],
+        "pt": 9.5,
+        "text": "Hi Testfirst, I made this winter list for you and your neighbors. Your home also has its own free page: scan the code to see it.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 G farm default note, 48 W's as the street: dropped if the note has {street}, the rest as sent",
+      "text": "Hi {first name}, I made this winter list for you and your neighbors. Your home also has its own free page: scan the code to see it.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi Testfirst, I made this winter list for you and your neighbors. Your",
+          "home also has its own free page: scan the code to see it."
+        ],
+        "pt": 9.5,
+        "text": "Hi Testfirst, I made this winter list for you and your neighbors. Your home also has its own free page: scan the code to see it.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 G farm default note, 東京 as the street: dropped if the note has {street}, the rest as sent",
+      "text": "Hi {first name}, I made this winter list for you and your neighbors. Your home also has its own free page: scan the code to see it.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "東京",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi Testfirstabcdefghijklmno, I made this winter list for you and your",
+          "neighbors. Your home also has its own free page: scan the code to",
+          "see it."
+        ],
+        "pt": 9.5,
+        "text": "Hi Testfirstabcdefghijklmno, I made this winter list for you and your neighbors. Your home also has its own free page: scan the code to see it.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 G farm default note, every fill a value: as sent",
+      "text": "Hi {first name}, I made this winter list for you and your neighbors. Your home also has its own free page: scan the code to see it.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi, I made this winter list for you and your neighbors. Your home",
+          "also has its own free page: scan the code to see it."
+        ],
+        "pt": 9.5,
+        "text": "Hi, I made this winter list for you and your neighbors. Your home also has its own free page: scan the code to see it.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 G farm default note, no fills: as sent with each fill dropped",
+      "text": "Hi {first name}, I made this winter list for you and your neighbors. Your home also has its own free page: scan the code to see it.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi Testfirst, I made this winter list for you and your neighbors. Your",
+          "home also has its own free page: scan the code to see it."
+        ],
+        "pt": 9.5,
+        "text": "Hi Testfirst, I made this winter list for you and your neighbors. Your home also has its own free page: scan the code to see it.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "sphere",
+      "name": "v3 G sphere default note: as sent",
+      "text": "Hi {first name}, I made this winter list for you and your neighbors. Your home also has its own free page: scan the code to see it.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "THIS WINTER"
+        ],
+        "pt": 8,
+        "text": "This winter",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "kicker",
+      "kind": "farm",
+      "name": "v3 G words field kicker: the farm default, every fill: as sent",
+      "text": "This winter",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home has its own free page too, with its public",
+          "record and more."
+        ],
+        "pt": 10.5,
+        "text": "Your home has its own free page too, with its public record and more.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "support",
+      "kind": "farm",
+      "name": "v3 G words field support: the farm default, every fill: as sent",
+      "text": "Your home has its own free page too, with its public record and more.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN FOR YOUR"
+        ],
+        "pt": 8,
+        "text": "Scan for your",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "ctaLead",
+      "kind": "farm",
+      "name": "v3 G words field ctaLead: the farm default, every fill: as sent",
+      "text": "Scan for your",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "home’s page"
+        ],
+        "pt": 20,
+        "text": "home’s page",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "cta",
+      "kind": "farm",
+      "name": "v3 G words field cta: the farm default, every fill: as sent",
+      "text": "home’s page",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "And keep the winter list on the back."
+        ],
+        "pt": 8.5,
+        "text": "And keep the winter list on the back.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "teaser",
+      "kind": "farm",
+      "name": "v3 G words field teaser: the farm default, every fill: as sent",
+      "text": "And keep the winter list on the back.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "REAL ESTATE AGENT"
+        ],
+        "pt": 7,
+        "text": "Real estate agent",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "agentTitle",
+      "kind": "farm",
+      "name": "v3 G words field agentTitle: the farm default, every fill: as sent",
+      "text": "Real estate agent",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN FOR YOUR"
+        ],
+        "pt": 7.5,
+        "text": "Scan for your",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 G words field backCtaLead: the farm default, every fill: as sent",
+      "text": "Scan for your",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "home’s page"
+        ],
+        "pt": 19,
+        "text": "home’s page",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCta",
+      "kind": "farm",
+      "name": "v3 G words field backCta: the farm default, every fill: as sent",
+      "text": "home’s page",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Its public record and more."
+        ],
+        "pt": 8.5,
+        "text": "Its public record and more.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "ctaNote",
+      "kind": "farm",
+      "name": "v3 G words field ctaNote: the farm default, every fill: as sent",
+      "text": "Its public record and more.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "KEEP THIS ON THE FRIDGE"
+        ],
+        "pt": 7.5,
+        "text": "Keep this on the fridge",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "noteKicker",
+      "kind": "farm",
+      "name": "v3 G words field noteKicker: the farm default, every fill: as sent",
+      "text": "Keep this on the fridge",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "A winter list for your home"
+        ],
+        "pt": 23,
+        "text": "A winter list for your home",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "listTitle",
+      "kind": "farm",
+      "name": "v3 G words field listTitle: the farm default, every fill: as sent",
+      "text": "A winter list for your home",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Change the furnace filter (every 1 to 3 months)"
+        ],
+        "pt": 9.5,
+        "text": "Change the furnace filter (every 1 to 3 months)",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "item1",
+      "kind": "farm",
+      "name": "v3 G words field item1: the farm default, every fill: as sent",
+      "text": "Change the furnace filter (every 1 to 3 months)",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Unhook garden hoses before the first hard freeze"
+        ],
+        "pt": 9.5,
+        "text": "Unhook garden hoses before the first hard freeze",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "item2",
+      "kind": "farm",
+      "name": "v3 G words field item2: the farm default, every fill: as sent",
+      "text": "Unhook garden hoses before the first hard freeze",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Test smoke and carbon monoxide alarms"
+        ],
+        "pt": 9.5,
+        "text": "Test smoke and carbon monoxide alarms",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "item3",
+      "kind": "farm",
+      "name": "v3 G words field item3: the farm default, every fill: as sent",
+      "text": "Test smoke and carbon monoxide alarms",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Clear leaves from gutters and downspouts"
+        ],
+        "pt": 9.5,
+        "text": "Clear leaves from gutters and downspouts",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "item4",
+      "kind": "farm",
+      "name": "v3 G words field item4: the farm default, every fill: as sent",
+      "text": "Clear leaves from gutters and downspouts",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Keep the gas meter and vents clear of snow"
+        ],
+        "pt": 9.5,
+        "text": "Keep the gas meter and vents clear of snow",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "item5",
+      "kind": "farm",
+      "name": "v3 G words field item5: the farm default, every fill: as sent",
+      "text": "Keep the gas meter and vents clear of snow",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Check under the water heater for drips"
+        ],
+        "pt": 9.5,
+        "text": "Check under the water heater for drips",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "item6",
+      "kind": "farm",
+      "name": "v3 G words field item6: the farm default, every fill: as sent",
+      "text": "Check under the water heater for drips",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "THIS WINTER"
+        ],
+        "pt": 8,
+        "text": "This winter",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "kicker",
+      "kind": "farm",
+      "name": "v3 G words field kicker with lender words: refused, its default",
+      "text": "Call your loan officer",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "THIS WINTER"
+        ],
+        "pt": 8,
+        "text": "This winter",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "kicker",
+      "kind": "sphere",
+      "name": "v3 G words field kicker with 東京 typed: refused, its default",
+      "text": "東京",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "THIS WINTER"
+        ],
+        "pt": 8,
+        "text": "This winter",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "kicker",
+      "kind": "farm",
+      "name": "v3 G words field kicker cleared: empty, its default",
+      "text": "",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Get your home",
+          "ready for winter."
+        ],
+        "pt": 38,
+        "text": "Get your home ready for winter.",
+        "why": "does_not_fit",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "farm",
+      "name": "v3 G headline of 60 W: fits at no size, the default headline",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Testagent Sample, real estate agent with Sample Ridge Realty. License",
+          "#12345678-SA00. Equal Housing Opportunity. Values are estimates."
+        ],
+        "pt": 6.5,
+        "text": "Testagent Sample, real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "v3 G legal: the default with every fill: as sent",
+      "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+      "values": {
+        "agentName": "Testagent Sample",
+        "brokerage": "Sample Ridge Realty",
+        "licenseNumber": "12345678-SA00"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [],
+        "pt": null,
+        "text": "",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "v3 G legal: cleared words print no legal line",
+      "text": "",
+      "values": {
+        "agentName": "Testagent Sample",
+        "brokerage": "Sample Ridge Realty",
+        "licenseNumber": "12345678-SA00"
+      },
+      "version": 1
+    },
+    {
+      "entry": "G",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "CAFÉ µ STRAßE"
+        ],
+        "pt": 8,
+        "text": "Café µ Straße",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "kicker",
+      "kind": "farm",
+      "name": "v3 G case upper: kicker prints in capitals by upperMap (é -> É; ß, µ as typed)",
+      "text": "Café µ Straße",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "too_wide"
+          }
+        ],
+        "lines": [
+          "Hi Testfirst, the free page for your home is ready. It shows what",
+          "the county has on record for it, and more. Scan the code to see",
+          "it, and call me with any question."
+        ],
+        "pt": 10,
+        "text": "Hi Testfirst, the free page for your home is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 H farm default note, 48 W's as the street: dropped if the note has {street}, the rest as sent",
+      "text": "Hi {first name}, the free page for your {street} home is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "Hi Testfirst, the free page for your home is ready. It shows what",
+          "the county has on record for it, and more. Scan the code to see",
+          "it, and call me with any question."
+        ],
+        "pt": 10,
+        "text": "Hi Testfirst, the free page for your home is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 H farm default note, 東京 as the street: dropped if the note has {street}, the rest as sent",
+      "text": "Hi {first name}, the free page for your {street} home is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "東京",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi Testfirstabcdefghijklmno, the free page for your 14820 W",
+          "Sample Ridge Mountain View Dr Unit 12000 home is ready. It",
+          "shows what the county has on record for it, and more. Scan the",
+          "code to see it, and call me with any question."
+        ],
+        "pt": 10,
+        "text": "Hi Testfirstabcdefghijklmno, the free page for your 14820 W Sample Ridge Mountain View Dr Unit 12000 home is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 H farm default note, every fill a value: as sent",
+      "text": "Hi {first name}, the free page for your {street} home is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi, the free page for your home is ready. It shows what the",
+          "county has on record for it, and more. Scan the code to see it,",
+          "and call me with any question."
+        ],
+        "pt": 10,
+        "text": "Hi, the free page for your home is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 H farm default note, no fills: as sent with each fill dropped",
+      "text": "Hi {first name}, the free page for your {street} home is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "I keep a free page for the homes of the people I know, and yours",
+          "is ready. It shows what the county has on record for it, and more.",
+          "Scan the code to see it, and call me with any question."
+        ],
+        "pt": 10,
+        "text": "I keep a free page for the homes of the people I know, and yours is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "sphere",
+      "name": "v3 H sphere default note: as sent",
+      "text": "I keep a free page for the homes of the people I know, and yours is ready. It shows what the county has on record for it, and more. Scan the code to see it, and call me with any question.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "YOUR HOME’S PAGE"
+        ],
+        "pt": 8,
+        "text": "Your home’s page",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "kicker",
+      "kind": "farm",
+      "name": "v3 H words field kicker: the farm default, every fill: as sent",
+      "text": "Your home’s page",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "One free page for your 14820 W Sample Ridge Mountain",
+          "View Dr Unit 12000 home: its public record and more,",
+          "kept up to date."
+        ],
+        "pt": 10.5,
+        "text": "One free page for your 14820 W Sample Ridge Mountain View Dr Unit 12000 home: its public record and more, kept up to date.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "support",
+      "kind": "farm",
+      "name": "v3 H words field support: the farm default, every fill: as sent",
+      "text": "One free page for your {street} home: its public record and more, kept up to date.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO SEE YOUR PAGE"
+        ],
+        "pt": 7.5,
+        "text": "Scan to see your page",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "ctaLead",
+      "kind": "farm",
+      "name": "v3 H words field ctaLead: the farm default, every fill: as sent",
+      "text": "Scan to see your page",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Point your phone’s camera at",
+          "the code."
+        ],
+        "pt": 12.5,
+        "text": "Point your phone’s camera at the code.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "cta",
+      "kind": "farm",
+      "name": "v3 H words field cta: the farm default, every fill: as sent",
+      "text": "Point your phone’s camera at the code.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Real estate agent"
+        ],
+        "pt": 8.5,
+        "text": "Real estate agent",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "agentTitle",
+      "kind": "farm",
+      "name": "v3 H words field agentTitle: the farm default, every fill: as sent",
+      "text": "Real estate agent",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "CALL OR TEXT"
+        ],
+        "pt": 7,
+        "text": "Call or text",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "callMe",
+      "kind": "farm",
+      "name": "v3 H words field callMe: the farm default, every fill: as sent",
+      "text": "Call or text",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "A NOTE FOR YOU"
+        ],
+        "pt": 7.5,
+        "text": "A note for you",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "noteKicker",
+      "kind": "farm",
+      "name": "v3 H words field noteKicker: the farm default, every fill: as sent",
+      "text": "A note for you",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO SEE YOUR PAGE"
+        ],
+        "pt": 7.5,
+        "text": "Scan to see your page",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 H words field backCtaLead: the farm default, every fill: as sent",
+      "text": "Scan to see your page",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Point your phone’s camera",
+          "at the code."
+        ],
+        "pt": 15.5,
+        "text": "Point your phone’s camera at the code.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCta",
+      "kind": "farm",
+      "name": "v3 H words field backCta: the farm default, every fill: as sent",
+      "text": "Point your phone’s camera at the code.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "WHAT YOUR PAGE SHOWS"
+        ],
+        "pt": 7,
+        "text": "What your page shows",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "pointsTitle",
+      "kind": "farm",
+      "name": "v3 H words field pointsTitle: the farm default, every fill: as sent",
+      "text": "What your page shows",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "What the county has on record"
+        ],
+        "pt": 9.5,
+        "text": "What the county has on record",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "point1",
+      "kind": "farm",
+      "name": "v3 H words field point1: the farm default, every fill: as sent",
+      "text": "What the county has on record",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home’s own details"
+        ],
+        "pt": 9.5,
+        "text": "Your home’s own details",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "point2",
+      "kind": "farm",
+      "name": "v3 H words field point2: the farm default, every fill: as sent",
+      "text": "Your home’s own details",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Kept up to date for you"
+        ],
+        "pt": 9.5,
+        "text": "Kept up to date for you",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "point3",
+      "kind": "farm",
+      "name": "v3 H words field point3: the farm default, every fill: as sent",
+      "text": "Kept up to date for you",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "YOUR HOME’S PAGE"
+        ],
+        "pt": 8,
+        "text": "Your home’s page",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "kicker",
+      "kind": "farm",
+      "name": "v3 H words field kicker with lender words: refused, its default",
+      "text": "Call your loan officer",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "YOUR HOME’S PAGE"
+        ],
+        "pt": 8,
+        "text": "Your home’s page",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "kicker",
+      "kind": "sphere",
+      "name": "v3 H words field kicker with 東京 typed: refused, its default",
+      "text": "東京",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "YOUR HOME’S PAGE"
+        ],
+        "pt": 8,
+        "text": "Your home’s page",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "kicker",
+      "kind": "farm",
+      "name": "v3 H words field kicker cleared: empty, its default",
+      "text": "",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Your home, on",
+          "one page."
+        ],
+        "pt": 43,
+        "text": "Your home, on one page.",
+        "why": "does_not_fit",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "farm",
+      "name": "v3 H headline of 60 W: fits at no size, the default headline",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Testagent Sample, real estate agent with Sample Ridge Realty. License",
+          "#12345678-SA00. Equal Housing Opportunity. Values are estimates."
+        ],
+        "pt": 6.5,
+        "text": "Testagent Sample, real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "v3 H legal: the default with every fill: as sent",
+      "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+      "values": {
+        "agentName": "Testagent Sample",
+        "brokerage": "Sample Ridge Realty",
+        "licenseNumber": "12345678-SA00"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [],
+        "pt": null,
+        "text": "",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "v3 H legal: cleared words print no legal line",
+      "text": "",
+      "values": {
+        "agentName": "Testagent Sample",
+        "brokerage": "Sample Ridge Realty",
+        "licenseNumber": "12345678-SA00"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO SEE YOUR PAGE"
+        ],
+        "pt": 7.5,
+        "text": "Scan to see your page",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 H USPS: {zip} in the low back words field backCtaLead is refused: its default",
+      "text": "See the {zip} homes.",
+      "values": {
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO SEE YOUR PAGE"
+        ],
+        "pt": 7.5,
+        "text": "Scan to see your page",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 H USPS: a typed ZIP in the low back words field backCtaLead is refused: its default",
+      "text": "Homes near 84121.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO SEE YOUR PAGE"
+        ],
+        "pt": 7.5,
+        "text": "Scan to see your page",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 H USPS: a state and ZIP (UT 84070) brought in by the street fill into backCtaLead is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St, Sandy UT 84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO SEE YOUR PAGE"
+        ],
+        "pt": 7.5,
+        "text": "Scan to see your page",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 H USPS: a lower-case state and ZIP (ut 84070, HA-4165) brought in by the street fill into backCtaLead is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St, Sandy ut 84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO SEE YOUR PAGE"
+        ],
+        "pt": 7.5,
+        "text": "Scan to see your page",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 H USPS: a ZIP+4 with no state brought in by the street fill into backCtaLead is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "12 Elm St, Draper 84020-1234"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO SEE YOUR PAGE"
+        ],
+        "pt": 7.5,
+        "text": "Scan to see your page",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 H USPS: the mailing's own zip fill brought in by the street fill into backCtaLead is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "1 Oak Ln 84121",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO SEE YOUR PAGE"
+        ],
+        "pt": 7.5,
+        "text": "Scan to see your page",
+        "why": "does_not_fit",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 H USPS: a 5-digit house and unit number in the street fill of backCtaLead is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "1 OAK LN 84121"
+        ],
+        "pt": 7.5,
+        "text": "1 Oak Ln 84121",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 H USPS: a bare 5-digit run that is not the zip fill in the street fill of backCtaLead is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "1 Oak Ln 84121",
+        "zip": "84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "10 MAIN ST XUT 84070"
+        ],
+        "pt": 7.5,
+        "text": "10 Main St XUT 84070",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 H USPS: a state run into letters (XUT 84070) in the street fill of backCtaLead is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St XUT 84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "SCAN TO SEE YOUR PAGE"
+        ],
+        "pt": 7.5,
+        "text": "Scan to see your page",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 H USPS: a long s for an s (Mſ 84070, HA-4165) in the street fill of backCtaLead is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St Mſ 84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "H",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "CAFÉ µ STRAßE"
+        ],
+        "pt": 8,
+        "text": "Café µ Straße",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "kicker",
+      "kind": "farm",
+      "name": "v3 H case upper: kicker prints in capitals by upperMap (é -> É; ß, µ as typed)",
+      "text": "Café µ Straße",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi Testfirst, a home a few streets from you just came up for",
+          "sale. Scan the code for the photos and details, or call me and",
+          "I’ll show you around. And if you’ve wondered what your own",
+          "home would bring, I’m happy to talk it through."
+        ],
+        "pt": 10.5,
+        "text": "Hi Testfirst, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 I farm default note, 48 W's as the street: dropped if the note has {street}, the rest as sent",
+      "text": "Hi {first name}, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi Testfirst, a home a few streets from you just came up for",
+          "sale. Scan the code for the photos and details, or call me and",
+          "I’ll show you around. And if you’ve wondered what your own",
+          "home would bring, I’m happy to talk it through."
+        ],
+        "pt": 10.5,
+        "text": "Hi Testfirst, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 I farm default note, 東京 as the street: dropped if the note has {street}, the rest as sent",
+      "text": "Hi {first name}, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "東京",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi Testfirstabcdefghijklmno, a home a few streets from you",
+          "just came up for sale. Scan the code for the photos and",
+          "details, or call me and I’ll show you around. And if you’ve",
+          "wondered what your own home would bring, I’m happy to talk",
+          "it through."
+        ],
+        "pt": 10.5,
+        "text": "Hi Testfirstabcdefghijklmno, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 I farm default note, every fill a value: as sent",
+      "text": "Hi {first name}, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi, a home a few streets from you just came up for sale. Scan",
+          "the code for the photos and details, or call me and I’ll show",
+          "you around. And if you’ve wondered what your own home",
+          "would bring, I’m happy to talk it through."
+        ],
+        "pt": 10.5,
+        "text": "Hi, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 I farm default note, no fills: as sent with each fill dropped",
+      "text": "Hi {first name}, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hi Testfirst, a home a few streets from you just came up for",
+          "sale. Scan the code for the photos and details, or call me and",
+          "I’ll show you around. And if you’ve wondered what your own",
+          "home would bring, I’m happy to talk it through."
+        ],
+        "pt": 10.5,
+        "text": "Hi Testfirst, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "sphere",
+      "name": "v3 I sphere default note: as sent",
+      "text": "Hi {first name}, a home a few streets from you just came up for sale. Scan the code for the photos and details, or call me and I’ll show you around. And if you’ve wondered what your own home would bring, I’m happy to talk it through.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "OFFERED AT"
+        ],
+        "pt": 7,
+        "text": "Offered at",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "priceLead",
+      "kind": "farm",
+      "name": "v3 I words field priceLead: the farm default, every fill: as sent",
+      "text": "Offered at",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Scan for every photo"
+        ],
+        "pt": 8.5,
+        "text": "Scan for every photo",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "cta",
+      "kind": "farm",
+      "name": "v3 I words field cta: the farm default, every fill: as sent",
+      "text": "Scan for every photo",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "LISTING AGENT"
+        ],
+        "pt": 7,
+        "text": "Listing agent",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "agentTitle",
+      "kind": "farm",
+      "name": "v3 I words field agentTitle: the farm default, every fill: as sent",
+      "text": "Listing agent",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Want to see it in person? Call or text me",
+          "and I’ll open the door."
+        ],
+        "pt": 13,
+        "text": "Want to see it in person? Call or text me and I’ll open the door.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "callMe",
+      "kind": "farm",
+      "name": "v3 I words field callMe: the farm default, every fill: as sent",
+      "text": "Want to see it in person? Call or text me and I’ll open the door.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "JUST LISTED NEAR YOU"
+        ],
+        "pt": 7.5,
+        "text": "Just listed near you",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backKicker",
+      "kind": "farm",
+      "name": "v3 I words field backKicker: the farm default, every fill: as sent",
+      "text": "Just listed near you",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "A home near you is now for",
+          "sale."
+        ],
+        "pt": 21,
+        "text": "A home near you is now for sale.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backHeadline",
+      "kind": "farm",
+      "name": "v3 I words field backHeadline: the farm default, every fill: as sent",
+      "text": "A home near you is now for sale.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN FOR PHOTOS"
+        ],
+        "pt": 7.5,
+        "text": "Scan for photos",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 I words field backCtaLead: the farm default, every fill: as sent",
+      "text": "Scan for photos",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Every room, the price and the",
+          "details."
+        ],
+        "pt": 14,
+        "text": "Every room, the price and the details.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCta",
+      "kind": "farm",
+      "name": "v3 I words field backCta: the farm default, every fill: as sent",
+      "text": "Every room, the price and the details.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "OFFERED AT"
+        ],
+        "pt": 7,
+        "text": "Offered at",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "priceLead",
+      "kind": "farm",
+      "name": "v3 I words field priceLead with lender words: refused, its default",
+      "text": "Call your loan officer",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "OFFERED AT"
+        ],
+        "pt": 7,
+        "text": "Offered at",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "priceLead",
+      "kind": "sphere",
+      "name": "v3 I words field priceLead with 東京 typed: refused, its default",
+      "text": "東京",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "OFFERED AT"
+        ],
+        "pt": 7,
+        "text": "Offered at",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "priceLead",
+      "kind": "farm",
+      "name": "v3 I words field priceLead cleared: empty, its default",
+      "text": "",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "JUST LISTED"
+        ],
+        "pt": 9.5,
+        "text": "Just listed",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "farm",
+      "name": "v3 I headline of 60 W: fits at no size, the default headline",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Testagent Sample, real estate agent with Sample Ridge Realty. License",
+          "#12345678-SA00. Equal Housing Opportunity. Values are estimates."
+        ],
+        "pt": 6.5,
+        "text": "Testagent Sample, real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "v3 I legal: the default with every fill: as sent",
+      "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+      "values": {
+        "agentName": "Testagent Sample",
+        "brokerage": "Sample Ridge Realty",
+        "licenseNumber": "12345678-SA00"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [],
+        "pt": null,
+        "text": "",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "v3 I legal: cleared words print no legal line",
+      "text": "",
+      "values": {
+        "agentName": "Testagent Sample",
+        "brokerage": "Sample Ridge Realty",
+        "licenseNumber": "12345678-SA00"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN FOR PHOTOS"
+        ],
+        "pt": 7.5,
+        "text": "Scan for photos",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 I USPS: {zip} in the low back words field backCtaLead is refused: its default",
+      "text": "See the {zip} homes.",
+      "values": {
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN FOR PHOTOS"
+        ],
+        "pt": 7.5,
+        "text": "Scan for photos",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 I USPS: a typed ZIP in the low back words field backCtaLead is refused: its default",
+      "text": "Homes near 84121.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN FOR PHOTOS"
+        ],
+        "pt": 7.5,
+        "text": "Scan for photos",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 I USPS: a state and ZIP (UT 84070) brought in by the street fill into backCtaLead is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St, Sandy UT 84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN FOR PHOTOS"
+        ],
+        "pt": 7.5,
+        "text": "Scan for photos",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 I USPS: a lower-case state and ZIP (ut 84070, HA-4165) brought in by the street fill into backCtaLead is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St, Sandy ut 84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN FOR PHOTOS"
+        ],
+        "pt": 7.5,
+        "text": "Scan for photos",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 I USPS: a ZIP+4 with no state brought in by the street fill into backCtaLead is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "12 Elm St, Draper 84020-1234"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN FOR PHOTOS"
+        ],
+        "pt": 7.5,
+        "text": "Scan for photos",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 I USPS: the mailing's own zip fill brought in by the street fill into backCtaLead is refused: its default",
+      "text": "{street}",
+      "values": {
+        "street": "1 Oak Ln 84121",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN FOR PHOTOS"
+        ],
+        "pt": 7.5,
+        "text": "Scan for photos",
+        "why": "does_not_fit",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 I USPS: a 5-digit house and unit number in the street fill of backCtaLead is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "1 OAK LN 84121"
+        ],
+        "pt": 7.5,
+        "text": "1 Oak Ln 84121",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 I USPS: a bare 5-digit run that is not the zip fill in the street fill of backCtaLead is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "1 Oak Ln 84121",
+        "zip": "84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "10 MAIN ST XUT 84070"
+        ],
+        "pt": 7.5,
+        "text": "10 Main St XUT 84070",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 I USPS: a state run into letters (XUT 84070) in the street fill of backCtaLead is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St XUT 84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "SCAN FOR PHOTOS"
+        ],
+        "pt": 7.5,
+        "text": "Scan for photos",
+        "why": "empty",
+        "words": "default_used"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 I USPS: a long s for an s (Mſ 84070, HA-4165) in the street fill of backCtaLead is not a ZIP after the fills: as sent or dropped, never refused",
+      "text": "{street}",
+      "values": {
+        "street": "10 Main St Mſ 84070"
+      },
+      "version": 1
+    },
+    {
+      "entry": "I",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "CAFÉ µ STRAßE"
+        ],
+        "pt": 7,
+        "text": "Café µ Straße",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "priceLead",
+      "kind": "farm",
+      "name": "v3 I case upper: priceLead prints in capitals by upperMap (é -> É; ß, µ as typed)",
+      "text": "Café µ Straße",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "too_wide"
+          }
+        ],
+        "lines": [
+          "I help families here buy and sell homes. Your home now has its",
+          "own free page; scan the code to see it, and call me any time",
+          "you have a question."
+        ],
+        "pt": 11,
+        "text": "I help families here buy and sell homes. Your home now has its own free page; scan the code to see it, and call me any time you have a question.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 J farm default note, 48 W's as the street: dropped if the note has {street}, the rest as sent",
+      "text": "I help families here buy and sell homes. Your {street} home now has its own free page; scan the code to see it, and call me any time you have a question.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [
+          {
+            "key": "street",
+            "reason": "cannot_print"
+          }
+        ],
+        "lines": [
+          "I help families here buy and sell homes. Your home now has its",
+          "own free page; scan the code to see it, and call me any time",
+          "you have a question."
+        ],
+        "pt": 11,
+        "text": "I help families here buy and sell homes. Your home now has its own free page; scan the code to see it, and call me any time you have a question.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 J farm default note, 東京 as the street: dropped if the note has {street}, the rest as sent",
+      "text": "I help families here buy and sell homes. Your {street} home now has its own free page; scan the code to see it, and call me any time you have a question.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "東京",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "I help families here buy and sell homes. Your 14820 W Sample",
+          "Ridge Mountain View Dr Unit 12000 home now has its own free",
+          "page; scan the code to see it, and call me any time you have a",
+          "question."
+        ],
+        "pt": 11,
+        "text": "I help families here buy and sell homes. Your 14820 W Sample Ridge Mountain View Dr Unit 12000 home now has its own free page; scan the code to see it, and call me any time you have a question.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 J farm default note, every fill a value: as sent",
+      "text": "I help families here buy and sell homes. Your {street} home now has its own free page; scan the code to see it, and call me any time you have a question.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "I help families here buy and sell homes. Your home now has its",
+          "own free page; scan the code to see it, and call me any time",
+          "you have a question."
+        ],
+        "pt": 11,
+        "text": "I help families here buy and sell homes. Your home now has its own free page; scan the code to see it, and call me any time you have a question.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "farm",
+      "name": "v3 J farm default note, no fills: as sent with each fill dropped",
+      "text": "I help families here buy and sell homes. Your {street} home now has its own free page; scan the code to see it, and call me any time you have a question.",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "I help families here buy and sell homes. Your 1482 E Sample",
+          "Ridge Dr home now has its own free page; scan the code to see",
+          "it, and call me any time you have a question."
+        ],
+        "pt": 11,
+        "text": "I help families here buy and sell homes. Your 1482 E Sample Ridge Dr home now has its own free page; scan the code to see it, and call me any time you have a question.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "note",
+      "kind": "sphere",
+      "name": "v3 J sphere default note: as sent",
+      "text": "I help families here buy and sell homes. Your {street} home now has its own free page; scan the code to see it, and call me any time you have a question.",
+      "values": {
+        "firstName": "Testfirst",
+        "street": "1482 E Sample Ridge Dr",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SAY HELLO"
+        ],
+        "pt": 8,
+        "text": "Say hello",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "ctaLead",
+      "kind": "farm",
+      "name": "v3 J words field ctaLead: the farm default, every fill: as sent",
+      "text": "Say hello",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Hello,"
+        ],
+        "pt": 53.5,
+        "text": "Hello,",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "greeting",
+      "kind": "farm",
+      "name": "v3 J words field greeting: the farm default, every fill: as sent",
+      "text": "Hello,",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Ask me anything about buying or selling a home here. I’m a call",
+          "away."
+        ],
+        "pt": 10.5,
+        "text": "Ask me anything about buying or selling a home here. I’m a call away.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "support",
+      "kind": "farm",
+      "name": "v3 J words field support: the farm default, every fill: as sent",
+      "text": "Ask me anything about buying or selling a home here. I’m a call away.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "REAL ESTATE AGENT"
+        ],
+        "pt": 7,
+        "text": "Real estate agent",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "agentTitle",
+      "kind": "farm",
+      "name": "v3 J words field agentTitle: the farm default, every fill: as sent",
+      "text": "Real estate agent",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SCAN TO SEE"
+        ],
+        "pt": 7.5,
+        "text": "Scan to see",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCtaLead",
+      "kind": "farm",
+      "name": "v3 J words field backCtaLead: the farm default, every fill: as sent",
+      "text": "Scan to see",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "your home’s page"
+        ],
+        "pt": 20,
+        "text": "your home’s page",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backCta",
+      "kind": "farm",
+      "name": "v3 J words field backCta: the farm default, every fill: as sent",
+      "text": "your home’s page",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "A LITTLE ABOUT ME"
+        ],
+        "pt": 7.5,
+        "text": "A little about me",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backKicker",
+      "kind": "farm",
+      "name": "v3 J words field backKicker: the farm default, every fill: as sent",
+      "text": "A little about me",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Nice to meet you, Testfirstabcdefghijklmno."
+        ],
+        "pt": 17,
+        "text": "Nice to meet you, Testfirstabcdefghijklmno.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "backHeadline",
+      "kind": "farm",
+      "name": "v3 J words field backHeadline: the farm default, every fill: as sent",
+      "text": "Nice to meet you, {first name}.",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Lives nearby"
+        ],
+        "pt": 14,
+        "text": "Lives nearby",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "thing1",
+      "kind": "farm",
+      "name": "v3 J words field thing1: the farm default, every fill: as sent",
+      "text": "Lives nearby",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Knows the local",
+          "sales"
+        ],
+        "pt": 14,
+        "text": "Knows the local sales",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "thing2",
+      "kind": "farm",
+      "name": "v3 J words field thing2: the farm default, every fill: as sent",
+      "text": "Knows the local sales",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Answers the",
+          "phone"
+        ],
+        "pt": 14,
+        "text": "Answers the phone",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "thing3",
+      "kind": "farm",
+      "name": "v3 J words field thing3: the farm default, every fill: as sent",
+      "text": "Answers the phone",
+      "values": {
+        "firstName": "Testfirstabcdefghijklmno",
+        "street": "14820 W Sample Ridge Mountain View Dr Unit 12000",
+        "zip": "84121"
+      },
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SAY HELLO"
+        ],
+        "pt": 8,
+        "text": "Say hello",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "ctaLead",
+      "kind": "farm",
+      "name": "v3 J words field ctaLead with lender words: refused, its default",
+      "text": "Call your loan officer",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SAY HELLO"
+        ],
+        "pt": 8,
+        "text": "Say hello",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "ctaLead",
+      "kind": "sphere",
+      "name": "v3 J words field ctaLead with 東京 typed: refused, its default",
+      "text": "東京",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "SAY HELLO"
+        ],
+        "pt": 8,
+        "text": "Say hello",
+        "why": "refused",
+        "words": "default_used"
+      },
+      "field": "ctaLead",
+      "kind": "farm",
+      "name": "v3 J words field ctaLead cleared: empty, its default",
+      "text": "",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "I help neighbors here buy",
+          "and sell homes."
+        ],
+        "pt": 31,
+        "text": "I help neighbors here buy and sell homes.",
+        "why": "does_not_fit",
+        "words": "default_used"
+      },
+      "field": "headline",
+      "kind": "farm",
+      "name": "v3 J headline of 60 W: fits at no size, the default headline",
+      "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "values": {},
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "Testagent Sample, real estate agent with Sample Ridge Realty. License",
+          "#12345678-SA00. Equal Housing Opportunity. Values are estimates."
+        ],
+        "pt": 6.5,
+        "text": "Testagent Sample, real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "sphere",
+      "name": "v3 J legal: the default with every fill: as sent",
+      "text": "{agent name}, real estate agent with {brokerage}. License #{number}. Equal Housing Opportunity. Values are estimates.",
+      "values": {
+        "agentName": "Testagent Sample",
+        "brokerage": "Sample Ridge Realty",
+        "licenseNumber": "12345678-SA00"
+      },
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [],
+        "lines": [],
+        "pt": null,
+        "text": "",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "legal",
+      "kind": "farm",
+      "name": "v3 J legal: cleared words print no legal line",
+      "text": "",
+      "values": {
+        "agentName": "Testagent Sample",
+        "brokerage": "Sample Ridge Realty",
+        "licenseNumber": "12345678-SA00"
+      },
+      "version": 1
+    },
+    {
+      "entry": "J",
+      "expect": {
+        "dropped": [],
+        "lines": [
+          "CAFÉ µ STRAßE"
+        ],
+        "pt": 8,
+        "text": "Café µ Straße",
+        "why": null,
+        "words": "as_sent"
+      },
+      "field": "ctaLead",
+      "kind": "farm",
+      "name": "v3 J case upper: ctaLead prints in capitals by upperMap (é -> É; ß, µ as typed)",
+      "text": "Café µ Straße",
+      "values": {},
       "version": 1
     }
   ]
