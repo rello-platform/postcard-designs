@@ -348,9 +348,11 @@ A@1-D@1 went when A@2-D@2 replaced them, so the picker offers E@2-J@2. `tests/19
 auditor's texts (`tests/fixtures/audit162/legal-texts.json`) to every E@2-J@2 box by Report-Engine's last step for words never
 cut. The texts are what Report-Engine builds for the auditor's AUDIT 162 requests, each with its request, its sentence (complete,
 or without the licence), its lines at 6 pt and the Report-Engine commit they were read at: `regen-legal-texts.py` beside the
-fixture writes it (`--check` compares) from the requests in `tests/fixtures/audit162/requests/`. The auditor's own request
-files were not kept, so `rebuild-requests.py` rebuilds them from the audit report's words (report and lines named in the
-fixture's provenance). At Report-Engine 8ad013b they give the earlier fixture byte for byte. E-license takes 10 lines with its
+fixture writes it (`--check` compares) from the requests in `tests/fixtures/audit162/requests/`. Those are the auditor's own
+files, copied byte for byte from the auditor's evidence folder (`ChatGPT Project Folders/Audits/home-insight/work/
+audit162-phase3-evidence/`, linked from the report's lines 9, 15 and 33). The fixture's provenance gives each file's sha256 and
+source, and tests/19 checks both. E-license's other three licences are derived from E-license.json with only the licence number
+changed, and labelled so. At Report-Engine 8ad013b these files give the earlier fixture byte for byte. E-license takes 10 lines with its
 licence and 9 without in a plain wrap; E-overflow takes 10 either way. On E@1 (9) Report-Engine 8ad013b printed E-license
 without the licence. Since Report-Engine #62 fix 7 (AUDIT 164 HA-4255), the complete sentence is tried filled to the line ends
 before any shorter one, so E-license prints with each of the auditor's four licences, and E-overflow prints complete.

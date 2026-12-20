@@ -6,7 +6,8 @@
 // keeps 1 pt). Nothing else moves. E@1-J@1 stay published (old pins resolve and print), retired from
 // the picker as A@1-D@1 were. The measure is Report-Engine's last step for words that are never cut (fit_fixed): at 6 pt, as
 // many lines as the box's height holds, a word wider than the box broken at a character.
-import { existsSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { isSelectable, validateEntry } from "../src/index.js";
@@ -22,15 +23,23 @@ const capacity = (l: TextLayer) => Math.floor(l.rect.h / (6 * l.lineHeight) + 1e
 const bottom = (r: Rect) => r.y + r.h;
 const rectOf = (l: Layer): Rect => (l as { rect: Rect }).rect;
 const intersects = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-type FixtureEntry = { request: string; sentence: string; linesAt6: number; rePrints: { design: string; sentence: string; lines: number; pt: number; filledToLineEnds: boolean } };
-type Fixture = { count: number; entries: Record<string, FixtureEntry>; provenance: Record<string, string>; texts: Record<string, string> };
+type FixtureEntry = { request: string; derivedLicense?: string; sentence: string; linesAt6: number; rePrints: { design: string; sentence: string; lines: number; pt: number; filledToLineEnds: boolean } };
+type Fixture = { count: number; entries: Record<string, FixtureEntry>; provenance: Record<string, string> & { requestFiles: Record<string, { sha256: string; source: string }> }; texts: Record<string, string> };
 const FIXTURE_PATH = "tests/fixtures/audit162/legal-texts.json";
 const FIXTURE = readJson<Fixture>(FIXTURE_PATH);
 const TEXTS = FIXTURE.texts;
 // AUDIT 163 HA-4209: the texts are what Report-Engine builds for the auditor's requests, written by regen-legal-texts.py beside the
 // fixture. Two inputs for E: E-overflow (10 lines at 6 pt with or without its licence) and E-license (10 with, 9 without).
 const E_OVERFLOW = "e-agent-ha4065-sa84121ab", E_LICENSE = "e-license-sa84121ab", WITHOUT = "-without-licence";
-// E-license's other three licences (AUDIT 162 P3 report line 33): key -> licence
+// the auditor's own AUDIT 162 P3 requests, copied byte for byte from Audits/home-insight/work/audit162-phase3-evidence/ (AUDIT 168
+// HA-4287: the sha256 the auditor gives for each)
+const ORIGINALS: Record<string, string> = {
+  "E-license.json": "2cb71d95fe319ac40e2f1f6a519b7635256d2a35fd4ff7ae0fb79b6a2fe077eb",
+  "E-overflow.json": "1848cb3d52189631c965e46c87fd2011429760cf091807e7277122fe9d0cedb7",
+  "G-overflow.json": "0ef5bd2a2395292fb68eeacb1f59b1116e12e32bb1a3ec90f6d47e3357280fdb",
+};
+const REQUESTS_DIR = join(ROOT, "tests/fixtures/audit162/requests");
+// E-license's other three licences (AUDIT 162 P3 report line 33), derived by the generator from E-license.json: key -> licence
 const E_LICENSE_VARIANTS: Record<string, string> = { "e-license-sa84121": "SA-84121", "e-license-84121": "84121", "e-license-sa98765ab": "SA-98765-AB" };
 
 /** Lines `text` takes at 6 pt in `l` (greedy by the catalogue's advances; a word wider than the box breaks at a character). */
@@ -85,16 +94,20 @@ describe("AUDIT 162 HA-4193/4196: E@2-J@2's legal box holds what A@2's holds", (
     expect(FIXTURE.provenance.reCommit).toMatch(/^[0-9a-f]{40}$/);
     expect(FIXTURE.provenance.command).toContain("tests/fixtures/audit162/regen-legal-texts.py");
     expect(FIXTURE.provenance.reFunctions).toContain("_legal_text_without_licence");
-    // the requests are rebuilt from the auditor's words (their own JSONs were not retained): the report and its lines are named
-    expect(FIXTURE.provenance.requestsRebuilt).toContain("audit162-phase3-re62-copy.md");
-    expect(FIXTURE.provenance.requestsRebuilt).toContain("not retained");
-    expect(FIXTURE.provenance.requestsRebuilt).toMatch(/line 9.*line 15.*line 33/);
-    expect(existsSync(join(ROOT, "tests/fixtures/audit162/rebuild-requests.py"))).toBe(true);
+    // the requests are the auditor's own files, each pinned by its sha256 and its source (AUDIT 168 HA-4287)
+    expect(readdirSync(REQUESTS_DIR).sort()).toEqual(Object.keys(ORIGINALS).sort());
+    for (const [f, sha] of Object.entries(ORIGINALS)) {
+      expect([f, createHash("sha256").update(readFileSync(join(REQUESTS_DIR, f))).digest("hex")]).toEqual([f, sha]);
+      expect([f, FIXTURE.provenance.requestFiles[f]!.sha256]).toEqual([f, sha]);
+      expect([f, FIXTURE.provenance.requestFiles[f]!.source]).toEqual([f, `ChatGPT Project Folders/Audits/home-insight/work/audit162-phase3-evidence/${f}`]);
+    }
+    expect(Object.keys(FIXTURE.provenance.requestFiles).sort()).toEqual(Object.keys(ORIGINALS).sort());
+    expect(JSON.stringify(FIXTURE.provenance)).not.toMatch(/not retained|rebuil/i);
+    expect(existsSync(join(ROOT, "tests/fixtures/audit162/rebuild-requests.py"))).toBe(false);
     expect(existsSync(join(ROOT, "tests/fixtures/audit162/regen-legal-texts.py"))).toBe(true);
     for (const k of keys) {
       const e = FIXTURE.entries[k]!;
-      expect([k, ["E-overflow.json", "E-license.json", "E-license-SA-84121.json", "E-license-84121.json", "E-license-SA-98765-AB.json", "G-overflow.json"].includes(e.request), ["complete", "without licence"].includes(e.sentence)]).toEqual([k, true, true]);
-      expect([k, existsSync(join(ROOT, "tests/fixtures/audit162/requests", e.request))]).toEqual([k, true]);
+      expect([k, Object.keys(ORIGINALS).includes(e.request), ["complete", "without licence"].includes(e.sentence)]).toEqual([k, true, true]);
       expect([k, Number.isInteger(e.linesAt6), Number.isInteger(e.rePrints.lines), typeof e.rePrints.filledToLineEnds]).toEqual([k, true, true, "boolean"]);
     }
     // each text's own request (the old fixture gave E-overflow's sentence to E-license too), and each shorter sentence is its own
@@ -103,9 +116,11 @@ describe("AUDIT 162 HA-4193/4196: E@2-J@2's legal box holds what A@2's holds", (
       [E_OVERFLOW]: ["E-overflow.json", "complete"], [E_OVERFLOW + WITHOUT]: ["E-overflow.json", "without licence"],
       [E_LICENSE]: ["E-license.json", "complete"], [E_LICENSE + WITHOUT]: ["E-license.json", "without licence"],
       "g-cobrand-80w": ["G-overflow.json", "complete"],
-      "e-license-sa84121": ["E-license-SA-84121.json", "complete"], "e-license-84121": ["E-license-84121.json", "complete"],
-      "e-license-sa98765ab": ["E-license-SA-98765-AB.json", "complete"],
+      "e-license-sa84121": ["E-license.json", "complete"], "e-license-84121": ["E-license.json", "complete"],
+      "e-license-sa98765ab": ["E-license.json", "complete"],
     });
+    // the three other licences are derived (labelled): E-license.json with only its licenseNumber changed; the rest name none
+    expect(Object.fromEntries(keys.map((k) => [k, FIXTURE.entries[k]!.derivedLicense ?? null]))).toEqual(Object.fromEntries(keys.map((k) => [k, E_LICENSE_VARIANTS[k] ?? null])));
     // each other licence is E-license's sentence with only its licence changed
     for (const [k, lic] of Object.entries(E_LICENSE_VARIANTS)) expect([k, TEXTS[k]]).toEqual([k, TEXTS[E_LICENSE]!.replace(" License #SA-84121-AB.", ` License #${lic}.`)]);
     for (const k of [E_OVERFLOW, E_LICENSE]) {

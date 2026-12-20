@@ -1,48 +1,38 @@
 {
+  "format": "postcard",
+  "print_profile": "vendor",
   "branding": {
-    "coBranded": true,
     "loanOfficer": {
-      "company": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
-      "companyNmls": "7654321",
       "name": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
       "nmls": "1234567",
-      "phone": "(801) 555-0100"
-    },
-    "partner": {
       "company": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
-      "name": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+      "companyNmls": "7654321",
+      "phone": "801-555-0100"
+    },
+    "coBranded": true,
+    "partner": {
+      "name": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "company": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
     }
   },
-  "design": {
-    "colourSet": "standard",
-    "entrySha256": "1074f85ccff2a3126e9a8006a94d459a125536d11923ab3f60dffe7eb23ab7f2",
-    "fills": {
-      "firstName": "Testfirst",
-      "street": "1482 E Sample Ridge Dr",
-      "zip": "84121"
-    },
-    "headline": "Hello",
-    "id": "G",
-    "note": "See your page.",
-    "version": 1
-  },
-  "format": "postcard",
+  "sides": "front_back",
   "homes": [
     {
+      "qrUrl": "https://avery-sample.homeinsight.app/h/k0001Zt7",
+      "ownerName": "Avery",
       "address": {
-        "city": "Cottonwood Heights",
         "line1": "1481 E Sample Ridge Dr",
+        "city": "Sandy",
         "state": "UT",
         "zip": "84121"
-      },
-      "ownerName": "Testfirst Sample",
-      "qrUrl": "https://avery-sample.homeinsight.app/h/k0001Zt7",
-      "taxFact": {
-        "amount": 3101,
-        "year": 2026
       }
     }
   ],
-  "print_profile": "vendor",
-  "sides": "front_back"
+  "design": {
+    "id": "G",
+    "version": 1,
+    "entrySha256": "1074f85ccff2a3126e9a8006a94d459a125536d11923ab3f60dffe7eb23ab7f2",
+    "headline": "Hello",
+    "note": "See your page."
+  }
 }

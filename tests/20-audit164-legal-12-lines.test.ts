@@ -14,7 +14,8 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { isSelectable, validateEntry } from "../src/index.js";
+import { checkWords, isSelectable, validateEntry } from "../src/index.js";
+import { countChars } from "../src/words.js";
 import { fitTextWith, unitsOf } from "../src/fit.js";
 import type { DesignEntry, Fonts, Layer, Rect, TextLayer } from "../src/types.js";
 import { disk, readJson, ROOT } from "./helpers.js";
@@ -136,30 +137,33 @@ describe("AUDIT 164 HA-4235: E@3-J@3's legal box holds the worst case from the m
     const n3 = layer(must("I", 3), "note"), n2 = layer(must("I", 2), "note");
     // the fit first (a box shrunk past it fails here, not only on the pinned numbers at the end)
     const f = fontsOf(must("I", 3));
-    // the case the ruling names: a 6-line note that fit @2 at 9.5 pt (more words each time until it needs 6 lines at 9.5)
-    const word = "neighbourhood", ws: string[] = [];
-    let six = "";
-    for (let k = 1; k < 200 && !six; k++) {
-      ws.push(k % 3 ? word : "is");
-      const t = ws.join(" "), g = fitTextWith(n2, t, f);
-      if (g.fits && g.pt === 9.5 && g.lines.length === 6) six = t;
-    }
-    expect(six.length > 0).toBe(true);
+    // the case the ruling names: a 6-line note that fit @2 at 9.5 pt. AUDIT 168 HA-4288: a note a sender can send (at most the
+    // note's 320 characters, checkWords accepts it): 21 x "neighbourhood", 293 characters, the auditor's
+    const six = Array(21).fill("neighbourhood").join(" ");
+    expect([countChars(six), countChars(six) <= layer(must("I", 3), "note").maxChars!, checkWords(must("I", 3), "note", six).ok, checkWords(must("I", 2), "note", six).ok]).toEqual([293, true, true, true]);
     const got2 = fitTextWith(n2, six, f), got3 = fitTextWith(n3, six, f);
     expect([got2.fits, got2.pt, got2.lines.length]).toEqual([true, 9.5, 6]);
     expect([got3.fits, got3.pt, got3.lines.join(" ")]).toEqual([true, 8.5, six]);  // complete, at the floor
-    // and every note @2 prints, @3 prints complete: notes of 1..N words of mixed widths, each one that fits @2 fits @3
-    const pool = ["a", "is", "home", "your", "street", "Wellington", "neighbourhood", "WWWWW", "\u00e9t\u00e9", "1,250,000"];
-    let fitted2 = 0, lost = 0;
-    for (let seed = 0; seed < 400; seed++) {
-      const n = 1 + (seed * 7919) % 80, t = Array.from({ length: n }, (_, i) => pool[(seed * 31 + i * 17 + (i * i) % 7) % pool.length]!).join(" ");
+    // and every note @2 prints, @3 prints complete: 400 distinct notes a sender can send (checkWords accepts each), of mixed word
+    // widths and lengths, from a seeded generator (AUDIT 168 HA-4288: the old seeds repeated every 80); each that fits @2 fits @3
+    const pool = ["a", "is", "home", "your", "street", "Wellington", "neighbourhood", "WWWWW", "\u00e9t\u00e9", "1,250,000", "Mmm", "il"];
+    let x = 1;
+    const rnd = (m: number) => { x = (Math.imul(x, 1103515245) + 12345) >>> 0; return (x >>> 8) % m; };
+    const notes = new Set<string>();
+    while (notes.size < 400) {
+      const t = Array.from({ length: 1 + rnd(60) }, () => pool[rnd(pool.length)]!).join(" ");
+      if (checkWords(must("I", 3), "note", t).ok) notes.add(t);
+    }
+    let fitted2 = 0, smaller = 0, lost = 0;
+    for (const t of notes) {
       const a = fitTextWith(n2, t, f);
       if (!a.fits) continue;
       fitted2++;
       const b = fitTextWith(n3, t, f);
       if (!b.fits || b.lines.join(" ") !== t || b.pt! < n3.minPt) lost++;
+      else if (b.pt! < a.pt!) smaller++;
     }
-    expect([fitted2 > 100, lost]).toEqual([true, 0]);
+    expect([notes.size, fitted2 > 200, smaller > 10, lost]).toEqual([400, true, true, 0]);
     // the cost, measured: at 9-9.5 pt @2 held 6 lines, @3 holds 5; at 8.5 both hold 6 (6 x 8.5 x 1.55 = 79.05 <= 82.5)
     const holds = (n: TextLayer, pt: number) => Math.min(n.maxLines, Math.floor(n.rect.h / (pt * n.lineHeight) + 1e-9));
     expect([10.5, 10, 9.5, 9, 8.5].map((pt) => [pt, holds(n2, pt), holds(n3, pt)])).toEqual([[10.5, 5, 5], [10, 5, 5], [9.5, 6, 5], [9, 6, 5], [8.5, 6, 6]]);

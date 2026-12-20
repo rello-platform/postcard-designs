@@ -26,6 +26,7 @@
       "sentence": "without licence"
     },
     "e-license-84121": {
+      "derivedLicense": "84121",
       "linesAt6": 10,
       "rePrints": {
         "design": "E@1",
@@ -34,10 +35,11 @@
         "pt": 6.0,
         "sentence": "complete"
       },
-      "request": "E-license-84121.json",
+      "request": "E-license.json",
       "sentence": "complete"
     },
     "e-license-sa84121": {
+      "derivedLicense": "SA-84121",
       "linesAt6": 10,
       "rePrints": {
         "design": "E@1",
@@ -46,7 +48,7 @@
         "pt": 6.0,
         "sentence": "complete"
       },
-      "request": "E-license-SA-84121.json",
+      "request": "E-license.json",
       "sentence": "complete"
     },
     "e-license-sa84121ab": {
@@ -74,6 +76,7 @@
       "sentence": "without licence"
     },
     "e-license-sa98765ab": {
+      "derivedLicense": "SA-98765-AB",
       "linesAt6": 10,
       "rePrints": {
         "design": "E@1",
@@ -82,7 +85,7 @@
         "pt": 6.0,
         "sentence": "complete"
       },
-      "request": "E-license-SA-98765-AB.json",
+      "request": "E-license.json",
       "sentence": "complete"
     },
     "g-cobrand-80w": {
@@ -103,8 +106,21 @@
     "measure": "linesAt6: RE's _wrap_reportlab at 6 pt in a 253 pt measure (A@2's and E@2-J@2's legal width)",
     "reCommit": "f427ff746fb9093d18d1571caa167c8b3f6132f2",
     "reFunctions": "app/templates/postcard_design.py: _legal_text, _legal_text_without_licence and _fit_legal, with _low_zip_values (the ZIP values an E-J back passes)",
-    "requests": "the AUDIT 162 P3 auditor's synthetic requests, rebuilt in tests/fixtures/audit162/requests/: E-overflow.json, E-license.json (and its three other licences), G-overflow.json",
-    "requestsRebuilt": "the auditor's own JSONs (audit162-phase3-evidence/) were not retained. rebuild-requests.py builds each from the auditor's words in ~/Agents/Prompts/home-insight/pastebacks/evidence/audit162-phase3-re62-copy.md (G-overflow: line 9; E-overflow: line 15; E-license: line 33, its four licences), the E-license name and brokerage from the text RE 8ad013b built for the original (legal-texts.json @ c19e676). Proof: at RE 8ad013b the rebuilt requests give the c19e676 legal-texts.json byte for byte (regen-legal-texts.py @ c19e676 --check: what RE builds)."
+    "requestFiles": {
+      "E-license.json": {
+        "sha256": "2cb71d95fe319ac40e2f1f6a519b7635256d2a35fd4ff7ae0fb79b6a2fe077eb",
+        "source": "ChatGPT Project Folders/Audits/home-insight/work/audit162-phase3-evidence/E-license.json"
+      },
+      "E-overflow.json": {
+        "sha256": "1848cb3d52189631c965e46c87fd2011429760cf091807e7277122fe9d0cedb7",
+        "source": "ChatGPT Project Folders/Audits/home-insight/work/audit162-phase3-evidence/E-overflow.json"
+      },
+      "G-overflow.json": {
+        "sha256": "0ef5bd2a2395292fb68eeacb1f59b1116e12e32bb1a3ec90f6d47e3357280fdb",
+        "source": "ChatGPT Project Folders/Audits/home-insight/work/audit162-phase3-evidence/G-overflow.json"
+      }
+    },
+    "requests": "the AUDIT 162 P3 auditor's own synthetic requests, copied byte for byte into tests/fixtures/audit162/requests/ from the auditor's evidence folder (requestFiles: sha256 and source); linked from the report work/audit162-phase3-re62.md, lines 9 (G-overflow), 15 (E-overflow) and 33 (E-license, whose other three licences are derived here: entries with derivedLicense)"
   },
   "texts": {
     "e-agent-ha4065-sa84121ab": "W ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰, real estate agent with ‰‰‰‰‰‰‰‰‰‰‰‰‰‰ W‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰. License #SA-84121-AB. Equal Housing Opportunity. Values are estimates.",

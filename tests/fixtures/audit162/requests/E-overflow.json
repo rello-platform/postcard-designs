@@ -1,50 +1,33 @@
 {
-  "areaMarketLine": {
-    "period": "Sep to Nov 2026",
-    "source": "Redfin",
-    "text": "Homes sold in the last 3 months: 41",
-    "zip": "84092"
-  },
+  "format": "postcard",
+  "print_profile": "vendor",
   "branding": {
     "sender": {
-      "brokerage": "‰‰‰‰‰‰‰‰‰‰‰‰‰‰ W‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰",
-      "brokerageLicense": "BR-9876",
       "kind": "agent",
+      "name": "W \u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030 \u2030 \u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030 \u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030",
       "licenseNumber": "SA-84121-AB",
-      "name": "W ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰",
+      "brokerage": "\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030 W\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030 \u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030 \u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030\u2030",
+      "brokerageLicense": "BR-9876",
       "phone": "(801) 555-0142"
     }
   },
-  "design": {
-    "colourSet": "standard",
-    "entrySha256": "80eb385d403714850dfdfbc34dec0a3a70dc3168a404fc6f23d0bbb2a1a7f0bf",
-    "fills": {
-      "firstName": "Testfirst",
-      "street": "1482 E Sample Ridge Dr",
-      "zip": "84121"
-    },
-    "headline": "Your street, from above.",
-    "id": "E",
-    "note": "Hi {first name}, I made a page for your {street} home. Scan the front to see it.",
-    "version": 1
-  },
-  "format": "postcard",
   "homes": [
     {
+      "qrUrl": "https://avery-sample.homeinsight.app/h/k0001Zt7",
+      "ownerName": "Avery",
       "address": {
+        "line1": "1481 E Sample Ridge Dr",
         "city": "Sandy",
-        "line1": "101 Example St",
-        "state": "CA",
-        "zip": "84092"
-      },
-      "ownerName": "Alex Rivera",
-      "qrUrl": "https://casey-morgan.homeinsight.app/h/k0001Xq9Zr2",
-      "taxFact": {
-        "amount": 3215,
-        "year": 2026
+        "state": "UT",
+        "zip": "84121"
       }
     }
   ],
-  "print_profile": "vendor",
-  "sides": "one_pdf"
+  "design": {
+    "id": "E",
+    "version": 1,
+    "entrySha256": "80eb385d403714850dfdfbc34dec0a3a70dc3168a404fc6f23d0bbb2a1a7f0bf",
+    "headline": "Hello",
+    "note": "See your page."
+  }
 }
