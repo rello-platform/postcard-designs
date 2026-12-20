@@ -158,9 +158,10 @@ data:
   2.75 in from the bottom) may not carry `{zip}`, a typed 5-digit ZIP or "XX 12345": `zip_low`, with the words in
   `tokens.zipRule.message` ("ZIP codes go on the front or the top of the back: the post office reads the lower back for
   addresses."). See "USPS clear zones". What a fill brings in is read after the fills, by `printedWords` (AUDIT 160
-  HA-4154): in such a slot, words that after the fills carry, as a whole token, the mailing's own `{zip}` value, a USPS
-  state code with one space and 5 digits (optionally -4: "UT 84070", "UT 84070-1234") or any 5-4 digit run ("84070-1234")
-  print the field's default (`why: "refused"`); the card still prints. A bare 5-digit run that a fill brings in (a house or
+  HA-4154, HA-4165): in such a slot, words that exactly as they print (after the fills and the layer's case transform)
+  carry, as a whole token, the mailing's own `{zip}` value, a USPS state code in either case with one space and 5 digits
+  (optionally -4: "UT 84070", "ut 84070-1234"; ASCII letters only) or any 5-4 digit run ("84070-1234") print the field's
+  default (`why: "refused"`); the card still prints. A bare 5-digit run that a fill brings in (a house or
   unit number: "14820 S 2700 W") prints as sent.
 
 Nothing else is checked (D-7).

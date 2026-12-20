@@ -31,12 +31,13 @@ const CARRY: Array<[string, string, FillValues]> = [
   ["rule 3, a ZIP+4 with no state", "{street}", { street: "12 Elm St, Draper 84020-1234" }],
   ["rule 1, the mailing's own ZIP fill in the street", "{street}", { street: "1 Oak Ln 84121", zip: "84121" }],
   ["rule 1 in a sentence beside other words", "See {street} soon.", { street: "1 Oak Ln Unit 84121", zip: "84121" }],
+  // HA-4165 (KA 1524, it governs HA-4154's wording): the state code counts in either case, so "ut 84070" moved here from KEEP
+  ["rule 2 in lower case (HA-4165)", "{street}", { street: "10 Main St ut 84070" }],
 ];
 const KEEP: Array<[string, string, FillValues]> = [
   ["a 5-digit house and unit number (the existing A-D vector's street)", "{street}", { street: "14820 W Sample Ridge Mountain View Dr Unit 12000" }],
   ["a Utah grid address", "{street}", { street: "14820 S 2700 W" }],
   ["a bare 5-digit run that is not the mailing's ZIP", "{street}", { street: "1 Oak Ln 84121", zip: "84070" }],
-  ["not a state token: lower case", "{street}", { street: "10 Main St ut 84070" }],
   ["not a whole token: the letters run into the state", "{street}", { street: "10 Main St XUT 84070" }],
   ["not a whole token: six digits", "{street}", { street: "10 Main St UT 840701" }],
   ["not a ZIP+4: 5-3 digits", "{street}", { street: "10 Main St 84070-123" }],
@@ -63,7 +64,7 @@ describe("HA-4154 (b): what a fill brings into a low slot", () => {
         }
       }
     }
-    // 13 low words slots (the four A@2-D@2 notes and nine of E-J's) x 5 shapes: none is skipped
+    // 13 low words slots (the four A@2-D@2 notes and nine of E-J's) x 6 shapes: none is skipped
     expect(n).toBe(13 * CARRY.length);
   });
 
@@ -80,7 +81,7 @@ describe("HA-4154 (b): what a fill brings into a low slot", () => {
         }
       }
     }
-    expect(asSent).toBeGreaterThan(50);
+    expect(asSent).toBeGreaterThan(40);
   });
 
   it("the existing A@2 vector's note with that street still prints as sent (no existing A-D vector moves)", () => {
@@ -94,7 +95,10 @@ describe("HA-4154 (b): what a fill brings into a low slot", () => {
     for (const st of ["AL", "AK", "AZ", "CA", "DC", "NY", "OR", "UT", "WY", "PR", "GU", "VI", "AE"]) {
       expect([st, print(f, "point3", "{street}", { street: `1 Main St, Town ${st} 84070` }).why]).toEqual([st, "refused"]);
     }
-    for (const notState of ["ZZ", "UK", "Ut"]) {
+    for (const either of ["Ut", "ut", "uT"]) { // HA-4165: either case counts ("Ut" was a not-state control before the ruling)
+      expect([either, print(f, "point3", "{street}", { street: `1 Main St ${either} 84070` }).why]).toEqual([either, "refused"]);
+    }
+    for (const notState of ["ZZ", "UK", "zz"]) {
       expect([notState, print(f, "point3", "{street}", { street: `1 Main St ${notState} 84070` }).why]).toEqual([notState, null]);
     }
   });

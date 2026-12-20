@@ -100,21 +100,28 @@ export const USPS_STATES: readonly string[] = Object.freeze([
   "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY", "AS", "GU", "MP", "PR", "VI", "FM", "MH", "PW", "AA", "AE", "AP",
 ]);
 
+/** The state codes in either case, ASCII letters only: "UT" -> "[Uu][Tt]" (HA-4165). */
+const STATE_EITHER_CASE = USPS_STATES.map((st) => [...st].map((ch) => `[${ch}${ch.toLowerCase()}]`).join("")).join("|");
+
 /**
- * AUDIT 160 HA-4154 (KA 1524 ruling, shape (b)): does text, as it prints with its fills put in, carry a ZIP? Yes when one of
- * these is a whole token (no letter or digit touching it on either side):
+ * AUDIT 160 HA-4154 (KA 1524 ruling, shape (b)), corrected by HA-4165 (the governing wording): does text, exactly as it
+ * prints (the fills put in and the layer's case transform applied: printedWords passes it so), carry a ZIP? Yes when one of
+ * these is a whole token (no ASCII letter or digit touching it on either side):
  *   1. the mailing's own ZIP fill (`zip`, five digits), when one is supplied and is a value the fill rule takes;
- *   2. a USPS state code, one space, five digits, optionally -four ("UT 84070", "UT 84070-1234");
+ *   2. a USPS state code in either case ("UT", "ut", "Ut"), one space, five digits, optionally -four ("UT 84070",
+ *      "ut 84070-1234");
  *   3. any five digits, a hyphen, four digits ("84070-1234").
  * A bare five-digit run on its own (a house or unit number: "14820 S 2700 W") is not one. This reads only what fills bring in:
- * checkWords' rule for typed words (every five-digit run) is unchanged.
+ * checkWords' rule for typed words (every five-digit run) is unchanged. "Either case" is spelled out letter by letter as
+ * ASCII classes ([Uu][Tt]), never a regex case-blind flag: Python's re.IGNORECASE also matches the long s and the dotless i to
+ * ASCII letters and JavaScript's /i does not, so the two ports would disagree on those.
  */
 export function zipAfterFills(text: string, values: FillValues | null | undefined, words: Tokens["words"]): boolean {
   const edge = (core: string) => new RegExp(`(?<![0-9A-Za-z])(?:${core})(?![0-9A-Za-z])`);
   const zipFill = words.fills.find((f) => f.key === "zip");
   const own = zipFill ? fillValue(values, zipFill, words) : null;
   if (own !== null && /^[0-9]{5}$/.test(own) && edge(own).test(text)) return true;
-  if (edge(`(?:${USPS_STATES.join("|")}) [0-9]{5}(?:-[0-9]{4})?`).test(text)) return true;
+  if (edge(`(?:${STATE_EITHER_CASE}) [0-9]{5}(?:-[0-9]{4})?`).test(text)) return true;
   return edge("[0-9]{5}-[0-9]{4}").test(text);
 }
 
@@ -690,7 +697,8 @@ export function printedWordsWith(
 
   // AUDIT 160 HA-4154: in a low slot, the words as they print (fills put in) carry no ZIP a fill brought in (zipAfterFills).
   const low = lowSlot(entry, layer, tokens);
-  const zipped = (t: string) => low && zipAfterFills(t, values, tokens.words);
+  // HA-4165: the words exactly as they print, after the fills and the layer's case transform.
+  const zipped = (t: string) => low && zipAfterFills(caseWith(t, layer, upperMap), values, tokens.words);
 
   const fallback = (why: NonNullable<PrintedWords["why"]>, droppedSoFar: PrintedWords["dropped"]): PrintedWords => {
     if (!legal) return floor(entry.defaults[kind][field]!, why, droppedSoFar);
