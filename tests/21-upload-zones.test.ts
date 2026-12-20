@@ -12,11 +12,13 @@
 // an agent (src/lib/mail/provider.ts MailCardSender kind "agent" @ Rello bf6422d47) and an agent sender cannot be co-branded
 // (farm_mailers.py:391-394), so the loan officer's co-brand sentence (12 lines) never prints on one. Its worst case, from
 // Report-Engine's own fit at the strip (tests/fixtures/pd11/worst-agent-legal.json), takes 8 lines at 6 pt; the strip holds 10.
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { canonicalJson, entry, lockProblems, LEGAL_MAX_CHARS, sha256Hex, uploadZones, uploadZonesProblems } from "../src/index.js";
 import { fitTextWith, unitsOf, worstCaseText } from "../src/fit.js";
-import type { Fonts, Rect, TextLayer, Tokens, UploadZones } from "../src/types.js";
-import { codes, disk, readJson } from "./helpers.js";
+import type { DesignEntry, Fonts, Rect, TextLayer, Tokens, UploadZones } from "../src/types.js";
+import { codes, disk, readJson, ROOT } from "./helpers.js";
 
 const FILE = "catalogue/upload-zones.v1.json";
 const onDisk = () => readJson<UploadZones>(FILE);
@@ -31,7 +33,40 @@ const filesOf = (zones?: UploadZones) => {
   const { tokenSets, fontSets } = disk();
   return { tokens: [tokenSets[1]!, tokenSets[2]!, tokenSets[3]!], fonts: [fontSets[1]!, fontSets[2]!], uploadZones: zones ?? onDisk() };
 };
-const problems = (z: UploadZones) => uploadZonesProblems(z, v3(), fonts2());
+const problems = (z: unknown, designs?: DesignEntry[]) => uploadZonesProblems(z, v3(), fonts2(), designs ?? disk().designs);
+
+// AUDIT 171 P1 (KA 1564): the file loaded through loadCatalogue() with its lock line re-computed, so the lock cannot be what refuses
+// it; the codes it is refused with, or [] when it loads.
+const loadedCodes = async (z: unknown): Promise<string[]> => {
+  const real = await vi.importActual<Record<string, string>>("../src/generated/data.js");
+  const lock = JSON.parse(real.LOCK_JSON!) as { files: Record<string, string> };
+  lock.files[FILE] = sha256Hex(canonicalJson(z));
+  vi.resetModules();
+  vi.doMock("../src/generated/data.js", () => ({ ...real, UPLOAD_ZONES_V1_JSON: JSON.stringify(z), LOCK_JSON: JSON.stringify(lock) }));
+  try {
+    const fresh = await import("../src/index.js");
+    try {
+      fresh.loadCatalogue();
+      return [];
+    } catch (e) {
+      if (!(e instanceof fresh.CatalogueError)) throw e;
+      return codes((e as { problems: Array<{ code: string }> }).problems);
+    }
+  } finally {
+    vi.doUnmock("../src/generated/data.js");
+    vi.resetModules();
+  }
+};
+
+// Every key path of a JSON value: [path, value] for each object key and array item, depth first.
+type Path = Array<string | number>;
+const pathsOf = (v: unknown, at: Path = []): Array<[Path, unknown]> => {
+  const out: Array<[Path, unknown]> = [];
+  if (Array.isArray(v)) v.forEach((x, i) => out.push([[...at, i], x], ...pathsOf(x, [...at, i])));
+  else if (typeof v === "object" && v !== null) for (const [k, x] of Object.entries(v)) out.push([[...at, k], x], ...pathsOf(x, [...at, k]));
+  return out;
+};
+const parentOf = (root: unknown, path: Path) => path.slice(0, -1).reduce<unknown>((o, k) => (o as Record<string | number, unknown>)[k], root) as Record<string | number, unknown>;
 
 type WorstAgent = {
   provenance: Record<string, string>;
@@ -138,7 +173,7 @@ describe("PD-11: catalogue/upload-zones.v1.json", () => {
       ["a 50 pt strip holds 6 lines, fewer than the 8 measured", (z) => { z.back.legal.rect.h = 50; z.back.legal.holdsLines = 5; }, "upload_legal_worst"],
       ["holdsLines not the strip's", (z) => { z.back.legal.holdsLines = 11; }, "upload_legal_lines"],
       ["the legal label dropped", (z) => { (z.labels as Record<string, string>).legal = ""; }, "upload_label"],
-      ["the postal label dropped", (z) => { delete (z.labels as Partial<Record<string, string>>).postal; }, "upload_label"],
+      ["the postal label emptied", (z) => { (z.labels as Record<string, string>).postal = " "; }, "upload_label"],
       ["a cover zone dropped", (z) => { z.back.cover.pop(); }, "upload_cover"],
       ["a cover zone moved", (z) => { z.back.cover[1]!.rect.y = 380; }, "upload_cover"],
       ["the page not the bleed width", (z) => { z.page.w = 648; }, "upload_page"],
@@ -182,3 +217,147 @@ describe("PD-11: catalogue/upload-zones.v1.json", () => {
     expect(again.uploadZones()!.back.legal.rect.y).toBe(328);
   });
 });
+
+// AUDIT 171 P1 (KA 1564, HA-4329..4332): the validator is what keeps a later upload-zones version honest, so the file is first held
+// to the strict v1 shape (every field present, of its type, every number finite, no extra key), then to the v1 rules as values.
+describe("PD-11 fix 1: the strict v1 shape and the pinned v1 values (AUDIT 171 P1)", () => {
+  it("the auditor's edits, each with its lock line re-computed, are refused by loadCatalogue() with their own rule's code only", async () => {
+    const cases: Array<[string, (z: UploadZones) => void, string]> = [
+      ["HA-4329 page.w deleted", (z) => { delete (z.page as Partial<UploadZones["page"]>).w; }, "upload_shape"],
+      ["HA-4329 page.h deleted", (z) => { delete (z.page as Partial<UploadZones["page"]>).h; }, "upload_shape"],
+      ["HA-4329 page deleted", (z) => { delete (z as Partial<UploadZones>).page; }, "upload_shape"],
+      ["HA-4330 a black knock-out", (z) => { z.knockOutColour = "#000000"; }, "upload_colour"],
+      ["HA-4331 the front covered as the back", (z) => { z.front.cover = structuredClone(z.back.cover); }, "upload_front"],
+      ["HA-4332 a PDF of two pages", (z) => { z.accept.pdfPages = 2; }, "upload_accept"],
+      ["HA-4332 100 ppi, its sizes re-computed", (z) => { z.accept.minEffectivePpi = 100; z.accept.minPx = { w: 924, h: 624 }; }, "upload_ppi"],
+    ];
+    const got: Array<[string, string[]]> = [];
+    for (const [name, change] of cases) {
+      const z = onDisk();
+      change(z);
+      got.push([name, await loadedCodes(z)]);
+    }
+    expect(got.map(([name, c]) => [name, c.length > 0 && c.every((x) => x === cases.find((k) => k[0] === name)![2]) ? "refused by its rule only" : c])).toEqual(
+      cases.map(([name]) => [name, "refused by its rule only"]),
+    );
+    // the control: the shipped file, through the same path, loads
+    expect(await loadedCodes(onDisk())).toEqual([]);
+  });
+
+  it("the shipped file has the v1 shape, and every key dropped, every extra key, and every value of the wrong type is refused", () => {
+    // the files read once: the sweep below runs the rules a few hundred times
+    const T = v3(), F = fonts2(), D = disk().designs, shipped = onDisk();
+    const onDisk_ = () => structuredClone(shipped);
+    const problems = (z: unknown) => uploadZonesProblems(z, T, F, D);
+    expect(problems(onDisk_())).toEqual([]);
+    const wrong = (v: unknown): unknown[] =>
+      typeof v === "number" ? [String(v), NaN, Infinity, -Infinity, null] : typeof v === "string" ? [1, null, [v]] : Array.isArray(v) ? [{}, null, "[]"] : [[], null, "{}"];
+    const all = pathsOf(onDisk_());
+    expect(all.length).toBeGreaterThan(60);
+    const passed: string[] = [];
+    for (const [path] of all) {
+      // dropped: an object's key (an array item dropped is the cover rule's, below)
+      if (typeof path[path.length - 1] === "string") {
+        const z = onDisk_() as unknown;
+        delete parentOf(z, path)[path[path.length - 1]!];
+        if (!codes(problems(z)).includes("upload_shape")) passed.push(`dropped ${path.join(".")}`);
+      }
+      for (const w of wrong(parentOf(onDisk_(), path)[path[path.length - 1]!])) {
+        const z = onDisk_() as unknown;
+        parentOf(z, path)[path[path.length - 1]!] = w;
+        if (!codes(problems(z)).includes("upload_shape")) passed.push(`${path.join(".")} = ${String(w)}`);
+      }
+    }
+    // an extra key in the file and in every object in it
+    const objects: Path[] = [[], ...all.filter(([, v]) => typeof v === "object" && v !== null && !Array.isArray(v)).map(([p]) => p)];
+    for (const path of objects) {
+      const z = onDisk_() as unknown;
+      const o = path.reduce<unknown>((x, k) => (x as Record<string | number, unknown>)[k], z) as Record<string, unknown>;
+      o.extra = 1;
+      if (!codes(problems(z)).includes("upload_shape")) passed.push(`extra key in ${path.join(".") || "the file"}`);
+    }
+    expect(passed).toEqual([]);
+    // not an object at all
+    for (const v of [null, [], "z", 1]) expect(codes(problems(v))).toEqual(["upload_shape"]);
+  }, 60_000);
+
+  it("a fixed word of the type is the word: units pt, a cover zone a 'zone' knock-out labelled postal, the legal strip 'text' labelled legal, the worst case the agent's", () => {
+    const cases: Array<[string, (z: UploadZones) => void]> = [
+      ["units in", (z) => { (z as { units: string }).units = "in"; }],
+      ["a cover zone's knock-out 'text'", (z) => { (z.back.cover[0] as { knockOut: string }).knockOut = "text"; }],
+      ["a cover zone labelled legal", (z) => { (z.back.cover[1] as { label: string }).label = "legal"; }],
+      ["the strip's knock-out 'zone'", (z) => { (z.back.legal as { knockOut: string }).knockOut = "zone"; }],
+      ["the strip labelled postal", (z) => { (z.back.legal as { label: string }).label = "postal"; }],
+      ["the worst case the officer's", (z) => { (z.back.legal.worstCase as { sentence: string }).sentence = "officer"; }],
+      ["a count not whole", (z) => { z.back.legal.holdsLines = 10.5; }],
+      ["a pixel size not whole", (z) => { z.accept.minPx.w = 1848.5; }],
+      ["a kind not a word", (z) => { (z.accept.kinds as unknown[])[1] = 2; }],
+    ];
+    expect(cases.map(([name, change]) => {
+      const z = onDisk();
+      change(z);
+      return [name, codes(problems(z)).includes("upload_shape")];
+    })).toEqual(cases.map(([name]) => [name, true]));
+  });
+
+  it("only v1 is held to v1's rules: a file of another uploadZonesVersion is refused, never checked as v1", () => {
+    expect([0, 2, 1.5].map((v) => {
+      const z = onDisk();
+      z.uploadZonesVersion = v;
+      return [v, codes(problems(z))];
+    })).toEqual([[0, ["upload_version"]], [2, ["upload_version"]], [1.5, ["upload_version"]]]);
+  });
+
+  it("the v1 rules are values: the knock-out white, no front cover, one PDF page, the kinds, 20 MB, 1 %, 300 ppi best, the legal words black", () => {
+    const cases: Array<[string, (z: UploadZones) => void, string]> = [
+      ["a valid non-white hex knock-out", (z) => { z.knockOutColour = "#FFFFFE"; }, "upload_colour"],
+      ["one labelled front zone", (z) => { z.front.cover = [structuredClone(z.back.cover[0]!)]; }, "upload_front"],
+      ["a PDF of no pages", (z) => { z.accept.pdfPages = 0; }, "upload_accept"],
+      ["a kind added", (z) => { (z.accept.kinds as string[]).push("gif"); }, "upload_accept"],
+      ["a kind dropped", (z) => { z.accept.kinds.pop(); }, "upload_accept"],
+      ["the kinds reordered", (z) => { z.accept.kinds.reverse(); }, "upload_accept"],
+      ["21 MB", (z) => { z.accept.maxBytes = 21 * 1024 * 1024; }, "upload_accept"],
+      ["5 % aspect", (z) => { z.accept.aspectTolerance = 0.05; }, "upload_accept"],
+      ["400 ppi best, its sizes re-computed", (z) => { z.accept.bestPpi = 400; z.accept.bestPx = { w: 3696, h: 2496 }; }, "upload_accept"],
+      ["the legal words grey", (z) => { z.back.legal.colour = "#777777"; }, "upload_legal_colour"],
+      ["the legal words white", (z) => { z.back.legal.colour = "#FFFFFF"; }, "upload_legal_colour"],
+    ];
+    expect(cases.map(([name, change]) => {
+      const z = onDisk();
+      change(z);
+      return [name, codes(problems(z))];
+    })).toEqual(cases.map(([name, , code]) => [name, [code]]));
+  });
+
+  it("the minimum ppi is the catalogue's one photoSlot.minEffectivePpi (the entries drawn with the zones' tokens), the sizes cross-checked to it", () => {
+    const { designs } = disk();
+    const own = designs.filter((d) => d.cardTokens === 3 && d.photoSlot.mode !== "none");
+    expect(own.length).toBeGreaterThan(0);
+    expect([...new Set(own.map((d) => (d.photoSlot as { minEffectivePpi: number }).minEffectivePpi))]).toEqual([200]);
+    expect(problems(onDisk(), designs)).toEqual([]);
+    // the catalogue at 250: the file's 200 is refused, and 250 with its sizes is the only minimum that passes
+    const at = (ppi: number, which: (d: DesignEntry) => boolean = () => true) =>
+      structuredClone(designs).map((d) => (d.cardTokens === 3 && d.photoSlot.mode !== "none" && which(d) ? { ...d, photoSlot: { ...d.photoSlot, minEffectivePpi: ppi } } : d));
+    expect(codes(problems(onDisk(), at(250)))).toEqual(["upload_ppi"]);
+    const z = onDisk();
+    z.accept.minEffectivePpi = 250;
+    z.accept.minPx = { w: 2310, h: 1560 };
+    expect(problems(z, at(250))).toEqual([]);
+    // 250 with 200's sizes: the cross-check refuses it
+    const y = onDisk();
+    y.accept.minEffectivePpi = 250;
+    expect(codes(problems(y, at(250)))).toEqual(["upload_pixels"]);
+    // entries of other tokens do not count; entries of the zones' tokens that disagree leave no one number
+    expect(problems(onDisk(), designs.map((d) => (d.cardTokens === 1 && d.photoSlot.mode !== "none" ? { ...d, photoSlot: { ...d.photoSlot, minEffectivePpi: 150 } } : d)))).toEqual([]);
+    expect(codes(problems(onDisk(), at(150, (d) => d.id === "F")))).toEqual(["upload_ppi"]);
+    // no photo entry at the zones' tokens: no number to pin the file to
+    expect(codes(problems(onDisk(), designs.filter((d) => d.cardTokens !== 3)))).toEqual(["upload_ppi"]);
+  });
+
+  it("the file names the test that checks its cover zones (tests/21-upload-zones.test.ts), and that test exists", () => {
+    const named = /tests\/[0-9]+-upload-zones\.test\.ts/.exec(onDisk().back.coverSource)?.[0];
+    expect(named).toBe("tests/21-upload-zones.test.ts");
+    expect(existsSync(join(ROOT, named!))).toBe(true);
+  });
+});
+

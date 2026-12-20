@@ -57,7 +57,7 @@ if (!m.checkWords(m.entry("A", 2), "headline", "see {zip}").ok) throw new Error(
 // v0.6.0 (RE-36 U-11 PD-11): the zones printed over an agent's own uploaded card
 const z = m.uploadZones();
 if (!z || z.uploadZonesVersion !== 1 || m.uploadZones(2) !== null || z.back.cover.length !== 2 || JSON.stringify(z.back.legal.rect) !== '{"h":86,"w":253,"x":24,"y":328}' || z.labels.postal !== "Covered by postal rules" || z.labels.legal !== "Legal line" || z.accept.minPx.w !== 1848) throw new Error("uploadZones");
-if (m.uploadZonesProblems(z, m.tokensFor(3), m.loadCatalogue().fontSets[2]).length !== 0) throw new Error("uploadZonesProblems");
+if (m.uploadZonesProblems(z, m.tokensFor(3), m.loadCatalogue().fontSets[2], m.loadCatalogue().designs).length !== 0) throw new Error("uploadZonesProblems");
 if (m.LEGAL_MAX_CHARS !== 575 || !m.LEGAL_DEFAULT.startsWith("{agent name}, real estate agent")) throw new Error("legal constants");
 if (m.printedWords(m.entry("D", 1), "farm", "legal", "", {}).pt !== null) throw new Error("cleared legal words");
 if (m.layoutPoints(m.entry("D", 1), undefined, { equalHousingLogo: false }).back.some((l) => l.type === "mark")) throw new Error("mark off");

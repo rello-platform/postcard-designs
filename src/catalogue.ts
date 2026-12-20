@@ -50,7 +50,7 @@ function load(): Catalogue {
       if (!own) return [{ code: "card_tokens_unknown", where, message: `upload zones v${z.uploadZonesVersion} name cardTokens ${z.cardTokens}; this catalogue holds tokens v${Object.keys(tokenSets).join(", v")}` }];
       const ownFonts = fontSets[own.fontsVersion];
       if (!ownFonts) return [{ code: "fonts_version", where, message: `tokens v${own.cardTokens} draw with fonts v${own.fontsVersion}; this catalogue holds fonts v${Object.keys(fontSets).join(", v")}` }];
-      return uploadZonesProblems(z, own, ownFonts);
+      return uploadZonesProblems(z, own, ownFonts, designs);
     }),
   ];
   if (problems.length > 0) throw new CatalogueError(problems);

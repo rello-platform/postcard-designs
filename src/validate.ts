@@ -891,68 +891,158 @@ export function retiredHistoryProblems(older: unknown, newer: unknown, label: st
 
 const overlaps = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const sameRect = (a: Rect, b: Rect) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
-const isRect = (r: unknown): r is Rect =>
-  typeof r === "object" && r !== null && ["x", "y", "w", "h"].every((k) => typeof (r as Record<string, unknown>)[k] === "number" && Number.isFinite((r as Record<string, number>)[k]));
+
+// ── upload zones (RE-36 U-11 PD-11; AUDIT 171 P1, KA 1564) ─────────────────────────────────────────────────────────
+
+// The strict v1 shape: every key present, of its type, no other key. "num" is a finite number, "int" a whole one; a string
+// literal is that word (the type allows only it); an array spec is a list of that shape.
+type ShapeSpec = "num" | "int" | "str" | { is: string } | ShapeSpec[] | { [k: string]: ShapeSpec };
+const RECT_V1: ShapeSpec = { x: "num", y: "num", w: "num", h: "num" };
+const PX_V1: ShapeSpec = { w: "int", h: "int" };
+const COVER_V1: ShapeSpec = { name: "str", rect: RECT_V1, knockOut: { is: "zone" }, label: { is: "postal" } };
+const UPLOAD_ZONES_V1: ShapeSpec = {
+  uploadZonesVersion: "int",
+  cardTokens: "int",
+  units: { is: "pt" },
+  geometry: { trimW: "num", trimH: "num", bleed: "num", safeInset: "num" },
+  page: { w: "num", h: "num" },
+  accept: {
+    kinds: ["str"], maxBytes: "int", pdfPages: "int", sizeIn: { w: "num", h: "num" }, aspectTolerance: "num",
+    minEffectivePpi: "int", bestPpi: "int", minPx: PX_V1, bestPx: PX_V1, source: "str",
+  },
+  front: { cover: [COVER_V1] },
+  back: {
+    cover: [COVER_V1],
+    coverSource: "str",
+    legal: {
+      rect: RECT_V1, inset: "num", font: "str", colour: "str", minPt: "num", maxPt: "num", lineHeight: "num", holdsLines: "int",
+      knockOut: { is: "text" }, label: { is: "legal" }, source: "str", worstCase: { sentence: { is: "agent" }, lines: "int", source: "str" },
+    },
+  },
+  knockOutColour: "str",
+  labels: { postal: "str", legal: "str" },
+};
+
+function shapeProblems(v: unknown, spec: ShapeSpec, at: string, out: string[]): void {
+  const here = at || "the file";
+  if (spec === "num" || spec === "int") {
+    if (!isNum(v) || (spec === "int" && !Number.isInteger(v))) out.push(`${here} is ${JSON.stringify(v) ?? String(v)}; it must be a finite ${spec === "int" ? "whole number" : "number"}`);
+  } else if (spec === "str") {
+    if (typeof v !== "string") out.push(`${here} must be a string`);
+  } else if (Array.isArray(spec)) {
+    if (!Array.isArray(v)) out.push(`${here} must be a list`);
+    else v.forEach((x, i) => shapeProblems(x, spec[0]!, `${at}[${i}]`, out));
+  } else if (typeof spec.is === "string" && Object.keys(spec).length === 1) {
+    if (v !== spec.is) out.push(`${here} must be "${spec.is}"`);
+  } else if (!isObj(v)) {
+    out.push(`${here} must be an object`);
+  } else {
+    const keys = spec as Record<string, ShapeSpec>;
+    for (const k of Object.keys(keys)) {
+      if (!Object.prototype.hasOwnProperty.call(v, k)) out.push(`${at ? `${at}.` : ""}${k} is missing`);
+      else shapeProblems(v[k], keys[k]!, at ? `${at}.${k}` : k, out);
+    }
+    for (const k of Object.keys(v)) if (!Object.prototype.hasOwnProperty.call(keys, k)) out.push(`${at ? `${at}.` : ""}${k} is not a key of upload zones v1`);
+  }
+}
 
 /**
- * An upload-zones file (RE-36 U-11) against the tokens it names and that tokens' fonts:
+ * The v1 rules that are values, not arithmetic (KA 1547's rulings OD-1/2/3, the PD-11 white rule; AUDIT 171 HA-4330/4331/4332).
+ * A file that needs another value is upload-zones v2, with its own rules.
+ */
+const UPLOAD_V1 = {
+  knockOutColour: "#FFFFFF",
+  legalColour: "#000000",
+  accept: { kinds: ["pdf", "png", "jpeg"], maxBytes: 20 * 1024 * 1024, pdfPages: 1, aspectTolerance: 0.01, bestPpi: 300 },
+} as const;
+
+/**
+ * The catalogue's one photo minimum for a tokens file: the photoSlot.minEffectivePpi of every entry drawn with those tokens
+ * that has a photo. The tokens hold no ppi; each entry's photoSlot does. null when the entries hold none, or disagree.
+ */
+function photoMinPpi(designs: readonly DesignEntry[], cardTokens: number): { ppi: number | null; found: number[] } {
+  const found = [...new Set(designs.filter((d) => d.cardTokens === cardTokens && d.photoSlot.mode !== "none").map((d) => (d.photoSlot as { minEffectivePpi: number }).minEffectivePpi))];
+  return { ppi: found.length === 1 ? found[0]! : null, found };
+}
+
+/**
+ * An upload-zones file (RE-36 U-11) against the tokens it names, that tokens' fonts and the catalogue's entries:
+ *   - only upload-zones v1 is checked as v1: any other uploadZonesVersion is refused (upload_version), never held to v1's rules;
+ *   - the strict v1 shape first (upload_shape): every key present and of its type, every number finite, no other key. Nothing
+ *     below runs on a file that fails it, so no rule compares a missing number (AUDIT 171 HA-4329);
+ *   - the v1 values: the knock-out white, no zone on the front (the picture side is uncovered), a PDF of one page, the kinds
+ *     PDF/PNG/JPEG, 20 MB, 1 % of aspect, 300 ppi best, the legal words black; the minimum ppi the catalogue's one
+ *     photoSlot.minEffectivePpi at the zones' tokens (HA-4330..4332);
  *   - its geometry is the tokens' geometry, its page the trim plus the bleed on every side, and the accepted size that page in
  *     inches, the pixel sizes that size at minEffectivePpi and bestPpi;
  *   - the message side's cover zones are the tokens' noArtZones.back, rect for rect, so the postal rule has one source;
  *   - the legal strip lies inside the safe area, below the ZIP line (zipRule.belowY: the legal line carries no ZIP), and
  *     touches no cover zone; its holdsLines is the whole lines at minPt in the inset rect, and both its measured worst
  *     sentence and the legal words' own limit (legalMaxChars' worst case, as every entry's legal slot) fit in those lines;
- *   - every zone has a label word, and the knock-out colour is a colour.
+ *   - every zone has a label word.
  */
-export function uploadZonesProblems(z: UploadZones, tokens: Tokens, fonts: Fonts): Problem[] {
-  const where = `catalogue/upload-zones.v${z.uploadZonesVersion}.json`;
+export function uploadZonesProblems(file: unknown, tokens: Tokens, fonts: Fonts, designs: readonly DesignEntry[]): Problem[] {
+  const version = isObj(file) ? file.uploadZonesVersion : undefined;
+  const where = isPosInt(version) ? `catalogue/upload-zones.v${version}.json` : "catalogue/upload-zones";
+  if (isNum(version) && version !== 1) {
+    return [{ code: "upload_version", where, message: `uploadZonesVersion is ${JSON.stringify(version)}; this package holds the rules of upload zones v1 only, and a new version brings its own` }];
+  }
+  const shape: string[] = [];
+  shapeProblems(file, UPLOAD_ZONES_V1, "", shape);
+  if (shape.length > 0) return shape.map((message) => ({ code: "upload_shape", where, message }));
+  const z = file as UploadZones;
   const out: Problem[] = [];
   const bad = (code: string, message: string) => out.push({ code, where, message });
   const g = tokens.geometry;
   for (const k of ["trimW", "trimH", "bleed", "safeInset"] as const) {
-    if (z.geometry?.[k] !== g[k]) bad("upload_geometry", `geometry.${k} is ${z.geometry?.[k]}; tokens v${tokens.cardTokens} say ${g[k]}`);
+    if (z.geometry[k] !== g[k]) bad("upload_geometry", `geometry.${k} is ${z.geometry[k]}; tokens v${tokens.cardTokens} say ${g[k]}`);
   }
   const pageW = g.trimW + 2 * g.bleed, pageH = g.trimH + 2 * g.bleed;
-  if (Math.abs(z.page?.w - pageW) > 1e-9 || Math.abs(z.page?.h - pageH) > 1e-9) bad("upload_page", `page is ${z.page?.w} x ${z.page?.h} pt; the trim plus the bleed is ${pageW} x ${pageH}`);
+  if (Math.abs(z.page.w - pageW) > 1e-9 || Math.abs(z.page.h - pageH) > 1e-9) bad("upload_page", `page is ${z.page.w} x ${z.page.h} pt; the trim plus the bleed is ${pageW} x ${pageH}`);
   const a = z.accept;
   const inW = Math.round((pageW / 72) * 100) / 100, inH = Math.round((pageH / 72) * 100) / 100;
-  if (a?.sizeIn?.w !== inW || a?.sizeIn?.h !== inH) bad("upload_size", `accept.sizeIn is ${a?.sizeIn?.w} x ${a?.sizeIn?.h} in; the page is ${inW} x ${inH} in`);
-  for (const [k, ppi] of [["minPx", a?.minEffectivePpi], ["bestPx", a?.bestPpi]] as const) {
+  if (a.sizeIn.w !== inW || a.sizeIn.h !== inH) bad("upload_size", `accept.sizeIn is ${a.sizeIn.w} x ${a.sizeIn.h} in; the page is ${inW} x ${inH} in`);
+  for (const [k, ppi] of [["minPx", a.minEffectivePpi], ["bestPx", a.bestPpi]] as const) {
     const want = { w: Math.round(inW * ppi), h: Math.round(inH * ppi) };
-    if (a?.[k]?.w !== want.w || a?.[k]?.h !== want.h) bad("upload_pixels", `accept.${k} is ${a?.[k]?.w} x ${a?.[k]?.h}; ${inW} x ${inH} in at ${ppi} ppi is ${want.w} x ${want.h}`);
+    if (a[k].w !== want.w || a[k].h !== want.h) bad("upload_pixels", `accept.${k} is ${a[k].w} x ${a[k].h}; ${inW} x ${inH} in at ${ppi} ppi is ${want.w} x ${want.h}`);
   }
-  if (!(a?.minEffectivePpi > 0 && a.bestPpi >= a.minEffectivePpi)) bad("upload_ppi", `accept.minEffectivePpi ${a?.minEffectivePpi} and bestPpi ${a?.bestPpi}: the minimum is above 0 and the best at least the minimum`);
-  if (!HEX.test(z.knockOutColour)) bad("upload_colour", `knockOutColour ${z.knockOutColour} is not #RRGGBB`);
-  const labelOf = (key: unknown) => (typeof key === "string" && Object.prototype.hasOwnProperty.call(z.labels ?? {}, key) ? (z.labels as Record<string, unknown>)[key] : undefined);
+  const v1 = UPLOAD_V1.accept;
+  if (a.kinds.length !== v1.kinds.length || a.kinds.some((k, i) => k !== v1.kinds[i])) bad("upload_accept", `accept.kinds is ${JSON.stringify(a.kinds)}; v1 is ${JSON.stringify(v1.kinds)}`);
+  for (const k of ["maxBytes", "pdfPages", "aspectTolerance", "bestPpi"] as const) {
+    if (a[k] !== v1[k]) bad("upload_accept", `accept.${k} is ${a[k]}; v1 is ${v1[k]}`);
+  }
+  const photo = photoMinPpi(designs, z.cardTokens);
+  if (photo.ppi === null) bad("upload_ppi", `the entries drawn with tokens v${z.cardTokens} hold no one photoSlot.minEffectivePpi (${photo.found.length === 0 ? "none" : photo.found.join(", ")}): the upload minimum has nothing to be`);
+  else if (a.minEffectivePpi !== photo.ppi) bad("upload_ppi", `accept.minEffectivePpi is ${a.minEffectivePpi}; the catalogue's photoSlot.minEffectivePpi at tokens v${z.cardTokens} is ${photo.ppi}`);
+  if (z.knockOutColour !== UPLOAD_V1.knockOutColour) bad("upload_colour", `knockOutColour is ${z.knockOutColour}; v1 paints its zones ${UPLOAD_V1.knockOutColour}`);
+  if (z.front.cover.length !== 0) bad("upload_front", `front.cover has ${z.front.cover.length} zone(s); v1 covers nothing on the picture side`);
+  const labelOf = (key: string) => (Object.prototype.hasOwnProperty.call(z.labels, key) ? (z.labels as Record<string, string>)[key] : undefined);
   const zones = tokens.noArtZones.back;
-  const cover = z.back?.cover ?? [];
-  if (cover.length !== zones.length || cover.some((c, i) => c.name !== zones[i]!.name || !isRect(c.rect) || !sameRect(c.rect, zones[i]!.rect))) {
+  const cover = z.back.cover;
+  if (cover.length !== zones.length || cover.some((c, i) => c.name !== zones[i]!.name || !sameRect(c.rect, zones[i]!.rect))) {
     bad("upload_cover", `back.cover must be tokens v${tokens.cardTokens}'s noArtZones.back, rect for rect (${zones.map((x) => x.name).join(", ")})`);
   }
-  for (const c of [...cover, ...(z.front?.cover ?? [])]) {
+  for (const c of cover) {
     const word = labelOf(c.label);
-    if (typeof word !== "string" || word.trim() === "") bad("upload_label", `${c.name} has no label word (labels.${String(c.label)})`);
+    if (typeof word !== "string" || word.trim() === "") bad("upload_label", `${c.name} has no label word (labels.${c.label})`);
   }
-  const L = z.back?.legal;
-  if (!L || !isRect(L.rect)) {
-    bad("upload_legal", "back.legal.rect is missing");
-    return out;
-  }
+  const L = z.back.legal;
   const word = labelOf(L.label);
-  if (typeof word !== "string" || word.trim() === "") bad("upload_label", `the legal strip has no label word (labels.${String(L.label)})`);
+  if (typeof word !== "string" || word.trim() === "") bad("upload_label", `the legal strip has no label word (labels.${L.label})`);
+  if (L.colour !== UPLOAD_V1.legalColour) bad("upload_legal_colour", `back.legal.colour is ${L.colour}; v1 prints the legal words ${UPLOAD_V1.legalColour} on the white panel`);
   const r = L.rect, s = g.safeInset;
   if (r.x < s || r.y < s || r.x + r.w > g.trimW - s || r.y + r.h > g.trimH - s) bad("upload_legal_safe", `the legal strip ${JSON.stringify(r)} leaves the safe area (${s} pt inside the trim)`);
   const below = tokens.zipRule?.belowY;
   if (below === undefined) bad("upload_legal_zip", `tokens v${tokens.cardTokens} have no zipRule: the legal strip's place cannot be checked`);
   else if (r.y < below) bad("upload_legal_zip", `the legal strip starts at y ${r.y}, above the ZIP line (zipRule.belowY ${below})`);
-  for (const c of cover) if (isRect(c.rect) && overlaps(r, c.rect)) bad("upload_legal_cover", `the legal strip touches ${c.name}`);
+  for (const c of cover) if (overlaps(r, c.rect)) bad("upload_legal_cover", `the legal strip touches ${c.name}`);
   if (!fonts.fonts[L.font]) bad("upload_legal_font", `font ${L.font} is not in fonts v${fonts.fontsVersion}`);
   if (!(L.minPt >= tokens.type.minPt && L.maxPt >= L.minPt && L.lineHeight >= 1)) bad("upload_legal_type", `minPt ${L.minPt}, maxPt ${L.maxPt}, lineHeight ${L.lineHeight}: minPt at least ${tokens.type.minPt}, maxPt at least minPt, lineHeight at least 1`);
   if (!(L.inset >= 0 && 2 * L.inset < Math.min(r.w, r.h))) bad("upload_legal_inset", `inset ${L.inset} does not leave room in the strip`);
   const inner: Rect = { x: r.x + L.inset, y: r.y + L.inset, w: r.w - 2 * L.inset, h: r.h - 2 * L.inset };
   const holds = Math.floor(inner.h / (L.minPt * L.lineHeight) + 1e-9);
   if (L.holdsLines !== holds) bad("upload_legal_lines", `holdsLines is ${L.holdsLines}; the inset strip holds ${holds} lines at ${L.minPt} pt x ${L.lineHeight}`);
-  if (!(Number.isInteger(L.worstCase?.lines) && L.worstCase.lines >= 1 && L.worstCase.lines <= holds)) bad("upload_legal_worst", `the measured worst sentence takes ${L.worstCase?.lines} lines; the strip holds ${holds}`);
+  if (!(L.worstCase.lines >= 1 && L.worstCase.lines <= holds)) bad("upload_legal_worst", `the measured worst sentence takes ${L.worstCase.lines} lines; the strip holds ${holds}`);
   if (fonts.fonts[L.font]) {
     const max = tokens.words.legalMaxChars;
     const fit = fitTextWith({ rect: inner, font: L.font, maxPt: L.maxPt, minPt: L.minPt, lineHeight: L.lineHeight, maxLines: holds }, worstCaseText(max), fonts);

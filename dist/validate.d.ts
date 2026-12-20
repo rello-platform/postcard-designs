@@ -40,14 +40,20 @@ export declare function retiredProblems(retired: unknown, designs: DesignEntry[]
 /** The retired list only grows: every name in an older list is still in the newer one. Adding a name is allowed. */
 export declare function retiredHistoryProblems(older: unknown, newer: unknown, label: string): Problem[];
 /**
- * An upload-zones file (RE-36 U-11) against the tokens it names and that tokens' fonts:
+ * An upload-zones file (RE-36 U-11) against the tokens it names, that tokens' fonts and the catalogue's entries:
+ *   - only upload-zones v1 is checked as v1: any other uploadZonesVersion is refused (upload_version), never held to v1's rules;
+ *   - the strict v1 shape first (upload_shape): every key present and of its type, every number finite, no other key. Nothing
+ *     below runs on a file that fails it, so no rule compares a missing number (AUDIT 171 HA-4329);
+ *   - the v1 values: the knock-out white, no zone on the front (the picture side is uncovered), a PDF of one page, the kinds
+ *     PDF/PNG/JPEG, 20 MB, 1 % of aspect, 300 ppi best, the legal words black; the minimum ppi the catalogue's one
+ *     photoSlot.minEffectivePpi at the zones' tokens (HA-4330..4332);
  *   - its geometry is the tokens' geometry, its page the trim plus the bleed on every side, and the accepted size that page in
  *     inches, the pixel sizes that size at minEffectivePpi and bestPpi;
  *   - the message side's cover zones are the tokens' noArtZones.back, rect for rect, so the postal rule has one source;
  *   - the legal strip lies inside the safe area, below the ZIP line (zipRule.belowY: the legal line carries no ZIP), and
  *     touches no cover zone; its holdsLines is the whole lines at minPt in the inset rect, and both its measured worst
  *     sentence and the legal words' own limit (legalMaxChars' worst case, as every entry's legal slot) fit in those lines;
- *   - every zone has a label word, and the knock-out colour is a colour.
+ *   - every zone has a label word.
  */
-export declare function uploadZonesProblems(z: UploadZones, tokens: Tokens, fonts: Fonts): Problem[];
+export declare function uploadZonesProblems(file: unknown, tokens: Tokens, fonts: Fonts, designs: readonly DesignEntry[]): Problem[];
 //# sourceMappingURL=validate.d.ts.map

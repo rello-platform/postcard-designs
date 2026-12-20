@@ -49,7 +49,7 @@
         }
       }
     ],
-    "coverSource": "tokens v3 noArtZones.back, rect for rect (tests/16-upload-zones.test.ts checks): Stannp's address and indicia box and the USPS barcode clear strip. Each is painted white over the agent's art, the zone and the bleed beyond its trim edges, and the printer prints the address, postage and barcode there.",
+    "coverSource": "tokens v3 noArtZones.back, rect for rect (tests/21-upload-zones.test.ts checks): Stannp's address and indicia box and the USPS barcode clear strip. Each is painted white over the agent's art, the zone and the bleed beyond its trim edges, and the printer prints the address, postage and barcode there.",
     "legal": {
       "colour": "#000000",
       "font": "text",

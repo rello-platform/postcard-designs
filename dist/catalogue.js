@@ -55,7 +55,7 @@ function load() {
             const ownFonts = fontSets[own.fontsVersion];
             if (!ownFonts)
                 return [{ code: "fonts_version", where, message: `tokens v${own.cardTokens} draw with fonts v${own.fontsVersion}; this catalogue holds fonts v${Object.keys(fontSets).join(", v")}` }];
-            return uploadZonesProblems(z, own, ownFonts);
+            return uploadZonesProblems(z, own, ownFonts, designs);
         }),
     ];
     if (problems.length > 0)

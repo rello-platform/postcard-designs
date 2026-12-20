@@ -289,6 +289,12 @@ what Rello's upload screen draws over the file and what Report-Engine prints ove
   metrics bound is 8 too. The legal words' own limit (`LEGAL_MAX_CHARS`' worst case) takes 10. `uploadZonesProblems` checks all of it,
   and `loadCatalogue()` runs it.
 - Published as tokens and fonts are: its own line in `published.lock.json`; a change is `upload-zones.v2.json`.
+- **The rules hold v1 to its own values** (AUDIT 171 P1, KA 1564). `uploadZonesProblems(file, tokens, fonts, designs)` first holds the
+  file to the strict v1 shape (`upload_shape`: every key present and of its type, every number finite, counts and pixels whole, no
+  other key), so no rule ever compares a missing number. Then the v1 values, not arithmetic: the knock-out `#FFFFFF`, no zone on the
+  front, a PDF of one page, the kinds PDF, PNG, JPEG, 20 MB, 1 % of aspect, 300 ppi best, the legal words `#000000`, and the minimum
+  ppi the one `photoSlot.minEffectivePpi` of the entries drawn with the zones' tokens (the tokens hold no ppi), the pixel sizes
+  cross-checked to it. A file of any other `uploadZonesVersion` is refused (`upload_version`), never checked as v1.
 
 ## Catalogue v2 (tokens v3, fonts v2, entry schema 2: RE-36 U-10, KA 1494 2026-12-20)
 
