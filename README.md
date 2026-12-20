@@ -10,7 +10,7 @@ from, the fonts, the word rules, and the test vectors that let Report-Engine's P
 Spec: `RELLO TO BE BUILT/BUILD-|-WORKSTREAM/RELLO-HOME-INSIGHT/RE-36-DESIGNER-BUILD-SPEC-261218.md` (§4.1-§4.4, §6 U-1).
 
 ```sh
-npm install "@rello-platform/postcard-designs@github:rello-platform/postcard-designs#v0.3.0"
+npm install "@rello-platform/postcard-designs@github:rello-platform/postcard-designs#v0.4.0"
 ```
 
 The repo is public, so a `github:` install needs no token. `dist/` is committed, so an install builds nothing.
@@ -324,6 +324,27 @@ kicker and its rule, for a 48-character street: `vectors/fit.json` shows which f
 The missing contracts are filed in `RELLO TO BE BUILT/APP REBUILDS/REPORT-ENGINE/DISCOVERED/DISCOVERED-RE-CATALOGUE-V2-DATA-SLOTS-HAVE-NO-REQUEST-FIELD-YET-261220.md`.
 The request's `design` carries only `headline` and `note`, so every other words field prints its default until it carries the
 rest (Rello's Words step).
+
+### E@2-J@2: the legal block holds what A@2's holds (v0.4.0, AUDIT 162 P3 HA-4193/4196, KA 1524)
+
+A valid request always prints a complete card, and an E-J legal block holds whatever A@2's holds: the same worst-case words at
+6 pt, licence and NMLS included. A@2's legal box is 86 pt at line height 1.3, 11 lines at 6 pt; E@1-J@1's held 9 (65 pt) or 10
+(75 pt) at 1.2, so a full co-brand (officer, company, partner and partner company at their limits) did not fit and a long agent
+lost the licence. E@2-J@2 are E@1-J@1 with the legal box grown **down** into the free bottom-left space (outside the address box
+and the USPS strip, inside the safe inset) to 11 lines at 6 pt (`maxLines` 11):
+
+| | legal box | photo credit |
+|---|---|---|
+| E@2, F@2, J@2 | y 327 h 80 (was 332 h 65) | y 408 h 15 (was 399), to the inset |
+| G@2, H@2 | y 322 h 85 (was 322 h 75) | the same |
+| I@2 | y 328 h 79.5 (was 332 h 65) | the same |
+
+Only I needed room above: its band and the QR tile in it ended at y 330, so the band group (band, QR tile and code, CTA lead and
+CTA) moves up 2 pt; the signature above it keeps 1 pt. The Equal Housing mark moves down with the legal block so it still lines up
+with the last legal line (its bottom is the legal box's bottom: y 391, I 391.5). Nothing else moves. E@1-J@1 are
+published and stay so (an approval pinned to one still resolves and prints); they are on `retired.v1.json`, as A@1-D@1 went when
+A@2-D@2 replaced them, so the picker offers E@2-J@2. `tests/19-audit162-legal-capacity.test.ts` holds the auditor's two texts
+(`tests/fixtures/audit162/legal-texts.json`) to every E@2-J@2 box by Report-Engine's last step for words never cut.
 
 ## Versioning: published entries are immutable
 

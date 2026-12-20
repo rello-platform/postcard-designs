@@ -51,7 +51,7 @@ describe("HA-4165: the state code is read case-insensitively, on the words as th
         n++;
       }
     }
-    expect(n).toBe(13);
+    expect(n).toBe(13 + 9); // the four A@2-D@2 notes and nine of E@1-J@1's, then the same nine of E@2-J@2's (v0.4.0)
   });
 
   it("controls still print as sent: a 5-digit house or unit number, lower-case words that are no state, a run-in state", () => {
@@ -83,7 +83,11 @@ describe("HA-4165: the state code is read case-insensitively, on the words as th
     const map = tokensOf(entry("E", 1)).type.upperMap!;
     const ascii = (cp: number) => (cp >= 48 && cp <= 57) || (cp >= 65 && cp <= 90) || (cp >= 97 && cp <= 122);
     for (const [lo, hi, to] of map) {
-      for (let cp = lo; cp <= hi; cp++) expect([cp, ascii(cp)]).toEqual([cp, ascii(to + cp - lo)]);
+      for (let cp = lo; cp <= hi; cp++) {
+        expect([cp, ascii(cp)]).toEqual([cp, ascii(to + cp - lo)]);
+        // HA-4173: and it stays the same letter: its capital, never another letter of the class ("a" -> "A", never "B")
+        expect([cp, String.fromCodePoint(to + cp - lo).toLowerCase()]).toEqual([cp, String.fromCodePoint(cp)]);
+      }
     }
     const s = "10 main st, sandy ut 84070";
     expect(zipAfterFills(caseWith(s, { case: "upper" }, map), {}, tokensOf(entry("E", 1)).words)).toBe(true);

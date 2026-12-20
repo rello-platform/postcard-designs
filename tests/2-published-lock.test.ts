@@ -145,10 +145,10 @@ describe("(2) published.lock.json", () => {
     expect(codes(validateEntry(d, tokens, fonts))).toContain("card_tokens_unknown");
   });
 
-  it("4a: catalogue/retired.v1.json is a list of published id@version (A@1-D@1 since tokens v2: tests/14-usps-zones.test.ts)", () => {
+  it("4a: catalogue/retired.v1.json is a list of published id@version (A@1-D@1 since tokens v2: tests/14-usps-zones.test.ts; E@1-J@1 since v0.4.0: tests/19)", () => {
     const { designs } = disk();
     const r = readJson<unknown>("catalogue/retired.v1.json");
-    expect(r).toEqual({ retired: ["A@1", "B@1", "C@1", "D@1"] });
+    expect(r).toEqual({ retired: ["A@1", "B@1", "C@1", "D@1", "E@1", "F@1", "G@1", "H@1", "I@1", "J@1"] }); // E@1-J@1 since v0.4.0
     expect(retiredProblems(r, designs)).toEqual([]);
   });
 
@@ -235,7 +235,7 @@ describe("Q1: scripts/lock-history.ts against a synthetic tag", { timeout: 60_00
     let r = run(d);
     expect(r.status, r.out).toBe(0);
     expect(r.out).toMatch(/latest v0\.1\.0/);
-    commit(d, edit((l) => { l.entries["E@2"] = "a".repeat(64); }), "added");
+    commit(d, edit((l) => { l.entries["Y@1"] = "a".repeat(64); }), "added");
     expect(run(d).status).toBe(0);
     commit(d, edit((l) => { l.entries["A@1"] = "0".repeat(64); }), "changed");
     r = run(d);
@@ -255,16 +255,16 @@ describe("Q1: scripts/lock-history.ts against a synthetic tag", { timeout: 60_00
     const d = repo();
     commit(d, LOCK, "v0.9.0");
     git(d, "tag", "v0.9.0");
-    const withB2 = edit((l) => { l.entries["F@2"] = "b".repeat(64); });
+    const withB2 = edit((l) => { l.entries["Y@2"] = "b".repeat(64); });
     commit(d, withB2, "v0.10.0");
     git(d, "tag", "v0.10.0");
     let r = run(d);
     expect(r.status, r.out).toBe(0);
     expect(r.out).toMatch(/latest v0\.10\.0/);
-    commit(d, LOCK, "drop F@2");
+    commit(d, LOCK, "drop Y@2");
     r = run(d);
     expect(r.status, r.out).toBe(1);
-    expect(r.out).toMatch(/lock_history_dropped F@2.*v0\.10\.0/);
+    expect(r.out).toMatch(/lock_history_dropped Y@2.*v0\.10\.0/);
   });
 
   it("a tag whose tree has no lock, or a lock that does not parse, fails (unreadable is not 'nothing to keep')", () => {

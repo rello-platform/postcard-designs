@@ -1,0 +1,7 @@
+{
+  "source": "AUDIT 162 P3 (HA-4193/HA-4196): the legal sentences Report-Engine prints (app/templates/postcard_design.py _legal_text @ bc0e7c7) for the auditor's requests. g-cobrand-80w: a co-branded loan officer, loanOfficer.name, loanOfficer.company, partner.name and partner.company each 80 x 'W', NMLS 1234567 / 7654321 (audit162-phase3-evidence/G-overflow.json). e-agent-ha4065-sa84121ab: the agent of Report-Engine tests/fixtures/audit155_ha4065/legal.json with licenseNumber 'SA-84121-AB' (E-overflow.json, E-license.json). Each needs A@2's 11 lines at 6 pt.",
+  "texts": {
+    "e-agent-ha4065-sa84121ab": "W ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰, real estate agent with ‰‰‰‰‰‰‰‰‰‰‰‰‰‰ W‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰. License #SA-84121-AB. Equal Housing Opportunity. Values are estimates.",
+    "g-cobrand-80w": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW, NMLS #1234567. WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW, NMLS #7654321. Equal Housing Opportunity. Not a commitment to lend. WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW, WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW. Values are estimates."
+  }
+}
