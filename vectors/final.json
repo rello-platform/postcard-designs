@@ -8810,8 +8810,8 @@
       "expect": {
         "dropped": [],
         "lines": [
-          "Testagent Sample, real estate agent with Sample Ridge Realty. License #12345678-SA00.",
-          "Equal Housing Opportunity. Values are estimates."
+          "Testagent Sample, real estate agent with Sample Ridge Realty. License",
+          "#12345678-SA00. Equal Housing Opportunity. Values are estimates."
         ],
         "pt": 6.5,
         "text": "Testagent Sample, real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",
@@ -11730,8 +11730,8 @@
       "expect": {
         "dropped": [],
         "lines": [
-          "Testagent Sample, real estate agent with Sample Ridge Realty. License #12345678-SA00.",
-          "Equal Housing Opportunity. Values are estimates."
+          "Testagent Sample, real estate agent with Sample Ridge Realty. License",
+          "#12345678-SA00. Equal Housing Opportunity. Values are estimates."
         ],
         "pt": 6.5,
         "text": "Testagent Sample, real estate agent with Sample Ridge Realty. License #12345678-SA00. Equal Housing Opportunity. Values are estimates.",

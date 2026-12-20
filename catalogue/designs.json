@@ -2395,7 +2395,7 @@
           },
           {
             "colour": "#4E4840",
-            "font": "jost",
+            "font": "text",
             "id": "legal",
             "lineHeight": 1.2,
             "maxLines": 10,
@@ -2403,7 +2403,7 @@
             "minPt": 6,
             "rect": {
               "h": 65,
-              "w": 248,
+              "w": 253,
               "x": 52,
               "y": 332
             },
@@ -3152,7 +3152,7 @@
           },
           {
             "colour": "#CFCFCF",
-            "font": "manrope",
+            "font": "text",
             "id": "legal",
             "lineHeight": 1.2,
             "maxLines": 10,
@@ -3160,7 +3160,7 @@
             "minPt": 6,
             "rect": {
               "h": 65,
-              "w": 248,
+              "w": 253,
               "x": 52,
               "y": 332
             },
@@ -4093,7 +4093,7 @@
             "minPt": 6,
             "rect": {
               "h": 75,
-              "w": 248,
+              "w": 253,
               "x": 52,
               "y": 322
             },
@@ -4922,7 +4922,7 @@
             "minPt": 6,
             "rect": {
               "h": 75,
-              "w": 248,
+              "w": 253,
               "x": 52,
               "y": 322
             },
@@ -5826,7 +5826,7 @@
           },
           {
             "colour": "#4A5A5E",
-            "font": "manrope",
+            "font": "text",
             "id": "legal",
             "lineHeight": 1.2,
             "maxLines": 10,
@@ -5834,7 +5834,7 @@
             "minPt": 6,
             "rect": {
               "h": 65,
-              "w": 248,
+              "w": 253,
               "x": 52,
               "y": 332
             },
@@ -6612,7 +6612,7 @@
           },
           {
             "colour": "#4A5068",
-            "font": "jost",
+            "font": "text",
             "id": "legal",
             "lineHeight": 1.2,
             "maxLines": 10,
@@ -6620,7 +6620,7 @@
             "minPt": 6,
             "rect": {
               "h": 65,
-              "w": 248,
+              "w": 253,
               "x": 52,
               "y": 332
             },
