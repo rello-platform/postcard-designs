@@ -120,12 +120,12 @@ describe("A@2-D@2: the same designs with the divider stopped above the strip", (
 
 describe("the picker: A@1-D@1 retired, A@2-D@2 offered; old approvals still resolve and print", () => {
   it("the retired list names A@1-D@1, and isSelectable follows it", () => {
-    expect(readJson<{ retired: string[] }>("catalogue/retired.v1.json").retired).toEqual(["A@1", "B@1", "C@1", "D@1"]);
+    expect(readJson<{ retired: string[] }>("catalogue/retired.v1.json").retired.slice(0, 4)).toEqual(["A@1", "B@1", "C@1", "D@1"]); // E@1-J@1 follow (tests/19)
     for (const id of IDS) {
       expect(isSelectable(entry(id, 1)!), `${id}@1`).toBe(false);
       expect(isSelectable(entry(id, 2)!), `${id}@2`).toBe(true);
     }
-    expect(loadCatalogue().designs.filter((d) => isSelectable(d)).map((d) => `${d.id}@${d.version}`)).toEqual(["A@2", "B@2", "C@2", "D@2", "E@1", "F@1", "G@1", "H@1", "I@1", "J@1"]);
+    expect(loadCatalogue().designs.filter((d) => isSelectable(d)).map((d) => `${d.id}@${d.version}`)).toEqual(["A@2", "B@2", "C@2", "D@2", "E@2", "F@2", "G@2", "H@2", "I@2", "J@2"]); // E@2-J@2 replace E@1-J@1 in v0.3.1 (tests/19)
   });
 
   it("an approval pinned to A@1-D@1 still matches its sha and prints with the v1 tokens (the strip is not applied to it)", () => {

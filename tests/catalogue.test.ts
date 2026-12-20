@@ -8,7 +8,7 @@ import { layerOf, ROOT } from "./helpers.js";
 describe("the catalogue", () => {
   it("holds A Summit, B Porch, C Canyon, D Bold at version 1 (retired: v1's dividers ran into the USPS barcode strip) and at version 2 (selectable)", () => {
     const c = loadCatalogue();
-    expect(c.retired).toEqual(["A@1", "B@1", "C@1", "D@1"]);
+    expect(c.retired).toEqual(["A@1", "B@1", "C@1", "D@1", "E@1", "F@1", "G@1", "H@1", "I@1", "J@1"]);
     expect(c.designs.map((d) => [d.id, d.key, d.name, d.version, d.cardTokens, isSelectable(d)])).toEqual([
       ["A", "summit", "Summit", 1, 1, false],
       ["B", "porch", "Porch", 1, 1, false],
@@ -19,17 +19,24 @@ describe("the catalogue", () => {
       ["C", "canyon", "Canyon", 2, 2, true],
       ["D", "bold", "Bold", 2, 2, true],
       // catalogue v2 (U-10, KA 1494): the six approved designs, drawn with tokens v3 (fonts v2)
-      ["E", "ridgeline", "Ridgeline", 1, 3, true],
-      ["F", "daylight", "Daylight", 1, 3, true],
-      ["G", "almanac", "Almanac", 1, 3, true],
-      ["H", "keystone", "Keystone", 1, 3, true],
-      ["I", "open-door", "Open Door", 1, 3, true],
-      ["J", "hello", "Hello", 1, 3, true],
+      ["E", "ridgeline", "Ridgeline", 1, 3, false],
+      ["F", "daylight", "Daylight", 1, 3, false],
+      ["G", "almanac", "Almanac", 1, 3, false],
+      ["H", "keystone", "Keystone", 1, 3, false],
+      ["I", "open-door", "Open Door", 1, 3, false],
+      ["J", "hello", "Hello", 1, 3, false],
+      // v0.3.1 (AUDIT 162 P3, KA 1524): the legal block holds A@2's 11 lines at 6 pt; E@1-J@1 retired (tests/19)
+      ["E", "ridgeline", "Ridgeline", 2, 3, true],
+      ["F", "daylight", "Daylight", 2, 3, true],
+      ["G", "almanac", "Almanac", 2, 3, true],
+      ["H", "keystone", "Keystone", 2, 3, true],
+      ["I", "open-door", "Open Door", 2, 3, true],
+      ["J", "hello", "Hello", 2, 3, true],
     ]);
   });
 
   it("D-5: A-C require a photo, D has none (with no photo key only D can be chosen)", () => {
-    expect(loadCatalogue().designs.map((d) => d.photoSlot.mode)).toEqual(["required", "required", "required", "none", "required", "required", "required", "none", "required", "required", "required", "required", "required", "required"]);
+    expect(loadCatalogue().designs.map((d) => d.photoSlot.mode)).toEqual(["required", "required", "required", "none", "required", "required", "required", "none", "required", "required", "required", "required", "required", "required", "required", "required", "required", "required", "required", "required"]);
   });
 
   it("D-6: no neighbourhood fallback: every photo fallback is a colour", () => {
@@ -81,7 +88,7 @@ describe("the catalogue", () => {
           }
         }
     const fields = loadCatalogue().designs.reduce((a, d) => a + wordFields(d).length, 0);
-    expect(fields).toBe(8 * 2 + 13 + 14 + 19 + 15 + 10 + 13); // A-D: 2 each; E-J: their words fields
+    expect(fields).toBe(8 * 2 + 2 * (13 + 14 + 19 + 15 + 10 + 13)); // A-D: 2 each; E-J: their words fields, at v1 and v2
     expect(n).toBe(fields * 2 * 8);
   });
 

@@ -70,6 +70,7 @@ describe("HA-4154 (b): what a fill brings into a low slot", () => {
 
   it("every low slot: a bare 5-digit run, a lower-case or run-in state, six digits or 5-3 digits print as sent", () => {
     let asSent = 0;
+    const others: unknown[][] = [];
     for (const e of [...OLD(), ...NEW()]) {
       for (const l of lowSlots(e)) {
         const field = fieldOf(l);
@@ -78,10 +79,16 @@ describe("HA-4154 (b): what a fill brings into a low slot", () => {
           // never refused for a ZIP; a street too wide for a narrow slot is the existing drop rule, not this one
           expect([e.id, field, name, p.why === "refused"]).toEqual([e.id, field, name, false]);
           if (p.words === "as_sent") asSent++;
+          else others.push([e.id, field, name, p.words, p.why]);
         }
       }
     }
-    expect(asSent).toBeGreaterThan(40);
+    // HA-4174: exact, not "> 40". 74 of the 78 print as sent; the other four are the 48-character street in a narrow CTA slot,
+    // the existing drop rule (does_not_fit), never the ZIP rule. A new refusal or a wider drop moves one of these lines.
+    const WIDE = "a 5-digit house and unit number (the existing A-D vector's street)";
+    expect(others).toEqual([["E", "backCtaLead", WIDE, "default_used", "does_not_fit"], ["E", "backCta", WIDE, "default_used", "does_not_fit"],
+      ["H", "backCtaLead", WIDE, "default_used", "does_not_fit"], ["I", "backCtaLead", WIDE, "default_used", "does_not_fit"]]);
+    expect([asSent, asSent + others.length]).toEqual([74, 13 * KEEP.length]);
   });
 
   it("the existing A@2 vector's note with that street still prints as sent (no existing A-D vector moves)", () => {

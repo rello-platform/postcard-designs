@@ -79,7 +79,8 @@ export function slotTable(designsText: string): string {
     const users: string[] = [];
     for (const e of designs) {
       for (const side of ["front", "back"] as const) {
-        if (e[side].layers.some((l) => l.data === slot)) users.push(`${e.id} ${side}`);
+        // once per design and side: a design's later versions (E@2 beside E@1) print the same slots
+        if (e[side].layers.some((l) => l.data === slot) && !users.includes(`${e.id} ${side}`)) users.push(`${e.id} ${side}`);
       }
     }
     rows.push(`| \`${slot}\` | ${users.join(", ")} | ${SLOT_FEEDS[slot]} |`);

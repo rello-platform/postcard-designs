@@ -136,7 +136,8 @@ describe("HA-4155: the README's data slot table is the catalogue's, read from th
     const out: string[] = [];
     for (const e of disk().designs) {
       for (const side of ["front", "back"] as const) {
-        if (e[side].layers.some((l: Layer) => "data" in l && l.data === slot)) out.push(`${e.id} ${side}`);
+        // once per design and side: E@2-J@2 print the slots E@1-J@1 print (v0.3.1)
+        if (e[side].layers.some((l: Layer) => "data" in l && l.data === slot) && !out.includes(`${e.id} ${side}`)) out.push(`${e.id} ${side}`);
       }
     }
     return out;

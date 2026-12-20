@@ -28,7 +28,7 @@ const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: "utf8",
 const ASSERT = `
 const c = m.loadCatalogue();
 const ids = c.designs.map((d) => d.id + "@" + d.version).join(",");
-if (ids !== "A@1,B@1,C@1,D@1,A@2,B@2,C@2,D@2,E@1,F@1,G@1,H@1,I@1,J@1") throw new Error("designs: " + ids);
+if (ids !== "A@1,B@1,C@1,D@1,A@2,B@2,C@2,D@2,E@1,F@1,G@1,H@1,I@1,J@1,E@2,F@2,G@2,H@2,I@2,J@2") throw new Error("designs: " + ids);
 const lock = ${JSON.stringify(LOCK)};
 for (const d of c.designs) if (m.entrySha256(d) !== lock[d.id + "@" + d.version]) throw new Error("sha " + d.id);
 if (m.entry("D", 1).photoSlot.mode !== "none") throw new Error("entry()");
@@ -37,7 +37,9 @@ if (!m.checkWords(m.entry("A", 1), "headline", "Your home has its own page.").ok
 if (m.printedWords(m.entry("A", 1), "farm", "headline", "{street}", {}).words !== "default_used") throw new Error("printedWords");
 if (m.lenderFold("LOAN OFF\u0130CER") !== "loan officer") throw new Error("lenderFold");
 if (m.isSelectable(m.entry("A", 1)) || !m.isSelectable(m.entry("A", 2)) || !m.isSelectable(m.entry("A", 1), [])) throw new Error("isSelectable");
-if (JSON.stringify(m.loadCatalogue().retired) !== '["A@1","B@1","C@1","D@1"]') throw new Error("retired");
+if (JSON.stringify(m.loadCatalogue().retired) !== '["A@1","B@1","C@1","D@1","E@1","F@1","G@1","H@1","I@1","J@1"]') throw new Error("retired");
+// v0.3.1 (AUDIT 162 P3): E@2-J@2 replace E@1-J@1 in the picker; the legal box holds 11 lines at 6 pt
+if (m.isSelectable(m.entry("E", 1)) || !m.isSelectable(m.entry("E", 2)) || m.entry("G", 2).back.layers.find((l) => l.id === "legal").maxLines !== 11) throw new Error("E@2-J@2");
 // USPS (tokens v2): each entry reads the tokens it names; the rule is on A@2-D@2 and not on A@1-D@1
 if (m.tokensFor(1).noArtZones.back.length !== 1 || m.tokensFor(2).noArtZones.back.length !== 2 || m.tokensFor(3).fontsVersion !== 2 || m.tokensFor(4) !== null) throw new Error("tokensFor");
 // catalogue v2 (tokens v3, fonts v2): a data slot the card lacks is left out, the rest prints; a words field prints its default
@@ -90,7 +92,7 @@ try {
     import { createRequire } from "node:module"; import { readFileSync } from "node:fs";
     const req = createRequire(process.cwd() + "/x.js");
     const d = JSON.parse(readFileSync(req.resolve("${PKG}/catalogue/designs.json"), "utf8"));
-    if (d.designs.length !== 14) throw new Error("designs.json"); // A-D at v1 and v2, E-J at v1
+    if (d.designs.length !== 20) throw new Error("designs.json"); // A-D at v1 and v2, E-J at v1 and v2 (v0.3.1)
     const w = readFileSync(req.resolve("${PKG}/fonts/PublicSans-Regular.woff2"));
     if (w.subarray(0, 4).toString("latin1") !== "wOF2") throw new Error("woff2");
     JSON.parse(readFileSync(req.resolve("${PKG}/vectors/fit.json"), "utf8"));`], app);
