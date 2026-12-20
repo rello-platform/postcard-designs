@@ -26,6 +26,7 @@ export const canonicalFiles = [
   "catalogue/fonts.v1.json",
   "catalogue/fonts.v2.json",
   "catalogue/retired.v1.json",
+  "catalogue/upload-zones.v1.json",
   "published.lock.json",
   "vectors/fill.json",
   "vectors/sanitize.json",
@@ -43,6 +44,7 @@ const EMBEDDED: Array<[string, string]> = [
   ["DESIGNS_JSON", "catalogue/designs.json"],
   ["LOCK_JSON", "published.lock.json"],
   ["RETIRED_JSON", "catalogue/retired.v1.json"],
+  ["UPLOAD_ZONES_V1_JSON", "catalogue/upload-zones.v1.json"],
 ];
 
 const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
@@ -173,6 +175,16 @@ function write(): number {
       return 1;
     }
     files.push([rel, fonts]);
+  }
+  // RE-36 U-11: each upload-zones file holds the uploadZonesVersion its own name says, and is pinned as tokens and fonts are.
+  for (const rel of canonicalFiles.filter((f) => /^catalogue\/upload-zones\.v[1-9][0-9]*\.json$/.test(f))) {
+    const zones = JSON.parse(read(rel)) as { uploadZonesVersion: number };
+    const n = Number(/upload-zones\.v([0-9]+)\.json$/.exec(rel)![1]);
+    if (zones.uploadZonesVersion !== n) {
+      console.error(`[emit] refused: ${rel} must hold uploadZonesVersion ${n}, the number in its own name; a new version is a new file`);
+      return 1;
+    }
+    files.push([rel, zones]);
   }
   for (const [rel, v] of files) {
     const sha = sha256Hex(canonicalJson(v));

@@ -1,0 +1,39 @@
+{
+  "bound": {
+    "breakCostPt": 17.805,
+    "widestPrintedPt": 7.827
+  },
+  "provenance": {
+    "command": ".venv/bin/python -B gen_worst_agent.py <out> (a5-1567 PD-11; archived beside the evidence)",
+    "measure": "A@2's legal layer (font text, maxPt 7, minPt 6, lineHeight 1.3) with its rect inset 3 pt and no line cap, at every offset k of the worst ZIP pair in the brokerage (59 sentences); kept: the most lines at 6 pt (then the longest)",
+    "reCommit": "64375f33586be72e93d9b4b9be1c61fdcd9adde5",
+    "reFunctions": "app/templates/postcard_design.py _fit_legal (the complete sentence, then filled, then without the licence) and _legal_text (agent_legal_line with the ZIP rule at mailing zip 84121); tests/test_postcard_designs_v3.py _worst('agent', k), swept_widths, kept_letter, WORST_PAIR",
+    "requests": "sender {kind agent, name U+2030 x 79 + Œ, brokerage the same with the pair at k = None, licenseNumber 'W' x 40}; ZIP values {\"firstName\": \"Testfirst\", \"street\": \"Sample St\", \"zip\": \"84121\"}"
+  },
+  "re": {
+    "credentials": 1,
+    "licenceKept": true,
+    "lines": [
+      "‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰",
+      "‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰",
+      "‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰Œ, real estate agent with",
+      "‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰",
+      "‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰",
+      "‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰Œ. License",
+      "#WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW.",
+      "Equal Housing Opportunity. Values are estimates."
+    ],
+    "pt": 6.0
+  },
+  "strip": {
+    "face": "PublicSans-Regular",
+    "lineHeight": 1.3,
+    "rect": {
+      "h": 80,
+      "w": 247,
+      "x": 27,
+      "y": 331
+    }
+  },
+  "text": "‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰Œ, real estate agent with ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰Œ. License #WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW. Equal Housing Opportunity. Values are estimates."
+}

@@ -10,7 +10,7 @@ from, the fonts, the word rules, and the test vectors that let Report-Engine's P
 Spec: `RELLO TO BE BUILT/BUILD-|-WORKSTREAM/RELLO-HOME-INSIGHT/RE-36-DESIGNER-BUILD-SPEC-261218.md` (§4.1-§4.4, §6 U-1).
 
 ```sh
-npm install "@rello-platform/postcard-designs@github:rello-platform/postcard-designs#v0.5.0"
+npm install "@rello-platform/postcard-designs@github:rello-platform/postcard-designs#v0.6.0"
 ```
 
 The repo is public, so a `github:` install needs no token. `dist/` is committed, so an install builds nothing.
@@ -26,7 +26,8 @@ The repo is public, so a `github:` install needs no token. `dist/` is committed,
 | `catalogue/retired.v1.json` | The `id@version` the picker no longer offers: A@1-D@1 since v0.2.0. Outside the hashed entries; it only grows. |
 | `catalogue/fonts.v1.json` | Per face: the source file and its sha256 (the same files Report-Engine pins), the woff2 sha256, the licence, and every printable code point's advance width. |
 | `catalogue/fonts.v2.json` | fonts v1's three faces (the same metrics, plus `style`) and 15 more: Jost, Cormorant Garamond, Bodoni Moda, Manrope (static instances of their variable sources, `instance` names the axes) and Pinyon Script. Each new face has its source URL and sha256, the static TTF Report-Engine registers (`ttf`, `ttfSha256`), the woff2 and its sha256. |
-| `published.lock.json` | The sha256 of each published `(id, version)`'s canonical JSON, and of each published tokens and fonts file's (`files`). |
+| `catalogue/upload-zones.v1.json` | The zones printed over an agent's own uploaded card (RE-36 U-11, v0.6.0): the postal zones, the legal strip, their labels, and what a file must be. See "Your own design: upload zones". |
+| `published.lock.json` | The sha256 of each published `(id, version)`'s canonical JSON, and of each published tokens, fonts and upload-zones file's (`files`). |
 | `fonts/` | DM Serif Display Regular, Public Sans Regular and Bold (woff2, for Rello's preview), fonts v2's faces (woff2, and `fonts/ttf/` for the print), with their SIL OFL licences. |
 | `vectors/fill.json`, `vectors/sanitize.json`, `vectors/fit.json`, `vectors/final.json` | The rules as cases with expected answers, computed by an independent Python reference. A port passes them all. |
 | `src/` | The TypeScript (it runs in Node, a bundler or a browser: no `node:` import, no global but `JSON`). |
@@ -42,6 +43,7 @@ import {
   printedWords,                                // what a slot prints for one home: the final fallback (HA-3758)
   isSelectable,                                // whether the picker offers an entry (catalogue/retired.v1.json)
   tokensFor,                                   // the tokens file for a cardTokens number: an entry uses tokensFor(entry.cardTokens)
+  uploadZones, uploadZonesProblems,            // the zones over an agent's own uploaded card (RE-36 U-11), and their rules
   fitText, layoutPoints,                       // sizes and rects for drawing
   validateEntry, lockProblems, lockHistoryProblems, contrastRatio, insideRounded, // the rules themselves
 } from "@rello-platform/postcard-designs";
@@ -265,6 +267,36 @@ tokens files live side by side: `validateEntry`, `layoutPoints`, `checkWords` an
 resolves and prints. A@1-D@1 are on `retired.v1.json`, so the picker offers A@2-D@2 (same four designs; a divider shortened to keep
 the USPS area clear). `loadCatalogue().tokens` is the latest tokens file; `tokenSets` holds them all, by number.
 
+## Your own design: upload zones (v0.6.0, RE-36 U-11 PD-11, KA 1547/1564)
+
+An agent may send a card they designed themselves: one file per side. `uploadZones()` (`catalogue/upload-zones.v1.json`) is
+what Rello's upload screen draws over the file and what Report-Engine prints over it. Rects are on the trim, as everywhere here.
+
+- **What a file must be** (`accept`, OD-1/2/3): a PDF of one page, a PNG or a JPEG (read from the bytes, never the name), at the
+  bleed size 9.24 x 6.24 in (`page` 665.28 x 449.28 pt) within 1 % of its aspect, at least 200 ppi there (1848 x 1248 px, the
+  catalogue's own `photoSlot.minEffectivePpi`), 300 best (2772 x 1872 px), not encrypted, 20 MB at most.
+- **The postal zones** (`back.cover`): tokens v3's `noArtZones.back`, rect for rect (Stannp's address and indicia box, the USPS
+  barcode strip). Each is painted `knockOutColour` (white) with the bleed beyond its trim edges; the preview labels each
+  "Covered by postal rules". The front has none.
+- **The legal strip** (`back.legal`, OD-6): A@2's legal rect, x 24, y 328, w 253, h 86: below the ZIP line (`zipRule.belowY` 234),
+  clear of both postal zones, inside the safe area. The sender's legal line is drawn in it inset 3 pt on every side, 7 pt down to
+  the 6 pt floor, lines 1.3 x pt apart; only a white panel the size of the drawn lines (plus the inset) covers the art, labelled
+  "Legal line". At 6 pt the inset strip holds 10 lines (`holdsLines`).
+- **It holds the measured worst case.** An uploaded card's sentence is the agent's (`agent_legal_line`): Rello's mailed-card sender
+  is always an agent, and an agent sender cannot be co-branded, so the 12-line co-brand sentence never prints on one. The agent's
+  worst sentence (every free field at 80 of U+2030 ending in the widest kept letter, the licence at 40 of its widest character, a
+  ZIP pair at every break) takes 8 lines at 6 pt in Report-Engine's own fit (`tests/fixtures/pd11/worst-agent-legal.json`), and the
+  metrics bound is 8 too. The legal words' own limit (`LEGAL_MAX_CHARS`' worst case) takes 10. `uploadZonesProblems` checks all of it,
+  and `loadCatalogue()` runs it.
+- Published as tokens and fonts are: its own line in `published.lock.json`; a change is `upload-zones.v2.json`.
+- **The rules hold v1 to its own values** (AUDIT 171 P1, KA 1564). `uploadZonesProblems(file, tokens, fonts, designs)` first holds the
+  file to the strict v1 shape (`upload_shape`: every key present and of its type, every number finite, counts and pixels whole, no
+  other key), so no rule ever compares a missing number. Then the v1 values, not arithmetic: the knock-out `#FFFFFF`, no zone on the
+  front, a PDF of one page, the kinds PDF, PNG, JPEG, 20 MB, 1 % of aspect, 300 ppi best, the legal words `#000000`, and the minimum
+  ppi the one `photoSlot.minEffectivePpi` of the entries drawn with the zones' tokens (the tokens hold no ppi), the pixel sizes
+  cross-checked to it, and on its own the best ppi never below the minimum (AUDIT 171 P2), whatever the catalogue's minimum. A file
+  of any other `uploadZonesVersion` is refused (`upload_version`), never checked as v1.
+
 ## Catalogue v2 (tokens v3, fonts v2, entry schema 2: RE-36 U-10, KA 1494 2026-12-20)
 
 Kelly approved six designs, each with a picture side and a message side, "once the back is aligned with what the USPS
@@ -427,7 +459,7 @@ This is the same pattern as `app/brand/brand.meta.json`, which comes from `@rell
 1. Fetch the tag: `git fetch --tags` in a clone of this repo, then `git rev-parse vX.Y.Z^{commit}` for the tag commit.
 2. Copy these files byte for byte from the tag into Report-Engine's vendored folder:
    `catalogue/tokens.v1.json`, `catalogue/tokens.v2.json`, `catalogue/tokens.v3.json`, `catalogue/designs.json`, `catalogue/fonts.v1.json`,
-   `catalogue/fonts.v2.json`, `catalogue/retired.v1.json`, fonts v2's `fonts/ttf/*.ttf` (the faces the print registers),
+   `catalogue/fonts.v2.json`, `catalogue/retired.v1.json`, `catalogue/upload-zones.v1.json` (v0.6.0 on), fonts v2's `fonts/ttf/*.ttf` (the faces the print registers),
    `published.lock.json` and
    `vectors/*.json` (fill, sanitize, fit, final).
 3. Write the manifest: `{ tag, tagCommit, files: { <path>: <sha256> } }`.

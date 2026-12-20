@@ -1,6 +1,6 @@
 // @rello-platform/postcard-designs — the postcard design catalogue (RE-36). README.md says how it is versioned and released.
 import { canonicalJson } from "./canonical.js";
-import { entry as entryOf, fontsForTokens, internals, tokensForVersion } from "./catalogue.js";
+import { entry as entryOf, fontsForTokens, internals, tokensForVersion, uploadZonesForVersion } from "./catalogue.js";
 import { fitTextWith } from "./fit.js";
 import { TOKENS_JSON } from "./generated/data.js";
 import { layoutWith } from "./layout.js";
@@ -10,7 +10,7 @@ export { CatalogueError, loadCatalogue } from "./catalogue.js";
 export { canonicalJson, prettyJson } from "./canonical.js";
 export { sha256Hex } from "./sha256.js";
 export { countChars } from "./words.js";
-export { contrastRatio, insideRounded, lockHistoryProblems, lockProblems, publishedFiles, rectOf, retiredHistoryProblems, retiredProblems, validateEntry } from "./validate.js";
+export { contrastRatio, insideRounded, lockHistoryProblems, lockProblems, publishedFiles, rectOf, retiredHistoryProblems, retiredProblems, uploadZonesProblems, validateEntry } from "./validate.js";
 export { CARD_TYPES, DATA_CHART, DATA_IMAGE, DATA_TEXT, DATA_WITH_ZIP } from "./validate.js";
 // The words data is the same in every tokens file (tests/14-usps-zones.test.ts checks), so v1's is the package's one.
 const LEGAL_TOKENS = JSON.parse(TOKENS_JSON).words;
@@ -105,4 +105,13 @@ export function fitText(layer, text) {
  */
 export function layoutPoints(e, colourSetId, options) {
     return layoutWith(e, colourSetId, ownTokens(e, "layoutPoints"), options);
+}
+/**
+ * The zones printed over an agent's own uploaded design (RE-36 U-11, "Your own design"): the postal zones painted white on the
+ * message side (Stannp's address box and the USPS barcode strip, from the tokens file it names), the strip the sender's legal
+ * line prints in, the labels the preview shows on each, and what an uploaded file must be. A copy; the latest version when
+ * none is named, null for a version this catalogue does not hold. Rects are on the trim, as every rect in this package.
+ */
+export function uploadZones(version) {
+    return uploadZonesForVersion(version);
 }

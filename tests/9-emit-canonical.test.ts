@@ -20,6 +20,7 @@ describe("(9) canonical JSON", () => {
       "catalogue/tokens.v1.json",
       "catalogue/tokens.v2.json",
       "catalogue/tokens.v3.json",
+      "catalogue/upload-zones.v1.json",
       "published.lock.json",
       "vectors/fill.json",
       "vectors/final.json",
