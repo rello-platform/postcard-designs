@@ -279,6 +279,11 @@ describe("PD-11 fix 1: the strict v1 shape and the pinned v1 values (AUDIT 171 P
     expect(passed).toEqual([]);
     // not an object at all
     for (const v of [null, [], "z", 1]) expect(codes(problems(v))).toEqual(["upload_shape"]);
+    // the messages name the key: a missing one as missing (not as a wrong type), an extra one as not v1's
+    const noW = onDisk_();
+    delete (noW.page as Partial<UploadZones["page"]>).w;
+    (noW.back.legal.rect as unknown as Record<string, unknown>).extra = 1;
+    expect(problems(noW).map((x) => x.message)).toEqual(["page.w is missing", "back.legal.rect.extra is not a key of upload zones v1"]);
   }, 60_000);
 
   it("a fixed word of the type is the word: units pt, a cover zone a 'zone' knock-out labelled postal, the legal strip 'text' labelled legal, the worst case the agent's", () => {
