@@ -46,7 +46,8 @@ export declare function retiredHistoryProblems(older: unknown, newer: unknown, l
  *     below runs on a file that fails it, so no rule compares a missing number (AUDIT 171 HA-4329);
  *   - the v1 values: the knock-out white, no zone on the front (the picture side is uncovered), a PDF of one page, the kinds
  *     PDF/PNG/JPEG, 20 MB, 1 % of aspect, 300 ppi best, the legal words black; the minimum ppi the catalogue's one
- *     photoSlot.minEffectivePpi at the zones' tokens (HA-4330..4332);
+ *     photoSlot.minEffectivePpi at the zones' tokens (HA-4330..4332); and, on its own, bestPpi never below minEffectivePpi
+ *     (HA-4347), whatever that minimum is;
  *   - its geometry is the tokens' geometry, its page the trim plus the bleed on every side, and the accepted size that page in
  *     inches, the pixel sizes that size at minEffectivePpi and bestPpi;
  *   - the message side's cover zones are the tokens' noArtZones.back, rect for rect, so the postal rule has one source;

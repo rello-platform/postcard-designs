@@ -294,7 +294,8 @@ what Rello's upload screen draws over the file and what Report-Engine prints ove
   other key), so no rule ever compares a missing number. Then the v1 values, not arithmetic: the knock-out `#FFFFFF`, no zone on the
   front, a PDF of one page, the kinds PDF, PNG, JPEG, 20 MB, 1 % of aspect, 300 ppi best, the legal words `#000000`, and the minimum
   ppi the one `photoSlot.minEffectivePpi` of the entries drawn with the zones' tokens (the tokens hold no ppi), the pixel sizes
-  cross-checked to it. A file of any other `uploadZonesVersion` is refused (`upload_version`), never checked as v1.
+  cross-checked to it, and on its own the best ppi never below the minimum (AUDIT 171 P2), whatever the catalogue's minimum. A file
+  of any other `uploadZonesVersion` is refused (`upload_version`), never checked as v1.
 
 ## Catalogue v2 (tokens v3, fonts v2, entry schema 2: RE-36 U-10, KA 1494 2026-12-20)
 

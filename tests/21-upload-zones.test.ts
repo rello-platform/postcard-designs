@@ -37,12 +37,21 @@ const problems = (z: unknown, designs?: DesignEntry[]) => uploadZonesProblems(z,
 
 // AUDIT 171 P1 (KA 1564): the file loaded through loadCatalogue() with its lock line re-computed, so the lock cannot be what refuses
 // it; the codes it is refused with, or [] when it loads.
-const loadedCodes = async (z: unknown): Promise<string[]> => {
+// `photoPpi`: the catalogue's photo minimum set on every photo entry drawn with tokens v3, their entry lock lines re-computed too.
+const loadedCodes = async (z: unknown, photoPpi?: number): Promise<string[]> => {
   const real = await vi.importActual<Record<string, string>>("../src/generated/data.js");
-  const lock = JSON.parse(real.LOCK_JSON!) as { files: Record<string, string> };
+  const lock = JSON.parse(real.LOCK_JSON!) as { files: Record<string, string>; entries: Record<string, string> };
   lock.files[FILE] = sha256Hex(canonicalJson(z));
+  const designs = JSON.parse(real.DESIGNS_JSON!) as { designs: DesignEntry[] };
+  if (photoPpi !== undefined) {
+    for (const d of designs.designs) {
+      if (d.cardTokens !== 3 || d.photoSlot.mode === "none") continue;
+      (d.photoSlot as { minEffectivePpi: number }).minEffectivePpi = photoPpi;
+      lock.entries[`${d.id}@${d.version}`] = sha256Hex(canonicalJson(d));
+    }
+  }
   vi.resetModules();
-  vi.doMock("../src/generated/data.js", () => ({ ...real, UPLOAD_ZONES_V1_JSON: JSON.stringify(z), LOCK_JSON: JSON.stringify(lock) }));
+  vi.doMock("../src/generated/data.js", () => ({ ...real, UPLOAD_ZONES_V1_JSON: JSON.stringify(z), LOCK_JSON: JSON.stringify(lock), DESIGNS_JSON: JSON.stringify(designs) }));
   try {
     const fresh = await import("../src/index.js");
     try {
@@ -368,6 +377,32 @@ describe("PD-11 fix 1: the strict v1 shape and the pinned v1 values (AUDIT 171 P
     const named = /tests\/[0-9]+-upload-zones\.test\.ts/.exec(onDisk().back.coverSource)?.[0];
     expect(named).toBe("tests/21-upload-zones.test.ts");
     expect(existsSync(join(ROOT, named!))).toBe(true);
+  });
+});
+
+// AUDIT 171 P2 (KA 1588, HA-4347): fix 1 pinned bestPpi (300) and minEffectivePpi (the catalogue's) and lost the order between
+// them, so a catalogue whose minimum is 400 loaded a file whose "best" is below its minimum. The order is its own rule again.
+describe("PD-11 fix 2: the best ppi is never below the minimum, whatever the catalogue's minimum (AUDIT 171 P2 HA-4347)", () => {
+  const atPpi = (min: number, best: number): UploadZones => {
+    const z = onDisk();
+    z.accept.minEffectivePpi = min;
+    z.accept.minPx = { w: Math.round(9.24 * min), h: Math.round(6.24 * min) };
+    z.accept.bestPpi = best;
+    z.accept.bestPx = { w: Math.round(9.24 * best), h: Math.round(6.24 * best) };
+    return z;
+  };
+
+  it("the auditor's control: the catalogue at 400, the file at 400 best 300, sizes cross-checked, lock lines re-computed: refused by the order rule only", async () => {
+    const got = await loadedCodes(atPpi(400, 300), 400);
+    expect(got).toEqual(["upload_ppi"]);
+    expect(problems(atPpi(400, 300), disk().designs.map((d) => (d.cardTokens === 3 && d.photoSlot.mode !== "none" ? { ...d, photoSlot: { ...d.photoSlot, minEffectivePpi: 400 } } : d))).map((x) => x.message))
+      .toEqual(["accept.bestPpi 300 is below accept.minEffectivePpi 400: the best is never below the minimum"]);
+  });
+
+  it("the passing controls: the catalogue at 300 with the file at 300 best 300, and the shipped 200 best 300, load", async () => {
+    expect(await loadedCodes(atPpi(300, 300), 300)).toEqual([]);
+    expect(await loadedCodes(onDisk())).toEqual([]);
+    expect(onDisk().accept).toMatchObject({ minEffectivePpi: 200, bestPpi: 300 });
   });
 });
 
