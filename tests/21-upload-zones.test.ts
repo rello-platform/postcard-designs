@@ -141,7 +141,8 @@ describe("PD-11: catalogue/upload-zones.v1.json", () => {
       ["the postal label dropped", (z) => { delete (z.labels as Partial<Record<string, string>>).postal; }, "upload_label"],
       ["a cover zone dropped", (z) => { z.back.cover.pop(); }, "upload_cover"],
       ["a cover zone moved", (z) => { z.back.cover[1]!.rect.y = 380; }, "upload_cover"],
-      ["the page not the bleed size", (z) => { z.page.w = 648; }, "upload_page"],
+      ["the page not the bleed width", (z) => { z.page.w = 648; }, "upload_page"],
+      ["the page not the bleed height", (z) => { z.page.h = 432; }, "upload_page"],
       ["the pixels not the size at the ppi", (z) => { z.accept.minPx.w = 1800; }, "upload_pixels"],
       ["the knock-out not a colour", (z) => { z.knockOutColour = "white"; }, "upload_colour"],
     ];
