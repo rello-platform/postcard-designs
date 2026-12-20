@@ -17,7 +17,7 @@ _dist_gate_refs=$(cat)
 set -e
 
 # ── lockfile git+ssh gate (as slugs): Railway cannot fetch git+ssh. Exit 0 required.
-npx --yes "github:rello-platform/scripts#v0.20.0" check-lockfile-ssh
+npx --yes "github:rello-platform/scripts#v0.22.0" check-lockfile-ssh
 
 # ── GUARD 0 — the hook git runs must be a tracked file (as slugs).
 _hooks_path=$(git config core.hooksPath 2>/dev/null || true)
@@ -68,5 +68,5 @@ echo "[pre-push] All checks passed."
 
 # ── tag-dist-gate (as slugs): a v* tag may not carry a stale dist/. STALE and UNVERIFIED block.
 if printf '%s\n' "$_dist_gate_refs" | grep -q 'refs/tags/'; then
-  printf '%s\n' "$_dist_gate_refs" | npx --yes "github:rello-platform/scripts#v0.20.0" tag-dist-gate
+  printf '%s\n' "$_dist_gate_refs" | npx --yes "github:rello-platform/scripts#v0.22.0" tag-dist-gate
 fi
