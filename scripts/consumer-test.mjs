@@ -38,7 +38,7 @@ if (m.printedWords(m.entry("A", 1), "farm", "headline", "{street}", {}).words !=
 if (m.lenderFold("LOAN OFF\u0130CER") !== "loan officer") throw new Error("lenderFold");
 if (m.isSelectable(m.entry("A", 1)) || !m.isSelectable(m.entry("A", 2)) || !m.isSelectable(m.entry("A", 1), [])) throw new Error("isSelectable");
 if (JSON.stringify(m.loadCatalogue().retired) !== '["A@1","B@1","C@1","D@1","E@1","F@1","G@1","H@1","I@1","J@1"]') throw new Error("retired");
-// v0.3.1 (AUDIT 162 P3): E@2-J@2 replace E@1-J@1 in the picker; the legal box holds 11 lines at 6 pt
+// v0.4.0 (AUDIT 162 P3): E@2-J@2 replace E@1-J@1 in the picker; the legal box holds 11 lines at 6 pt
 if (m.isSelectable(m.entry("E", 1)) || !m.isSelectable(m.entry("E", 2)) || m.entry("G", 2).back.layers.find((l) => l.id === "legal").maxLines !== 11) throw new Error("E@2-J@2");
 // USPS (tokens v2): each entry reads the tokens it names; the rule is on A@2-D@2 and not on A@1-D@1
 if (m.tokensFor(1).noArtZones.back.length !== 1 || m.tokensFor(2).noArtZones.back.length !== 2 || m.tokensFor(3).fontsVersion !== 2 || m.tokensFor(4) !== null) throw new Error("tokensFor");
@@ -92,7 +92,7 @@ try {
     import { createRequire } from "node:module"; import { readFileSync } from "node:fs";
     const req = createRequire(process.cwd() + "/x.js");
     const d = JSON.parse(readFileSync(req.resolve("${PKG}/catalogue/designs.json"), "utf8"));
-    if (d.designs.length !== 20) throw new Error("designs.json"); // A-D at v1 and v2, E-J at v1 and v2 (v0.3.1)
+    if (d.designs.length !== 20) throw new Error("designs.json"); // A-D at v1 and v2, E-J at v1 and v2 (v0.4.0)
     const w = readFileSync(req.resolve("${PKG}/fonts/PublicSans-Regular.woff2"));
     if (w.subarray(0, 4).toString("latin1") !== "wOF2") throw new Error("woff2");
     JSON.parse(readFileSync(req.resolve("${PKG}/vectors/fit.json"), "utf8"));`], app);

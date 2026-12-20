@@ -93,7 +93,7 @@ describe("catalogue v2: tokens v3 and fonts v2 (KA 1494 ruling 1)", () => {
 
   it("E-J are cardTokens 3; the loader reads each with fonts v2 and every font an entry names is in fonts v2", () => {
     const c = loadCatalogue();
-    expect(v3().map((d) => `${d.id}@${d.version}`)).toEqual([...V2.map((id) => `${id}@1`), ...V2.map((id) => `${id}@2`)]); // @2: v0.3.1 (tests/19)
+    expect(v3().map((d) => `${d.id}@${d.version}`)).toEqual([...V2.map((id) => `${id}@1`), ...V2.map((id) => `${id}@2`)]); // @2: v0.4.0 (tests/19)
     for (const e of v3()) {
       expect(fontsOf(e).fontsVersion, e.id).toBe(2);
       for (const [, l] of all(e)) if ("font" in l) expect(c.fontSets[2]!.fonts, `${e.id} ${l.id}`).toHaveProperty(l.font as string);

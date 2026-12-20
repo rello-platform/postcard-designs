@@ -25,7 +25,7 @@ describe("the catalogue", () => {
       ["H", "keystone", "Keystone", 1, 3, false],
       ["I", "open-door", "Open Door", 1, 3, false],
       ["J", "hello", "Hello", 1, 3, false],
-      // v0.3.1 (AUDIT 162 P3, KA 1524): the legal block holds A@2's 11 lines at 6 pt; E@1-J@1 retired (tests/19)
+      // v0.4.0 (AUDIT 162 P3, KA 1524): the legal block holds A@2's 11 lines at 6 pt; E@1-J@1 retired (tests/19)
       ["E", "ridgeline", "Ridgeline", 2, 3, true],
       ["F", "daylight", "Daylight", 2, 3, true],
       ["G", "almanac", "Almanac", 2, 3, true],

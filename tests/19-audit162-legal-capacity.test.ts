@@ -83,19 +83,33 @@ describe("AUDIT 162 HA-4193/4196: E@2-J@2's legal box holds what A@2's holds", (
     }
   });
 
-  it("nothing else moves: every other layer, colour set, default and the front are those of @1 (I's band group 2 pt up, nothing else of it)", () => {
+  it("nothing else moves: every other layer, colour set, default and the front are those of @1 (I's band group 2 pt up; the mark: next test)", () => {
     const GROUP = ["band", "backQr", "backCtaLead", "backCta"];
     const up = (r: Rect): Rect => ({ ...r, y: r.y - 2 });
     const up2 = (l: Layer): Layer => (l.type === "qr" ? { ...l, rect: up(l.rect), tile: { ...l.tile, rect: up(l.tile.rect) } } : { ...l, rect: up(rectOf(l)) } as Layer);
     for (const id of V2) {
       const [o, n] = [entry(id, 1), entry(id, 2)];
-      const strip = (e: DesignEntry, lift: boolean) => ({ ...e, version: 0, back: { ...e.back, layers: e.back.layers.filter((l) => !["legal", "credit"].includes(l.id)).map((l) => (lift && id === "I" && GROUP.includes(l.id) ? up2(l) : l)) } });
+      const strip = (e: DesignEntry, lift: boolean) => ({ ...e, version: 0, back: { ...e.back, layers: e.back.layers.filter((l) => !["legal", "credit", "equalHousing"].includes(l.id)).map((l) => (lift && id === "I" && GROUP.includes(l.id) ? up2(l) : l)) } });
       expect([id, JSON.stringify(strip(n, false))]).toEqual([id, JSON.stringify(strip(o, true))]);
       if (id === "I") {
         expect([bottom((n.back.layers.find((l) => l.id === "backQr") as QrLayer).tile.rect), layer(n, "legal").rect.y, bottom(layer(n, "signature").rect), layer(n, "band").rect.y]).toEqual([328, 328, 237, 238]);
       }
       for (const k of ["font", "colour", "maxPt", "minPt", "slot", "template"] as const) {
         for (const lid of ["legal", "credit"]) expect([id, lid, k, (layer(n, lid) as unknown as Record<string, unknown>)[k]]).toEqual([id, lid, k, (layer(o, lid) as unknown as Record<string, unknown>)[k]]);
+      }
+    }
+  });
+
+  it("the Equal Housing mark lines up with the last legal line, as on @1: its bottom is the legal box's bottom (KA 1524 08:25Z)", () => {
+    const g = disk().tokenSets[3]!.geometry;
+    for (const id of V2) {
+      for (const v of [1, 2]) {
+        const e = entry(id, v), m = e.back.layers.find((l) => l.id === "equalHousing")!, l = layer(e, "legal");
+        // the legal words sit at the box's bottom (valign bottom), so the last line ends where the mark ends
+        expect([id, v, l.valign, bottom(rectOf(m))]).toEqual([id, v, "bottom", bottom(l.rect)]);
+        expect([id, v, rectOf(m).x, rectOf(m).w, rectOf(m).h]).toEqual([id, v, 30, 16, 16]);
+        expect([id, v, bottom(rectOf(m)) <= g.trimH - g.safeInset, rectOf(m).x + rectOf(m).w < l.rect.x]).toEqual([id, v, true, true]);
+        for (const z of disk().tokenSets[3]!.noArtZones.back) expect([id, v, z.name, intersects(rectOf(m), z.rect)]).toEqual([id, v, z.name, false]);
       }
     }
   });
