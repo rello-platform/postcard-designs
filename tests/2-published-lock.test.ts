@@ -145,10 +145,10 @@ describe("(2) published.lock.json", () => {
     expect(codes(validateEntry(d, tokens, fonts))).toContain("card_tokens_unknown");
   });
 
-  it("4a: catalogue/retired.v1.json is a list of published id@version (A@1-D@1 since tokens v2: tests/14-usps-zones.test.ts; E@1-J@1 since v0.4.0: tests/19)", () => {
+  it("4a: catalogue/retired.v1.json is a list of published id@version (A@1-D@1 since tokens v2: tests/14-usps-zones.test.ts; E@1-J@1 since v0.4.0: tests/19; E@2-H@2 and J@2 since v0.5.0: tests/20)", () => {
     const { designs } = disk();
     const r = readJson<unknown>("catalogue/retired.v1.json");
-    expect(r).toEqual({ retired: ["A@1", "B@1", "C@1", "D@1", "E@1", "F@1", "G@1", "H@1", "I@1", "J@1"] }); // E@1-J@1 since v0.4.0
+    expect(r).toEqual({ retired: ["A@1", "B@1", "C@1", "D@1", "E@1", "F@1", "G@1", "H@1", "I@1", "J@1", "E@2", "F@2", "G@2", "H@2", "J@2"] }); // E@1-J@1 since v0.4.0; E@2-H@2, J@2 since v0.5.0
     expect(retiredProblems(r, designs)).toEqual([]);
   });
 

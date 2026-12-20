@@ -51,7 +51,7 @@ describe("HA-4165: the state code is read case-insensitively, on the words as th
         n++;
       }
     }
-    expect(n).toBe(13 + 9); // the four A@2-D@2 notes and nine of E@1-J@1's, then the same nine of E@2-J@2's (v0.4.0)
+    expect(n).toBe(13 + 9 + 7); // the four A@2-D@2 notes and nine of E@1-J@1's, then the same nine of E@2-J@2's (v0.4.0), then E@3-H@3's and J@3's seven of them (v0.5.0)
   });
 
   it("controls still print as sent: a 5-digit house or unit number, lower-case words that are no state, a run-in state", () => {

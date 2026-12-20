@@ -193,10 +193,10 @@ describe("AUDIT 162 HA-4193/4196: E@2-J@2's legal box holds what A@2's holds", (
     }
   });
 
-  it("E@2-J@2 validate, the picker offers them in place of E@1-J@1, and E@1-J@1 still resolve (old pins print)", () => {
+  it("E@2-J@2 validate, the picker offered them in place of E@1-J@1 (until an @3 replaced them: tests/20), and E@1-J@1 still resolve (old pins print)", () => {
     for (const id of V2) {
       expect([id, validateEntry(entry(id, 2), disk().tokenSets[3]!, fontsOf(entry(id, 2)))]).toEqual([id, []]);
-      expect([id, isSelectable(entry(id, 2)), isSelectable(entry(id, 1))]).toEqual([id, true, false]);
+      expect([id, isSelectable(entry(id, 2)), isSelectable(entry(id, 1))]).toEqual([id, !disk().designs.some((d) => d.id === id && d.version === 3), false]);
       expect([id, disk().lock.entries[`${id}@1`] !== undefined, disk().lock.entries[`${id}@2`] !== undefined]).toEqual([id, true, true]);
     }
   });
