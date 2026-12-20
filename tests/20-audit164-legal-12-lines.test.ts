@@ -134,11 +134,7 @@ describe("AUDIT 164 HA-4235: E@3-J@3's legal box holds the worst case from the m
 
   it("I's note box (KA 1547 ruling 1, option b): 90 -> 82.5 pt, its floor 8.5 pt unchanged; at the floor it holds its 6 lines, so every note that printed on I@2 prints complete on I@3", () => {
     const n3 = layer(must("I", 3), "note"), n2 = layer(must("I", 2), "note");
-    expect([n2.rect.h, n3.rect.h, n3.maxLines, n3.minPt, n3.maxPt, n3.lineHeight]).toEqual([90, 82.5, 6, 8.5, 10.5, 1.55]);
-    expect([n3.minPt, n2.minPt]).toEqual([8.5, 8.5]);  // 8.5 pt is the note's own floor, on @2 and @3
-    // the cost, measured: at 9-9.5 pt @2 held 6 lines, @3 holds 5; at 8.5 both hold 6 (6 x 8.5 x 1.55 = 79.05 <= 82.5)
-    const holds = (n: TextLayer, pt: number) => Math.min(n.maxLines, Math.floor(n.rect.h / (pt * n.lineHeight) + 1e-9));
-    expect([10.5, 10, 9.5, 9, 8.5].map((pt) => [pt, holds(n2, pt), holds(n3, pt)])).toEqual([[10.5, 5, 5], [10, 5, 5], [9.5, 6, 5], [9, 6, 5], [8.5, 6, 6]]);
+    // the fit first (a box shrunk past it fails here, not only on the pinned numbers at the end)
     const f = fontsOf(must("I", 3));
     // the case the ruling names: a 6-line note that fit @2 at 9.5 pt (more words each time until it needs 6 lines at 9.5)
     const word = "neighbourhood", ws: string[] = [];
@@ -164,6 +160,11 @@ describe("AUDIT 164 HA-4235: E@3-J@3's legal box holds the worst case from the m
       if (!b.fits || b.lines.join(" ") !== t || b.pt! < n3.minPt) lost++;
     }
     expect([fitted2 > 100, lost]).toEqual([true, 0]);
+    // the cost, measured: at 9-9.5 pt @2 held 6 lines, @3 holds 5; at 8.5 both hold 6 (6 x 8.5 x 1.55 = 79.05 <= 82.5)
+    const holds = (n: TextLayer, pt: number) => Math.min(n.maxLines, Math.floor(n.rect.h / (pt * n.lineHeight) + 1e-9));
+    expect([10.5, 10, 9.5, 9, 8.5].map((pt) => [pt, holds(n2, pt), holds(n3, pt)])).toEqual([[10.5, 5, 5], [10, 5, 5], [9.5, 6, 5], [9, 6, 5], [8.5, 6, 6]]);
+    expect([n3.minPt, n2.minPt]).toEqual([8.5, 8.5]);  // 8.5 pt is the note's own floor, on @2 and @3
+    expect([n2.rect.h, n3.rect.h, n3.maxLines, n3.minPt, n3.maxPt, n3.lineHeight]).toEqual([90, 82.5, 6, 8.5, 10.5, 1.55]);
   });
 
   it("E@3-J@3 validate (no-art zones, the USPS strip, the safe inset, QR cover, contrast), the picker offers them in place of E@2-J@2, and E@2-J@2 still resolve", () => {

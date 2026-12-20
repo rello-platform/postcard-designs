@@ -1,11 +1,12 @@
 """Writes legal-texts.json beside this file: the legal sentences Report-Engine builds for the AUDIT 162 P3 requests, read from RE's
 own code, and where each came from (AUDIT 163 HA-4209).
 
-    python3 -I tests/fixtures/audit162/regen-legal-texts.py <Report-Engine checkout> <folder holding the request JSONs> [--check]
+    python3 -I tests/fixtures/audit162/regen-legal-texts.py <Report-Engine checkout> [<folder holding the request JSONs>] [--check]
 
 Run it with a Python that has Report-Engine's requirements.txt (reportlab, pydantic, pillow, httpx). RE's ensure_fonts() takes its
 pinned TTFs from its font folder, or downloads them, and checks each one's SHA-256 before registering it. The requests are
-synthetic (W and U+2030), the auditor's AUDIT 162 P3 evidence. The checkout's HEAD is written as `provenance.reCommit`. --check
+synthetic (W and U+2030): the auditor's AUDIT 162 P3 requests, rebuilt from the report's words into requests/ by
+rebuild-requests.py (the auditor's own JSONs were not retained; KA 1547, 2026-12-20). The folder defaults to requests/. The checkout's HEAD is written as `provenance.reCommit`. --check
 writes nothing and exits 1 if the file on disk differs.
 
 Each text is what RE's _fit_legal builds for that request, with the ZIP values _draw_side gives an E-J back (_low_zip_values):
@@ -28,16 +29,21 @@ TEXTS = {
     "e-agent-ha4065-sa84121ab-without-licence": ("E-overflow.json", "without licence"),
     "e-license-sa84121ab": ("E-license.json", "complete"),
     "e-license-sa84121ab-without-licence": ("E-license.json", "without licence"),
+    # the other three licences the auditor names for E-license (report line 33): the same request, one licence each
+    "e-license-sa84121": ("E-license-SA-84121.json", "complete"),
+    "e-license-84121": ("E-license-84121.json", "complete"),
+    "e-license-sa98765ab": ("E-license-SA-98765-AB.json", "complete"),
     "g-cobrand-80w": ("G-overflow.json", "complete"),
 }
 
 
 def main() -> int:
     args = [a for a in sys.argv[1:] if a != "--check"]
-    if len(args) != 2:
+    if len(args) not in (1, 2):
         print(__doc__, file=sys.stderr)
         return 2
-    re_dir, req_dir = (os.path.abspath(a) for a in args)
+    re_dir = os.path.abspath(args[0])
+    req_dir = os.path.abspath(args[1]) if len(args) == 2 else os.path.join(HERE, "requests")
     head = subprocess.run(["git", "-C", re_dir, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
     sys.path.insert(0, re_dir)
     os.chdir(re_dir)  # RE reads its fonts and vendored catalogue relative to the package
@@ -92,13 +98,19 @@ def main() -> int:
         "entries": entries,
         "provenance": {
             "command": "python3 -I tests/fixtures/audit162/regen-legal-texts.py <Report-Engine checkout at reCommit> "
-                       "<audit162-phase3-evidence folder>",
+                       "(requests: tests/fixtures/audit162/requests/)",
             "measure": f"linesAt6: RE's _wrap_reportlab at 6 pt in a {MEASURE_PT} pt measure (A@2's and E@2-J@2's legal width)",
             "reCommit": head,
             "reFunctions": "app/templates/postcard_design.py: _legal_text, _legal_text_without_licence and _fit_legal, "
                            "with _low_zip_values (the ZIP values an E-J back passes)",
-            "requests": "the AUDIT 162 P3 auditor's synthetic requests (audit162-phase3-evidence/): E-overflow.json, "
-                        "E-license.json, G-overflow.json",
+            "requests": "the AUDIT 162 P3 auditor's synthetic requests, rebuilt in tests/fixtures/audit162/requests/: "
+                        "E-overflow.json, E-license.json (and its three other licences), G-overflow.json",
+            "requestsRebuilt": "the auditor's own JSONs (audit162-phase3-evidence/) were not retained. rebuild-requests.py builds "
+                               "each from the auditor's words in ~/Agents/Prompts/home-insight/pastebacks/evidence/"
+                               "audit162-phase3-re62-copy.md (G-overflow: line 9; E-overflow: line 15; E-license: line 33, its four "
+                               "licences), the E-license name and brokerage from the text RE 8ad013b built for the original "
+                               "(legal-texts.json @ c19e676). Proof: at RE 8ad013b the rebuilt requests give the c19e676 "
+                               "legal-texts.json byte for byte (regen-legal-texts.py @ c19e676 --check: what RE builds).",
         },
         "texts": texts,
     }

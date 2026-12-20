@@ -1,0 +1,50 @@
+{
+  "areaMarketLine": {
+    "period": "Sep to Nov 2026",
+    "source": "Redfin",
+    "text": "Homes sold in the last 3 months: 41",
+    "zip": "84092"
+  },
+  "branding": {
+    "sender": {
+      "brokerage": "W‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰",
+      "brokerageLicense": "BR-9876",
+      "kind": "agent",
+      "licenseNumber": "SA-84121",
+      "name": "W‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰",
+      "phone": "(801) 555-0142"
+    }
+  },
+  "design": {
+    "colourSet": "standard",
+    "entrySha256": "80eb385d403714850dfdfbc34dec0a3a70dc3168a404fc6f23d0bbb2a1a7f0bf",
+    "fills": {
+      "firstName": "Testfirst",
+      "street": "1482 E Sample Ridge Dr",
+      "zip": "84121"
+    },
+    "headline": "Your street, from above.",
+    "id": "E",
+    "note": "Hi {first name}, I made a page for your {street} home. Scan the front to see it.",
+    "version": 1
+  },
+  "format": "postcard",
+  "homes": [
+    {
+      "address": {
+        "city": "Sandy",
+        "line1": "101 Example St",
+        "state": "CA",
+        "zip": "84092"
+      },
+      "ownerName": "Alex Rivera",
+      "qrUrl": "https://casey-morgan.homeinsight.app/h/k0001Xq9Zr2",
+      "taxFact": {
+        "amount": 3215,
+        "year": 2026
+      }
+    }
+  ],
+  "print_profile": "vendor",
+  "sides": "one_pdf"
+}

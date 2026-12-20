@@ -1,5 +1,5 @@
 {
-  "count": 5,
+  "count": 8,
   "entries": {
     "e-agent-ha4065-sa84121ab": {
       "linesAt6": 10,
@@ -25,14 +25,38 @@
       "request": "E-overflow.json",
       "sentence": "without licence"
     },
+    "e-license-84121": {
+      "linesAt6": 10,
+      "rePrints": {
+        "design": "E@1",
+        "filledToLineEnds": true,
+        "lines": 6,
+        "pt": 6.0,
+        "sentence": "complete"
+      },
+      "request": "E-license-84121.json",
+      "sentence": "complete"
+    },
+    "e-license-sa84121": {
+      "linesAt6": 10,
+      "rePrints": {
+        "design": "E@1",
+        "filledToLineEnds": true,
+        "lines": 6,
+        "pt": 6.0,
+        "sentence": "complete"
+      },
+      "request": "E-license-SA-84121.json",
+      "sentence": "complete"
+    },
     "e-license-sa84121ab": {
       "linesAt6": 10,
       "rePrints": {
         "design": "E@1",
-        "filledToLineEnds": false,
-        "lines": 9,
+        "filledToLineEnds": true,
+        "lines": 6,
         "pt": 6.0,
-        "sentence": "without licence"
+        "sentence": "complete"
       },
       "request": "E-license.json",
       "sentence": "complete"
@@ -41,13 +65,25 @@
       "linesAt6": 9,
       "rePrints": {
         "design": "E@1",
-        "filledToLineEnds": false,
-        "lines": 9,
+        "filledToLineEnds": true,
+        "lines": 6,
         "pt": 6.0,
-        "sentence": "without licence"
+        "sentence": "complete"
       },
       "request": "E-license.json",
       "sentence": "without licence"
+    },
+    "e-license-sa98765ab": {
+      "linesAt6": 10,
+      "rePrints": {
+        "design": "E@1",
+        "filledToLineEnds": true,
+        "lines": 6,
+        "pt": 6.0,
+        "sentence": "complete"
+      },
+      "request": "E-license-SA-98765-AB.json",
+      "sentence": "complete"
     },
     "g-cobrand-80w": {
       "linesAt6": 11,
@@ -63,17 +99,21 @@
     }
   },
   "provenance": {
-    "command": "python3 -I tests/fixtures/audit162/regen-legal-texts.py <Report-Engine checkout at reCommit> <audit162-phase3-evidence folder>",
+    "command": "python3 -I tests/fixtures/audit162/regen-legal-texts.py <Report-Engine checkout at reCommit> (requests: tests/fixtures/audit162/requests/)",
     "measure": "linesAt6: RE's _wrap_reportlab at 6 pt in a 253 pt measure (A@2's and E@2-J@2's legal width)",
-    "reCommit": "8ad013b4fc5e94fd275dcff464285d776dde79ab",
+    "reCommit": "f427ff746fb9093d18d1571caa167c8b3f6132f2",
     "reFunctions": "app/templates/postcard_design.py: _legal_text, _legal_text_without_licence and _fit_legal, with _low_zip_values (the ZIP values an E-J back passes)",
-    "requests": "the AUDIT 162 P3 auditor's synthetic requests (audit162-phase3-evidence/): E-overflow.json, E-license.json, G-overflow.json"
+    "requests": "the AUDIT 162 P3 auditor's synthetic requests, rebuilt in tests/fixtures/audit162/requests/: E-overflow.json, E-license.json (and its three other licences), G-overflow.json",
+    "requestsRebuilt": "the auditor's own JSONs (audit162-phase3-evidence/) were not retained. rebuild-requests.py builds each from the auditor's words in ~/Agents/Prompts/home-insight/pastebacks/evidence/audit162-phase3-re62-copy.md (G-overflow: line 9; E-overflow: line 15; E-license: line 33, its four licences), the E-license name and brokerage from the text RE 8ad013b built for the original (legal-texts.json @ c19e676). Proof: at RE 8ad013b the rebuilt requests give the c19e676 legal-texts.json byte for byte (regen-legal-texts.py @ c19e676 --check: what RE builds)."
   },
   "texts": {
     "e-agent-ha4065-sa84121ab": "W ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰, real estate agent with ‰‰‰‰‰‰‰‰‰‰‰‰‰‰ W‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰. License #SA-84121-AB. Equal Housing Opportunity. Values are estimates.",
     "e-agent-ha4065-sa84121ab-without-licence": "W ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰, real estate agent with ‰‰‰‰‰‰‰‰‰‰‰‰‰‰ W‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰. Equal Housing Opportunity. Values are estimates.",
+    "e-license-84121": "W‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰, real estate agent with W‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰. License #84121. Equal Housing Opportunity. Values are estimates.",
+    "e-license-sa84121": "W‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰, real estate agent with W‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰. License #SA-84121. Equal Housing Opportunity. Values are estimates.",
     "e-license-sa84121ab": "W‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰, real estate agent with W‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰. License #SA-84121-AB. Equal Housing Opportunity. Values are estimates.",
     "e-license-sa84121ab-without-licence": "W‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰, real estate agent with W‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰. Equal Housing Opportunity. Values are estimates.",
+    "e-license-sa98765ab": "W‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰, real estate agent with W‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰. License #SA-98765-AB. Equal Housing Opportunity. Values are estimates.",
     "g-cobrand-80w": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW, NMLS #1234567. WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW, NMLS #7654321. Equal Housing Opportunity. Not a commitment to lend. WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW, WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW. Values are estimates."
   }
 }

@@ -348,8 +348,12 @@ A@1-D@1 went when A@2-D@2 replaced them, so the picker offers E@2-J@2. `tests/19
 auditor's texts (`tests/fixtures/audit162/legal-texts.json`) to every E@2-J@2 box by Report-Engine's last step for words never
 cut. The texts are what Report-Engine builds for the auditor's AUDIT 162 requests, each with its request, its sentence (complete,
 or without the licence), its lines at 6 pt and the Report-Engine commit they were read at: `regen-legal-texts.py` beside the
-fixture writes it (`--check` compares). E-license takes 10 lines with its licence and 9 without, so on E@1 (9) it prints without
-the licence; E-overflow takes 10 either way, so on E@1 it needed Report-Engine's last try, lines filled to their width.
+fixture writes it (`--check` compares) from the requests in `tests/fixtures/audit162/requests/`. The auditor's own request
+files were not kept, so `rebuild-requests.py` rebuilds them from the audit report's words (report and lines named in the
+fixture's provenance). At Report-Engine 8ad013b they give the earlier fixture byte for byte. E-license takes 10 lines with its
+licence and 9 without in a plain wrap; E-overflow takes 10 either way. On E@1 (9) Report-Engine 8ad013b printed E-license
+without the licence. Since Report-Engine #62 fix 7 (AUDIT 164 HA-4255), the complete sentence is tried filled to the line ends
+before any shorter one, so E-license prints with each of the auditor's four licences, and E-overflow prints complete.
 
 ### E@3-J@3: the legal block holds the worst case from the metrics (v0.5.0, AUDIT 164 HA-4235/4256, KA 1547)
 
