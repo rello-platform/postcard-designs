@@ -354,9 +354,14 @@ describe("PD-11 fix 1: the strict v1 shape and the pinned v1 values (AUDIT 171 P
     expect(codes(problems(y, at(250)))).toEqual(["upload_pixels"]);
     // entries of other tokens do not count; entries of the zones' tokens that disagree leave no one number
     expect(problems(onDisk(), designs.map((d) => (d.cardTokens === 1 && d.photoSlot.mode !== "none" ? { ...d, photoSlot: { ...d.photoSlot, minEffectivePpi: 150 } } : d)))).toEqual([]);
-    expect(codes(problems(onDisk(), at(150, (d) => d.id === "F")))).toEqual(["upload_ppi"]);
+    // (the message says why: there is no one number, not that the file's differs from it)
+    expect(problems(onDisk(), at(150, (d) => d.id === "F")).map((x) => [x.code, x.message])).toEqual([
+      ["upload_ppi", "the entries drawn with tokens v3 hold no one photoSlot.minEffectivePpi (200, 150): the upload minimum has nothing to be"],
+    ]);
     // no photo entry at the zones' tokens: no number to pin the file to
-    expect(codes(problems(onDisk(), designs.filter((d) => d.cardTokens !== 3)))).toEqual(["upload_ppi"]);
+    expect(problems(onDisk(), designs.filter((d) => d.cardTokens !== 3)).map((x) => [x.code, x.message])).toEqual([
+      ["upload_ppi", "the entries drawn with tokens v3 hold no one photoSlot.minEffectivePpi (none): the upload minimum has nothing to be"],
+    ]);
   });
 
   it("the file names the test that checks its cover zones (tests/21-upload-zones.test.ts), and that test exists", () => {
