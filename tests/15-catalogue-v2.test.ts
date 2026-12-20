@@ -31,6 +31,7 @@ import type { DataSlot, DesignEntry, Fonts, Layer, Rect, Tokens } from "../src/t
 import { codes, disk, fontsOf, readJson, ROOT, tokensOf } from "./helpers.js";
 
 const V2 = ["E", "F", "G", "H", "I", "J"] as const;
+const V3: readonly string[] = ["E", "F", "G", "H", "I", "J"];  // v0.5.0 (tests/20)
 const v3 = () => disk().designs.filter((d) => d.cardTokens === 3);
 const one = (id: string) => v3().find((d) => d.id === id)!;
 const all = (e: DesignEntry): Array<["front" | "back", Layer]> => [...e.front.layers.map((l) => ["front", l] as ["front", Layer]), ...e.back.layers.map((l) => ["back", l] as ["back", Layer])];
@@ -93,7 +94,7 @@ describe("catalogue v2: tokens v3 and fonts v2 (KA 1494 ruling 1)", () => {
 
   it("E-J are cardTokens 3; the loader reads each with fonts v2 and every font an entry names is in fonts v2", () => {
     const c = loadCatalogue();
-    expect(v3().map((d) => `${d.id}@${d.version}`)).toEqual([...V2.map((id) => `${id}@1`), ...V2.map((id) => `${id}@2`)]); // @2: v0.4.0 (tests/19)
+    expect(v3().map((d) => `${d.id}@${d.version}`)).toEqual([...V2.map((id) => `${id}@1`), ...V2.map((id) => `${id}@2`), ...V3.map((id) => `${id}@3`)]); // @2: v0.4.0 (tests/19); @3: v0.5.0 (tests/20)
     for (const e of v3()) {
       expect(fontsOf(e).fontsVersion, e.id).toBe(2);
       for (const [, l] of all(e)) if ("font" in l) expect(c.fontSets[2]!.fonts, `${e.id} ${l.id}`).toHaveProperty(l.font as string);
@@ -217,7 +218,7 @@ describe("E-J on the card: clear of the zones, inside the safe inset, nothing un
   it("every one validates with its own tokens and fonts, and each names its card type", () => {
     for (const e of v3()) expect(validateEntry(e, tokensOf(e), fontsOf(e)), e.id).toEqual([]);
     const types = [["E", "homeValues"], ["F", "homeValues"], ["G", "homeValues"], ["H", "homeValues"], ["I", "justListed"], ["J", "neighbourIntro"]];
-    expect(v3().map((e) => [e.id, e.cardType])).toEqual([...types, ...types]); // E@1-J@1, then E@2-J@2
+    expect(v3().map((e) => [e.id, e.cardType])).toEqual([...types, ...types, ...types.filter(([id]) => V3.includes(id!))]); // E@1-J@1, E@2-J@2, then E@3-J@3
     for (const e of v3()) expect(CARD_TYPES).toContain(e.cardType);
   });
 });
@@ -240,7 +241,7 @@ describe("E-J's words: our own defaults, every one editable, each prints (read d
           expect(t, `${e.id} ${kind} ${field}`).not.toMatch(FACT);
           n++;
         }
-    expect(n).toBe(2 * 2 * (13 + 14 + 19 + 15 + 10 + 13)); // E-J's words fields, farm and sphere, at v1 and v2
+    expect(n).toBe(2 * 3 * (13 + 14 + 19 + 15 + 10 + 13)); // E-J's words fields, farm and sphere, at v1, v2 and v3
   });
 
   it("no default names an agent, a brokerage, a phone, a price or a figure: those print from the request (sender and data slots)", () => {
@@ -302,7 +303,7 @@ describe("E-J's data slots: printed when the request has them, left out when it 
         expect([ids(got.front), ids(got.back)], `${e.id} ${s}`).toEqual([want(e.front.layers), want(e.back.layers)]);
         n++;
       }
-    expect(n).toBe(12 * SLOTS.length); // E@1-J@1 and E@2-J@2
+    expect(n).toBe(18 * SLOTS.length); // E@1-J@1, E@2-J@2, E@3-J@3
   });
 
   it("Keystone's page preview: value, last sale and tax bill and the sales-by-month chart are data slots, never fixed figures or bars", () => {

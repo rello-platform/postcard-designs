@@ -1,0 +1,42 @@
+{
+  "branding": {
+    "coBranded": true,
+    "loanOfficer": {
+      "company": "‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰Œ",
+      "companyNmls": "8888888888",
+      "name": "‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰Œ",
+      "nmls": "8888888888",
+      "phone": "(801) 555-0100"
+    },
+    "partner": {
+      "company": "‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰Œ",
+      "name": "‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰Œ"
+    }
+  },
+  "design": {
+    "entrySha256": "38780caf715196f5e2ac9206c4e7cc846b6f6249f28cf079687eb96d2bef5114",
+    "headline": "Your street, from above.",
+    "id": "E",
+    "note": "Hi {first name}, I made a page for your {street} home. Scan the front to see it.",
+    "version": 2
+  },
+  "format": "postcard",
+  "homes": [
+    {
+      "address": {
+        "city": "Cottonwood Heights",
+        "line1": "1481 E Sample Ridge Dr",
+        "state": "UT",
+        "zip": "84121"
+      },
+      "ownerName": "Testfirst Sample",
+      "qrUrl": "https://avery-sample.homeinsight.app/h/k0001Zt7",
+      "taxFact": {
+        "amount": 3101,
+        "year": 2026
+      }
+    }
+  ],
+  "print_profile": "vendor",
+  "sides": "front_back"
+}

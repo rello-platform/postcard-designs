@@ -1,0 +1,38 @@
+{
+  "bound": {
+    "breakCostPt": 17.805,
+    "keptLetter": "U+0152",
+    "keptLetterPt": 6.708,
+    "netMaxPt": -14.706,
+    "widestPrinted": "U+2030",
+    "widestPrintedPt": 7.827
+  },
+  "count": 2,
+  "entries": {
+    "etight": {
+      "face": "PublicSans-Regular",
+      "fillAt6": 12,
+      "request": "Etight.json",
+      "widthAt6": 2758.329
+    },
+    "worst-cobrand": {
+      "boundLines": 12,
+      "credentials": 2,
+      "face": "PublicSans-Regular",
+      "fillAt6": 12,
+      "request": "Eworst.json",
+      "widthAt6": 2853.612
+    }
+  },
+  "provenance": {
+    "command": "python3 -I tests/fixtures/audit164/regen-worst-legal.py <Report-Engine checkout at reCommit>",
+    "measure": "fillAt6: RE's _wrap_chars(fill=True) at 6 pt in a 253 pt measure (the E-J legal width), with the ZIP rule",
+    "reCommit": "f427ff746fb9093d18d1571caa167c8b3f6132f2",
+    "reFunctions": "app/templates/postcard_design.py: _legal_text, _wrap_chars, _width; tests/test_postcard_designs_v3.py: _worst, swept_widths, kept_letter, legal_lines_bound, BREAK_COST_PT, NET_MAX_PT (AUDIT 164 P2 fix 7)",
+    "requests": "synthetic, beside this file: Eworst.json (RE's _worst('cobrand')), Etight.json (AUDIT 164 P1 auditor)"
+  },
+  "texts": {
+    "etight": "‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰W, NMLS #1234567. ‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰W, NMLS #7654321. Equal Housing Opportunity. Not a commitment to lend. ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰W, ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰WWW84121‰‰‰‰‰‰‰‰‰‰‰‰‰‰WWWWWWWWWWW. Values are estimates.",
+    "worst-cobrand": "‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰Œ, NMLS #8888888888. ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰Œ, NMLS #8888888888. Equal Housing Opportunity. Not a commitment to lend. ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰Œ, ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰Œ. Values are estimates."
+  }
+}

@@ -10,7 +10,7 @@ from, the fonts, the word rules, and the test vectors that let Report-Engine's P
 Spec: `RELLO TO BE BUILT/BUILD-|-WORKSTREAM/RELLO-HOME-INSIGHT/RE-36-DESIGNER-BUILD-SPEC-261218.md` (§4.1-§4.4, §6 U-1).
 
 ```sh
-npm install "@rello-platform/postcard-designs@github:rello-platform/postcard-designs#v0.4.0"
+npm install "@rello-platform/postcard-designs@github:rello-platform/postcard-designs#v0.5.0"
 ```
 
 The repo is public, so a `github:` install needs no token. `dist/` is committed, so an install builds nothing.
@@ -340,11 +340,52 @@ and the USPS strip, inside the safe inset) to 11 lines at 6 pt (`maxLines` 11):
 | I@2 | y 328 h 79.5 (was 332 h 65) | the same |
 
 Only I needed room above: its band and the QR tile in it ended at y 330, so the band group (band, QR tile and code, CTA lead and
-CTA) moves up 2 pt; the signature above it keeps 1 pt. The Equal Housing mark moves down with the legal block so it still lines up
-with the last legal line (its bottom is the legal box's bottom: y 391, I 391.5). Nothing else moves. E@1-J@1 are
-published and stay so (an approval pinned to one still resolves and prints); they are on `retired.v1.json`, as A@1-D@1 went when
-A@2-D@2 replaced them, so the picker offers E@2-J@2. `tests/19-audit162-legal-capacity.test.ts` holds the auditor's two texts
-(`tests/fixtures/audit162/legal-texts.json`) to every E@2-J@2 box by Report-Engine's last step for words never cut.
+CTA) moves up 2 pt; the signature above it keeps 1 pt. The Equal Housing mark (16 pt square, at x 30) moves down with the legal
+block so it still lines up with the last legal line: its bottom is the legal box's bottom. On E@2-H@2 and J@2 its top is y 391
+and its bottom y 407; on I@2 its top is y 391.5 and its bottom y 407.5 (on E@1-J@1: top 381, bottom 397). Nothing else moves.
+E@1-J@1 are published and stay so (an approval pinned to one still resolves and prints); they are on `retired.v1.json`, as
+A@1-D@1 went when A@2-D@2 replaced them, so the picker offers E@2-J@2. `tests/19-audit162-legal-capacity.test.ts` holds the
+auditor's texts (`tests/fixtures/audit162/legal-texts.json`) to every E@2-J@2 box by Report-Engine's last step for words never
+cut. The texts are what Report-Engine builds for the auditor's AUDIT 162 requests, each with its request, its sentence (complete,
+or without the licence), its lines at 6 pt and the Report-Engine commit they were read at: `regen-legal-texts.py` beside the
+fixture writes it (`--check` compares) from the requests in `tests/fixtures/audit162/requests/`. Those are the auditor's own
+files, copied byte for byte from the auditor's evidence folder (`ChatGPT Project Folders/Audits/home-insight/work/
+audit162-phase3-evidence/`, linked from the report's lines 9, 15 and 33). The fixture's provenance gives each file's sha256 and
+source, and tests/19 checks both. E-license's other three licences are derived from E-license.json with only the licence number
+changed, and labelled so. At Report-Engine 8ad013b these files give the earlier fixture byte for byte. E-license takes 10 lines with its
+licence and 9 without in a plain wrap; E-overflow takes 10 either way. On E@1 (9) Report-Engine 8ad013b printed E-license
+without the licence. Since Report-Engine #62 fix 7 (AUDIT 164 HA-4255), the complete sentence is tried filled to the line ends
+before any shorter one, so E-license prints with each of the auditor's four licences, and E-overflow prints complete.
+
+### E@3-J@3: the legal block holds the worst case from the metrics (v0.5.0, AUDIT 164 HA-4235/4256, KA 1547)
+
+An E-J legal block holds whatever any valid request makes it print. Report-Engine #62 (fix 7) found the worst case by sweeping,
+not by naming a letter. Every free field is 79 of the widest character the field rules print (U+2030, 7.827 pt at 6 pt) plus the
+widest letter they keep (U+0152, 6.708 pt), and both NMLS are 10 eights: a 2,853.612 pt co-brand sentence, 12 lines at 6 pt
+filled to the line ends. The bound holds with the ZIP rule too. Each line but the last advances more than the measure less the
+widest character, less what the ZIP rule takes back at its break: at most 17.805 pt, the worst over every ZIP form in pairs and
+triples through the real fill. A costly break in a free field never adds a line, because its own characters take more width than
+it costs (net -14.706 pt). So only the two NMLS count: (L - 1)(253 - 7.827) < 2,853.612 + 2 x 17.805 gives L = 12. Twelve lines
+at line height 1.2 need 86.4 pt; E@2-J@2 hold 11. E@3-J@3 are E@2-J@2 with the legal box 87 pt tall
+(`maxLines` 12) and its bottom where it was. The photo credit under it already sits on the safe inset, so the room comes from above:
+
+| | legal box @2 | legal box @3 | the room |
+|---|---|---|---|
+| E | y 327 h 80 | y 320 h 87 | the band group (band, QR tile and code, CTA lead, CTA and its arrow) up 7 pt: band y 215-319, 5.25 pt under the points |
+| F | y 327 h 80 | y 320 h 87 | free space under the logo (it ends at y 316); the foot panel the legal words sit on starts 3 pt higher (y 319, its bottom unchanged) |
+| G | y 322 h 85 | y 320 h 87 | free space under the logo (it ends at y 314) |
+| H | y 322 h 85 | y 320 h 87 | the QR group (QR tile and code, CTA lead, CTA and its arrow) and the signature up 2 pt; the note box 2 pt shorter (82 to 80 pt: at every size it may print, it holds the lines it held, so every note prints as before) |
+| I | y 328 h 79.5 | y 320.5 h 87 | the band group (band, QR tile and code, CTA lead, CTA and its arrow) and the signature up 7.5 pt (band y 230.5-320.5, signature 202.5-229.5: nothing prints over anything else); the note box 90 to 82.5 pt (KA 1547). Its floor is 8.5 pt, and 6 lines at 8.5 pt need 79.05 pt, so every note that printed on I@2 prints complete; one that took 6 lines at 9-9.5 pt prints at 8.5 pt |
+| J | y 327 h 80 | y 320 h 87 | free space under the agent's logo (it ends at y 300) |
+
+Nothing enters the address box, the USPS strip or the safe inset (each entry validates), and nothing else moves. The Equal Housing
+mark stays where it was, lined up with the last legal line. On E@3-H@3 and J@3 its top is y 391 and its bottom y 407; on I@3 its
+top is y 391.5 and its bottom y 407.5. E@2-J@2 stay published (a pin to one still resolves and prints) and are added to
+`retired.v1.json`, so the picker offers the @3s.
+`tests/20-audit164-legal-12-lines.test.ts` pins each box at 12 lines at 6 pt and recomputes the bound from the catalogue's own
+advances. Its inputs are `tests/fixtures/audit164/worst-legal.json`: Report-Engine's worst sentence, the auditor's Etight, and
+the swept letter, break cost, net and bound, with the Report-Engine commit they were read at. `regen-worst-legal.py` beside it
+writes the file (`--check` compares).
 
 ## Versioning: published entries are immutable
 
