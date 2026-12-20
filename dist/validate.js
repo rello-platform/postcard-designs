@@ -953,11 +953,11 @@ export function validateEntry(e, tokens, fonts) {
     return rules(e, tokens, fonts);
 }
 const LOCK_KEY = /^[A-Z]@[1-9][0-9]*$/;
-const FILE_KEY = /^catalogue\/(tokens|fonts)\.v[1-9][0-9]*\.json$/;
+const FILE_KEY = /^catalogue\/(tokens|fonts|upload-zones)\.v[1-9][0-9]*\.json$/;
 const SHA = /^[0-9a-f]{64}$/;
 function lockShape(lock) {
     if (!isObj(lock) || lock.lockVersion !== 1 || !isObj(lock.entries) || !isObj(lock.files) || Object.keys(lock).length !== 3) {
-        return [{ code: "lock_schema", where: "published.lock.json", message: "published.lock.json must be {lockVersion: 1, entries: {\"<id>@<version>\": \"<sha256>\"}, files: {\"catalogue/<tokens|fonts>.v<n>.json\": \"<sha256>\"}}" }];
+        return [{ code: "lock_schema", where: "published.lock.json", message: "published.lock.json must be {lockVersion: 1, entries: {\"<id>@<version>\": \"<sha256>\"}, files: {\"catalogue/<tokens|fonts|upload-zones>.v<n>.json\": \"<sha256>\"}}" }];
     }
     const out = [];
     for (const [k, v] of Object.entries(lock.entries)) {
@@ -966,7 +966,7 @@ function lockShape(lock) {
     }
     for (const [k, v] of Object.entries(lock.files)) {
         if (!FILE_KEY.test(k) || typeof v !== "string" || !SHA.test(v))
-            out.push({ code: "lock_schema", where: `published.lock.json ${k}`, message: `${k}: a files key is "catalogue/tokens.v<n>.json" or "catalogue/fonts.v<n>.json", a value is a lower-case sha256` });
+            out.push({ code: "lock_schema", where: `published.lock.json ${k}`, message: `${k}: a files key is "catalogue/tokens.v<n>.json", "catalogue/fonts.v<n>.json" or "catalogue/upload-zones.v<n>.json", a value is a lower-case sha256` });
     }
     return out;
 }
@@ -977,6 +977,9 @@ export function publishedFiles(f) {
         out[`catalogue/tokens.v${t.cardTokens}.json`] = t;
     for (const g of Array.isArray(f.fonts) ? f.fonts : [f.fonts])
         out[`catalogue/fonts.v${g.fontsVersion}.json`] = g;
+    const zones = f.uploadZones === undefined ? [] : Array.isArray(f.uploadZones) ? f.uploadZones : [f.uploadZones];
+    for (const z of zones)
+        out[`catalogue/upload-zones.v${z.uploadZonesVersion}.json`] = z;
     return out;
 }
 /**
@@ -1078,4 +1081,92 @@ export function retiredHistoryProblems(older, newer, label) {
     return older.retired
         .filter((k) => !n.has(k))
         .map((k) => ({ code: "retired_history_dropped", where: k, message: `${k} was retired at ${label} and is gone from ${RETIRED_FILE}: a retired version is never brought back` }));
+}
+const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+const sameRect = (a, b) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
+const isRect = (r) => typeof r === "object" && r !== null && ["x", "y", "w", "h"].every((k) => typeof r[k] === "number" && Number.isFinite(r[k]));
+/**
+ * An upload-zones file (RE-36 U-11) against the tokens it names and that tokens' fonts:
+ *   - its geometry is the tokens' geometry, its page the trim plus the bleed on every side, and the accepted size that page in
+ *     inches, the pixel sizes that size at minEffectivePpi and bestPpi;
+ *   - the message side's cover zones are the tokens' noArtZones.back, rect for rect, so the postal rule has one source;
+ *   - the legal strip lies inside the safe area, below the ZIP line (zipRule.belowY: the legal line carries no ZIP), and
+ *     touches no cover zone; its holdsLines is the whole lines at minPt in the inset rect, and both its measured worst
+ *     sentence and the legal words' own limit (legalMaxChars' worst case, as every entry's legal slot) fit in those lines;
+ *   - every zone has a label word, and the knock-out colour is a colour.
+ */
+export function uploadZonesProblems(z, tokens, fonts) {
+    const where = `catalogue/upload-zones.v${z.uploadZonesVersion}.json`;
+    const out = [];
+    const bad = (code, message) => out.push({ code, where, message });
+    const g = tokens.geometry;
+    for (const k of ["trimW", "trimH", "bleed", "safeInset"]) {
+        if (z.geometry?.[k] !== g[k])
+            bad("upload_geometry", `geometry.${k} is ${z.geometry?.[k]}; tokens v${tokens.cardTokens} say ${g[k]}`);
+    }
+    const pageW = g.trimW + 2 * g.bleed, pageH = g.trimH + 2 * g.bleed;
+    if (Math.abs(z.page?.w - pageW) > 1e-9 || Math.abs(z.page?.h - pageH) > 1e-9)
+        bad("upload_page", `page is ${z.page?.w} x ${z.page?.h} pt; the trim plus the bleed is ${pageW} x ${pageH}`);
+    const a = z.accept;
+    const inW = Math.round((pageW / 72) * 100) / 100, inH = Math.round((pageH / 72) * 100) / 100;
+    if (a?.sizeIn?.w !== inW || a?.sizeIn?.h !== inH)
+        bad("upload_size", `accept.sizeIn is ${a?.sizeIn?.w} x ${a?.sizeIn?.h} in; the page is ${inW} x ${inH} in`);
+    for (const [k, ppi] of [["minPx", a?.minEffectivePpi], ["bestPx", a?.bestPpi]]) {
+        const want = { w: Math.round(inW * ppi), h: Math.round(inH * ppi) };
+        if (a?.[k]?.w !== want.w || a?.[k]?.h !== want.h)
+            bad("upload_pixels", `accept.${k} is ${a?.[k]?.w} x ${a?.[k]?.h}; ${inW} x ${inH} in at ${ppi} ppi is ${want.w} x ${want.h}`);
+    }
+    if (!(a?.minEffectivePpi > 0 && a.bestPpi >= a.minEffectivePpi))
+        bad("upload_ppi", `accept.minEffectivePpi ${a?.minEffectivePpi} and bestPpi ${a?.bestPpi}: the minimum is above 0 and the best at least the minimum`);
+    if (!HEX.test(z.knockOutColour))
+        bad("upload_colour", `knockOutColour ${z.knockOutColour} is not #RRGGBB`);
+    const labelOf = (key) => (typeof key === "string" && Object.prototype.hasOwnProperty.call(z.labels ?? {}, key) ? z.labels[key] : undefined);
+    const zones = tokens.noArtZones.back;
+    const cover = z.back?.cover ?? [];
+    if (cover.length !== zones.length || cover.some((c, i) => c.name !== zones[i].name || !isRect(c.rect) || !sameRect(c.rect, zones[i].rect))) {
+        bad("upload_cover", `back.cover must be tokens v${tokens.cardTokens}'s noArtZones.back, rect for rect (${zones.map((x) => x.name).join(", ")})`);
+    }
+    for (const c of [...cover, ...(z.front?.cover ?? [])]) {
+        const word = labelOf(c.label);
+        if (typeof word !== "string" || word.trim() === "")
+            bad("upload_label", `${c.name} has no label word (labels.${String(c.label)})`);
+    }
+    const L = z.back?.legal;
+    if (!L || !isRect(L.rect)) {
+        bad("upload_legal", "back.legal.rect is missing");
+        return out;
+    }
+    const word = labelOf(L.label);
+    if (typeof word !== "string" || word.trim() === "")
+        bad("upload_label", `the legal strip has no label word (labels.${String(L.label)})`);
+    const r = L.rect, s = g.safeInset;
+    if (r.x < s || r.y < s || r.x + r.w > g.trimW - s || r.y + r.h > g.trimH - s)
+        bad("upload_legal_safe", `the legal strip ${JSON.stringify(r)} leaves the safe area (${s} pt inside the trim)`);
+    const below = tokens.zipRule?.belowY;
+    if (below === undefined)
+        bad("upload_legal_zip", `tokens v${tokens.cardTokens} have no zipRule: the legal strip's place cannot be checked`);
+    else if (r.y < below)
+        bad("upload_legal_zip", `the legal strip starts at y ${r.y}, above the ZIP line (zipRule.belowY ${below})`);
+    for (const c of cover)
+        if (isRect(c.rect) && overlaps(r, c.rect))
+            bad("upload_legal_cover", `the legal strip touches ${c.name}`);
+    if (!fonts.fonts[L.font])
+        bad("upload_legal_font", `font ${L.font} is not in fonts v${fonts.fontsVersion}`);
+    if (!(L.minPt >= tokens.type.minPt && L.maxPt >= L.minPt && L.lineHeight >= 1))
+        bad("upload_legal_type", `minPt ${L.minPt}, maxPt ${L.maxPt}, lineHeight ${L.lineHeight}: minPt at least ${tokens.type.minPt}, maxPt at least minPt, lineHeight at least 1`);
+    if (!(L.inset >= 0 && 2 * L.inset < Math.min(r.w, r.h)))
+        bad("upload_legal_inset", `inset ${L.inset} does not leave room in the strip`);
+    const inner = { x: r.x + L.inset, y: r.y + L.inset, w: r.w - 2 * L.inset, h: r.h - 2 * L.inset };
+    const holds = Math.floor(inner.h / (L.minPt * L.lineHeight) + 1e-9);
+    if (L.holdsLines !== holds)
+        bad("upload_legal_lines", `holdsLines is ${L.holdsLines}; the inset strip holds ${holds} lines at ${L.minPt} pt x ${L.lineHeight}`);
+    if (!(Number.isInteger(L.worstCase?.lines) && L.worstCase.lines >= 1 && L.worstCase.lines <= holds))
+        bad("upload_legal_worst", `the measured worst sentence takes ${L.worstCase?.lines} lines; the strip holds ${holds}`);
+    if (fonts.fonts[L.font]) {
+        const max = tokens.words.legalMaxChars;
+        const fit = fitTextWith({ rect: inner, font: L.font, maxPt: L.maxPt, minPt: L.minPt, lineHeight: L.lineHeight, maxLines: holds }, worstCaseText(max), fonts);
+        if (!fit.fits)
+            bad("upload_legal_words", `the legal words' limit (legalMaxChars ${max}, its worst case) does not fit the strip at ${L.minPt} pt or more`);
+    }
+    return out;
 }

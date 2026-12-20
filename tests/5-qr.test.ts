@@ -1,8 +1,8 @@
 // Spec test (5): every QR rect >= 0.9 in square, inside the safe inset, with room for 4 quiet modules, on white.
 import { describe, expect, it } from "vitest";
 import { entrySha256, lockProblems, validateEntry } from "../src/index.js";
-import type { DesignEntry, QrLayer, Rect } from "../src/types.js";
-import { codes, disk, entryFromDisk, layerOf, schema1 } from "./helpers.js";
+import type { DesignEntry, QrLayer, Rect, UploadZones } from "../src/types.js";
+import { codes, disk, entryFromDisk, layerOf, readJson, schema1 } from "./helpers.js";
 
 const { tokens, fonts } = disk();
 const qrCodes = (e: unknown) => validateEntry(e, tokens, fonts).map((p) => p.code).filter((c) => c.startsWith("qr_") || c === "outside_safe");
@@ -59,7 +59,7 @@ describe("(5) the QR code", () => {
     expect(50).toBeLessThanOrEqual(Math.min(q.tile.rect.w, q.tile.rect.h) / 2); // a legal radius for this tile
     // The lock cannot catch it (the new line is supplied, as the auditor did); only the rule can.
     const lock2 = { ...lock, entries: { ...lock.entries, "A@3": entrySha256(a2) } };
-    expect(lockProblems([...designs, a2], lock2, { tokens: [tokens, disk().tokenSets[2]!, disk().tokenSets[3]!], fonts: [fonts, disk().fontSets[2]!] })).toEqual([]);
+    expect(lockProblems([...designs, a2], lock2, { tokens: [tokens, disk().tokenSets[2]!, disk().tokenSets[3]!], fonts: [fonts, disk().fontSets[2]!], uploadZones: readJson<UploadZones>("catalogue/upload-zones.v1.json") })).toEqual([]);
     // Refused by the quiet-square rule itself (the caption rule refuses it too; that alone would not prove the fix).
     expect(qrProblems(a2).map((p) => p.message).join(" ")).toMatch(/quiet zone \(4 modules/);
   });

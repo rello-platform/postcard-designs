@@ -428,8 +428,81 @@ export interface PublishedLock {
   lockVersion: number;
   /** "<id>@<version>" → sha256 (hex) of the entry's canonical JSON. */
   entries: Record<string, string>;
-  /** "catalogue/tokens.v<n>.json" and "catalogue/fonts.v<n>.json" → sha256 (hex) of the file's canonical JSON. Immutable, as entries are. */
+  /**
+   * "catalogue/tokens.v<n>.json", "catalogue/fonts.v<n>.json" and "catalogue/upload-zones.v<n>.json" → sha256 (hex) of the
+   * file's canonical JSON. Immutable, as entries are.
+   */
   files: Record<string, string>;
+}
+
+/** An upload's page side ("front" the picture side, "back" the message side). */
+export type UploadSide = "front" | "back";
+
+/**
+ * A zone printed over an uploaded side: painted `knockOutColour` (the zone, and the bleed beyond any edge it shares with the
+ * trim), and the printer's address, postage and barcode printed there. `label` is a key of `UploadZones.labels`.
+ */
+export interface UploadCoverZone {
+  name: string;
+  rect: Rect;
+  knockOut: "zone";
+  label: "postal";
+}
+
+/**
+ * Where the sender's legal sentence prints on an uploaded message side (OD-6). The words are drawn in `rect` inset by `inset`
+ * on every side, from `maxPt` down to `minPt` (the 6 pt floor), lines `lineHeight` x pt apart, the block at the rect's
+ * bottom-left; only a panel the size of the drawn lines plus `inset` on every side is painted `knockOutColour`
+ * (knockOut "text"). `holdsLines`: the whole lines at `minPt` the inset rect holds. `worstCase`: the measured worst sentence.
+ */
+export interface UploadLegalStrip {
+  rect: Rect;
+  inset: number;
+  font: FontKey;
+  colour: Colour;
+  minPt: number;
+  maxPt: number;
+  lineHeight: number;
+  holdsLines: number;
+  knockOut: "text";
+  label: "legal";
+  source: string;
+  worstCase: { sentence: "agent"; lines: number; source: string };
+}
+
+/** What an uploaded side must be (RE-36 U-11 §3, the KA's rulings OD-1/2/3): the checks Rello makes at upload. */
+export interface UploadAccept {
+  kinds: Array<"pdf" | "png" | "jpeg">;
+  maxBytes: number;
+  pdfPages: number;
+  /** The bleed size, inches. */
+  sizeIn: { w: number; h: number };
+  /** The file's aspect may differ from sizeIn's by at most this fraction. */
+  aspectTolerance: number;
+  minEffectivePpi: number;
+  bestPpi: number;
+  minPx: { w: number; h: number };
+  bestPx: { w: number; h: number };
+  source: string;
+}
+
+/**
+ * catalogue/upload-zones.v<n>.json: the zones printed over an agent's own design (RE-36 U-11, "Your own design"). Rects on the
+ * TRIM (top-left origin, y down), as every rect in this package; `page` is the bleed page the file must be.
+ */
+export interface UploadZones {
+  uploadZonesVersion: number;
+  /** The tokens file the cover zones are copied from (its noArtZones.back, rect for rect) and whose zipRule the legal strip is below. */
+  cardTokens: number;
+  units: "pt";
+  geometry: { trimW: number; trimH: number; bleed: number; safeInset: number };
+  page: { w: number; h: number };
+  accept: UploadAccept;
+  front: { cover: UploadCoverZone[] };
+  back: { cover: UploadCoverZone[]; coverSource: string; legal: UploadLegalStrip };
+  knockOutColour: Colour;
+  /** The words the preview prints on each kind of zone (never colour alone). */
+  labels: { postal: string; legal: string };
 }
 
 /**
@@ -453,6 +526,8 @@ export interface Catalogue {
   lock: PublishedLock;
   /** catalogue/retired.v1.json's list. */
   retired: string[];
+  /** Every upload-zones file the catalogue holds, by its uploadZonesVersion (RE-36 U-11). */
+  uploadZoneSets: Record<number, UploadZones>;
 }
 
 export interface Problem {

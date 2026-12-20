@@ -1,4 +1,4 @@
-import type { CardType, ColourSet, DataChartSlot, DataImageSlot, DataTextSlot, DesignEntry, Fonts, Layer, Problem, Rect, Tokens } from "./types.js";
+import type { CardType, ColourSet, DataChartSlot, DataImageSlot, DataTextSlot, DesignEntry, Fonts, Layer, Problem, Rect, Tokens, UploadZones } from "./types.js";
 export declare const intersects: (a: Rect, b: Rect) => boolean;
 export declare const covers: (o: Rect, i: Rect) => boolean;
 /**
@@ -20,23 +20,34 @@ export declare const CARD_TYPES: readonly CardType[];
 export declare function rectOf(l: Layer): Rect;
 export declare function validateEntry(e: unknown, tokens: Tokens, fonts: Fonts): Problem[];
 /** The published files an entry is drawn with, keyed by their lock path (H-2665). */
-export declare function publishedFiles(f: {
+export declare function publishedFiles(f: PublishedFileSet): Record<string, unknown>;
+/** The files the lock pins besides entries: every tokens and fonts file, and (RE-36 U-11) every upload-zones file. */
+export interface PublishedFileSet {
     tokens: Tokens | Tokens[];
     fonts: Fonts | Fonts[];
-}): Record<string, unknown>;
+    uploadZones?: UploadZones | UploadZones[];
+}
 /**
  * Every entry has a lock line holding the sha256 of its canonical JSON, and every lock line has its entry. The same for the
  * tokens and fonts files (H-2665): each has a line holding the sha256 of its canonical JSON, and every files line names a
  * file given here. Tokens must name the fonts version they draw with.
  */
-export declare function lockProblems(designs: DesignEntry[], lock: unknown, files: {
-    tokens: Tokens | Tokens[];
-    fonts: Fonts | Fonts[];
-}): Problem[];
+export declare function lockProblems(designs: DesignEntry[], lock: unknown, files: PublishedFileSet): Problem[];
 /** An older lock's every line, entries and files, is in the newer lock, unchanged. */
 export declare function lockHistoryProblems(older: unknown, newer: unknown, label: string): Problem[];
 /** Every retired name is a published entry of this catalogue, named once. */
 export declare function retiredProblems(retired: unknown, designs: DesignEntry[]): Problem[];
 /** The retired list only grows: every name in an older list is still in the newer one. Adding a name is allowed. */
 export declare function retiredHistoryProblems(older: unknown, newer: unknown, label: string): Problem[];
+/**
+ * An upload-zones file (RE-36 U-11) against the tokens it names and that tokens' fonts:
+ *   - its geometry is the tokens' geometry, its page the trim plus the bleed on every side, and the accepted size that page in
+ *     inches, the pixel sizes that size at minEffectivePpi and bestPpi;
+ *   - the message side's cover zones are the tokens' noArtZones.back, rect for rect, so the postal rule has one source;
+ *   - the legal strip lies inside the safe area, below the ZIP line (zipRule.belowY: the legal line carries no ZIP), and
+ *     touches no cover zone; its holdsLines is the whole lines at minPt in the inset rect, and both its measured worst
+ *     sentence and the legal words' own limit (legalMaxChars' worst case, as every entry's legal slot) fit in those lines;
+ *   - every zone has a label word, and the knock-out colour is a colour.
+ */
+export declare function uploadZonesProblems(z: UploadZones, tokens: Tokens, fonts: Fonts): Problem[];
 //# sourceMappingURL=validate.d.ts.map

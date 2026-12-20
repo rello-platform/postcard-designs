@@ -14,4 +14,6 @@ export declare const DESIGNS_JSON: string;
 export declare const LOCK_JSON: string;
 /** catalogue/retired.v1.json */
 export declare const RETIRED_JSON: string;
+/** catalogue/upload-zones.v1.json */
+export declare const UPLOAD_ZONES_V1_JSON: string;
 //# sourceMappingURL=data.d.ts.map

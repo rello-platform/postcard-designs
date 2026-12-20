@@ -1,0 +1,98 @@
+{
+  "accept": {
+    "aspectTolerance": 0.01,
+    "bestPpi": 300,
+    "bestPx": {
+      "h": 1872,
+      "w": 2772
+    },
+    "kinds": [
+      "pdf",
+      "png",
+      "jpeg"
+    ],
+    "maxBytes": 20971520,
+    "minEffectivePpi": 200,
+    "minPx": {
+      "h": 1248,
+      "w": 1848
+    },
+    "pdfPages": 1,
+    "sizeIn": {
+      "h": 6.24,
+      "w": 9.24
+    },
+    "source": "RE-36 U-11 plan §3 and the KA's rulings (KA 1547, 2026-12-20): OD-1 one file per side (a PDF of one page); OD-2 the bleed size only, 9.24 x 6.24 in (9 x 6 trim plus 0.12 in of bleed on every side), within 1 % of its aspect, a trim-only 9 x 6 file refused; OD-3 at least 200 ppi at that size (the catalogue's photoSlot.minEffectivePpi), 300 best; an encrypted PDF refused; 20 MB at most. The kind is read from the file's bytes, never its name or declared type."
+  },
+  "back": {
+    "cover": [
+      {
+        "knockOut": "zone",
+        "label": "postal",
+        "name": "stannpAddressAndIndicia",
+        "rect": {
+          "h": 202.32,
+          "w": 288.72,
+          "x": 359.28,
+          "y": 229.68
+        }
+      },
+      {
+        "knockOut": "zone",
+        "label": "postal",
+        "name": "uspsBarcodeClearStrip",
+        "rect": {
+          "h": 45,
+          "w": 342,
+          "x": 306,
+          "y": 387
+        }
+      }
+    ],
+    "coverSource": "tokens v3 noArtZones.back, rect for rect (tests/16-upload-zones.test.ts checks): Stannp's address and indicia box and the USPS barcode clear strip. Each is painted white over the agent's art, the zone and the bleed beyond its trim edges, and the printer prints the address, postage and barcode there.",
+    "legal": {
+      "colour": "#000000",
+      "font": "text",
+      "holdsLines": 10,
+      "inset": 3,
+      "knockOut": "text",
+      "label": "legal",
+      "lineHeight": 1.3,
+      "maxPt": 7,
+      "minPt": 6,
+      "rect": {
+        "h": 86,
+        "w": 253,
+        "x": 24,
+        "y": 328
+      },
+      "source": "OD-6 (KA 1547, 2026-12-20): A@2's legal rect, x 24, y 328, w 253, h 86, bottom-left of the message side, below the ZIP line (zipRule.belowY 234: the legal line carries no ZIP). The words are the sender's legal sentence (Report-Engine agent_legal_line: an uploaded card's sender is the agent, and an agent has no co-brand row), drawn in the rect inset by `inset` on every side, at 7 pt down to the 6 pt floor, lines `lineHeight` x pt apart, the block at the bottom-left. Only a white panel the size of the drawn lines plus `inset` on every side is painted over the art (knockOut \"text\"); the rest of the rect shows the art. holdsLines: whole lines at 6 pt in the inset rect.",
+      "worstCase": {
+        "lines": 8,
+        "sentence": "agent",
+        "source": "Measured with Report-Engine's own legal fit (postcard_design._fit_legal at 64375f3, the 6 pt floor, the fill to the line ends, the ZIP rule at mailing zip 84121) on its worst agent sentence (tests/test_postcard_designs_v3.py _worst(\"agent\"): name and brokerage at 80 of U+2030 ending in the widest kept letter, the licence at 40 of the widest licence character, the worst ZIP pair at every offset), in this inset rect (247 x 80 pt, Public Sans): 8 lines at 6 pt with the licence kept. The loan officer's co-brand (12 lines) is never an uploaded card's sentence."
+      }
+    }
+  },
+  "cardTokens": 3,
+  "front": {
+    "cover": []
+  },
+  "geometry": {
+    "bleed": 8.64,
+    "safeInset": 9,
+    "trimH": 432,
+    "trimW": 648
+  },
+  "knockOutColour": "#FFFFFF",
+  "labels": {
+    "legal": "Legal line",
+    "postal": "Covered by postal rules"
+  },
+  "page": {
+    "h": 449.28,
+    "w": 665.28
+  },
+  "units": "pt",
+  "uploadZonesVersion": 1
+}

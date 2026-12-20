@@ -54,6 +54,10 @@ if (m.layoutPoints(m.entry("A", 1)).noArtZones.back.length !== 1 || m.layoutPoin
 if (!m.checkWords(m.entry("A", 1), "note", "see {zip}").ok) throw new Error("A@1 takes {zip}");
 if (m.checkWords(m.entry("A", 2), "note", "see {zip}").problems.map((p) => p.code).join() !== "zip_low") throw new Error("A@2 refuses {zip} low");
 if (!m.checkWords(m.entry("A", 2), "headline", "see {zip}").ok) throw new Error("A@2 headline takes {zip}");
+// v0.6.0 (RE-36 U-11 PD-11): the zones printed over an agent's own uploaded card
+const z = m.uploadZones();
+if (!z || z.uploadZonesVersion !== 1 || m.uploadZones(2) !== null || z.back.cover.length !== 2 || JSON.stringify(z.back.legal.rect) !== '{"h":86,"w":253,"x":24,"y":328}' || z.labels.postal !== "Covered by postal rules" || z.labels.legal !== "Legal line" || z.accept.minPx.w !== 1848) throw new Error("uploadZones");
+if (m.uploadZonesProblems(z, m.tokensFor(3), m.loadCatalogue().fontSets[2]).length !== 0) throw new Error("uploadZonesProblems");
 if (m.LEGAL_MAX_CHARS !== 575 || !m.LEGAL_DEFAULT.startsWith("{agent name}, real estate agent")) throw new Error("legal constants");
 if (m.printedWords(m.entry("D", 1), "farm", "legal", "", {}).pt !== null) throw new Error("cleared legal words");
 if (m.layoutPoints(m.entry("D", 1), undefined, { equalHousingLogo: false }).back.some((l) => l.type === "mark")) throw new Error("mark off");
@@ -66,7 +70,7 @@ try {
   const packed = JSON.parse(run("npm", ["pack", "--json", "--pack-destination", dir], REPO))[0];
   const files = packed.files.map((f) => f.path).sort();
   const must = [
-    "dist/index.js", "dist/index.d.ts", "catalogue/designs.json", "catalogue/tokens.v1.json", "catalogue/tokens.v2.json", "catalogue/tokens.v3.json", "catalogue/fonts.v1.json", "catalogue/fonts.v2.json", "vectors/final.json",
+    "dist/index.js", "dist/index.d.ts", "catalogue/designs.json", "catalogue/tokens.v1.json", "catalogue/tokens.v2.json", "catalogue/tokens.v3.json", "catalogue/fonts.v1.json", "catalogue/fonts.v2.json", "catalogue/upload-zones.v1.json", "vectors/final.json",
     "published.lock.json", "vectors/fill.json", "vectors/sanitize.json", "vectors/fit.json",
     "fonts/DMSerifDisplay-Regular.woff2", "fonts/PublicSans-Regular.woff2", "fonts/PublicSans-Bold.woff2",
     "fonts/OFL-DMSerifDisplay.txt", "fonts/OFL-PublicSans.md", "LICENSE", "README.md", "package.json",
@@ -97,10 +101,12 @@ try {
     if (d.designs.length !== 26) throw new Error("designs.json"); // A-D at v1 and v2, E-J at v1 and v2 (v0.4.0) and v3 (v0.5.0)
     const w = readFileSync(req.resolve("${PKG}/fonts/PublicSans-Regular.woff2"));
     if (w.subarray(0, 4).toString("latin1") !== "wOF2") throw new Error("woff2");
-    JSON.parse(readFileSync(req.resolve("${PKG}/vectors/fit.json"), "utf8"));`], app);
+    JSON.parse(readFileSync(req.resolve("${PKG}/vectors/fit.json"), "utf8"));
+    if (JSON.parse(readFileSync(req.resolve("${PKG}/catalogue/upload-zones.v1.json"), "utf8")).uploadZonesVersion !== 1) throw new Error("upload-zones.v1.json");`], app);
   // (e) types under nodenext and bundler resolution
-  const consumerTs = `import { loadCatalogue, type DesignEntry, type Layout, layoutPoints } from "${PKG}";
-const e: DesignEntry = loadCatalogue().designs[0]!; const l: Layout = layoutPoints(e); export const n: number = l.front.length;\n`;
+  const consumerTs = `import { loadCatalogue, type DesignEntry, type Layout, layoutPoints, uploadZones, type UploadZones } from "${PKG}";
+const e: DesignEntry = loadCatalogue().designs[0]!; const l: Layout = layoutPoints(e); export const n: number = l.front.length;
+const z: UploadZones | null = uploadZones(); export const y: number | undefined = z?.back.legal.rect.y;\n`;
   writeFileSync(join(app, "types.mts"), consumerTs);
   for (const [mod, res] of [["nodenext", "nodenext"], ["esnext", "bundler"]]) {
     run("node", [TSC, "--noEmit", "--strict", "--skipLibCheck", "false", "--module", mod, "--moduleResolution", res, "--target", "es2022", "types.mts"], app);

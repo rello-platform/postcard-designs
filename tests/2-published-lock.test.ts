@@ -6,12 +6,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { canonicalJson, entrySha256, lockHistoryProblems, lockProblems, prettyJson, retiredHistoryProblems, retiredProblems, sha256Hex, validateEntry } from "../src/index.js";
-import type { PublishedLock } from "../src/types.js";
+import type { PublishedLock, UploadZones } from "../src/types.js";
 import { codes, disk, entryFromDisk, readJson, ROOT } from "./helpers.js";
 
 const filesOf = () => {
   const { tokenSets, fontSets } = disk();
-  return { tokens: [tokenSets[1]!, tokenSets[2]!, tokenSets[3]!], fonts: [fontSets[1]!, fontSets[2]!] };
+  return { tokens: [tokenSets[1]!, tokenSets[2]!, tokenSets[3]!], fonts: [fontSets[1]!, fontSets[2]!], uploadZones: readJson<UploadZones>("catalogue/upload-zones.v1.json") };
 };
 
 describe("(2) published.lock.json", () => {
@@ -83,13 +83,14 @@ describe("(2) published.lock.json", () => {
       "catalogue/tokens.v1.json": sha256Hex(canonicalJson(tokenSets[1])),
       "catalogue/tokens.v2.json": sha256Hex(canonicalJson(tokenSets[2])),
       "catalogue/tokens.v3.json": sha256Hex(canonicalJson(tokenSets[3])),
+      "catalogue/upload-zones.v1.json": sha256Hex(canonicalJson(readJson<UploadZones>("catalogue/upload-zones.v1.json"))),
     });
   });
 
   it("H-2665: a changed token is refused, under unchanged entry hashes", () => {
     const { designs, lock, tokens, tokenSets } = disk();
     tokens.qr.quietZoneModules = 3;
-    const p = lockProblems(designs, lock, { tokens: [tokens, tokenSets[2]!, tokenSets[3]!], fonts: filesOf().fonts });
+    const p = lockProblems(designs, lock, { ...filesOf(), tokens: [tokens, tokenSets[2]!, tokenSets[3]!] });
     expect(codes(p)).toEqual(["lock_file_mismatch"]);
     expect(p[0]!.where).toBe("catalogue/tokens.v1.json");
   });
@@ -97,20 +98,20 @@ describe("(2) published.lock.json", () => {
   it("H-2665: a changed font metric is refused", () => {
     const { designs, lock, fonts, fontSets } = disk();
     fonts.fonts.text.advances["87"] = fonts.fonts.text.advances["87"]! + 1;
-    const p = lockProblems(designs, lock, { tokens: filesOf().tokens, fonts: [fonts, fontSets[2]!] });
+    const p = lockProblems(designs, lock, { ...filesOf(), fonts: [fonts, fontSets[2]!] });
     expect(codes(p)).toEqual(["lock_file_mismatch"]);
     expect(p[0]!.where).toBe("catalogue/fonts.v1.json");
     // fonts v2 is pinned the same way (one changed advance in one of its new faces)
     const v2 = disk().fontSets[2]!;
     v2.fonts.jost!.advances["87"] = v2.fonts.jost!.advances["87"]! + 1;
-    const p2 = lockProblems(designs, lock, { tokens: filesOf().tokens, fonts: [disk().fontSets[1]!, v2] });
+    const p2 = lockProblems(designs, lock, { ...filesOf(), fonts: [disk().fontSets[1]!, v2] });
     expect(codes(p2)).toEqual(["lock_file_mismatch"]);
     expect(p2[0]!.where).toBe("catalogue/fonts.v2.json");
   });
 
   it("H-2665: a tokens or fonts file with no lock line, or a line with no file, is refused", () => {
     const { designs, lock, tokens, fonts } = disk();
-    const noTokens = { ...lock, files: { "catalogue/fonts.v1.json": lock.files["catalogue/fonts.v1.json"]!, "catalogue/fonts.v2.json": lock.files["catalogue/fonts.v2.json"]! } };
+    const noTokens = { ...lock, files: { "catalogue/fonts.v1.json": lock.files["catalogue/fonts.v1.json"]!, "catalogue/fonts.v2.json": lock.files["catalogue/fonts.v2.json"]!, "catalogue/upload-zones.v1.json": lock.files["catalogue/upload-zones.v1.json"]! } };
     expect(codes(lockProblems(designs, noTokens, filesOf()))).toEqual(["lock_file_unpublished", "lock_file_unpublished", "lock_file_unpublished"]);
     const noV2 = { ...lock, files: { ...lock.files } };
     delete noV2.files["catalogue/tokens.v2.json"];
@@ -119,9 +120,9 @@ describe("(2) published.lock.json", () => {
     delete noFontsV2.files["catalogue/fonts.v2.json"];
     expect(codes(lockProblems(designs, noFontsV2, filesOf()))).toEqual(["lock_file_unpublished"]);
     const v4 = { ...tokens, cardTokens: 4 };
-    expect(codes(lockProblems(designs, lock, { tokens: [...filesOf().tokens, v4], fonts: filesOf().fonts }))).toEqual(["lock_file_unpublished"]);
+    expect(codes(lockProblems(designs, lock, { ...filesOf(), tokens: [...filesOf().tokens, v4] }))).toEqual(["lock_file_unpublished"]);
     // a call that leaves files out is refused for each published line it no longer names
-    expect(codes(lockProblems(designs, lock, { tokens, fonts }))).toEqual(["lock_file_missing", "lock_file_missing", "lock_file_missing"]);
+    expect(codes(lockProblems(designs, lock, { tokens, fonts }))).toEqual(["lock_file_missing", "lock_file_missing", "lock_file_missing", "lock_file_missing"]);
   });
 
   it("H-2665: every entry names its cardTokens version, the one the lock pins; tokens name the fonts version they draw with", () => {

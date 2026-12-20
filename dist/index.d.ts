@@ -1,7 +1,7 @@
 import { type Fit } from "./fit.js";
 import { type Layout, type LayoutOptions } from "./layout.js";
 import { type PrintedWords, type WordCheck, type WordField } from "./words.js";
-import type { DataLayer, DesignEntry, FillValues, SenderLayer, TextLayer, Tokens } from "./types.js";
+import type { DataLayer, DesignEntry, FillValues, SenderLayer, TextLayer, Tokens, UploadZones } from "./types.js";
 export type * from "./types.js";
 export type { Fit, Layout, LayoutOptions, PrintedWords, WordCheck, WordField };
 export type { ResolvedLayer } from "./layout.js";
@@ -10,7 +10,7 @@ export { CatalogueError, loadCatalogue } from "./catalogue.js";
 export { canonicalJson, prettyJson } from "./canonical.js";
 export { sha256Hex } from "./sha256.js";
 export { countChars } from "./words.js";
-export { contrastRatio, insideRounded, lockHistoryProblems, lockProblems, publishedFiles, rectOf, retiredHistoryProblems, retiredProblems, validateEntry } from "./validate.js";
+export { contrastRatio, insideRounded, lockHistoryProblems, lockProblems, publishedFiles, rectOf, retiredHistoryProblems, retiredProblems, uploadZonesProblems, validateEntry } from "./validate.js";
 export { CARD_TYPES, DATA_CHART, DATA_IMAGE, DATA_TEXT, DATA_WITH_ZIP } from "./validate.js";
 /**
  * The one limit on an agent's legal words (RO-5, RE-37), in countChars: the largest count whose worst-case string fits every
@@ -67,4 +67,11 @@ export declare function fitText(layer: TextLayer | SenderLayer | DataLayer | {
  * mark out; `{ data: {...} }` (schema 2) leaves out the data layers this card has no data for, with their `onlyWith` layers.
  */
 export declare function layoutPoints(e: DesignEntry, colourSetId?: string, options?: LayoutOptions): Layout;
+/**
+ * The zones printed over an agent's own uploaded design (RE-36 U-11, "Your own design"): the postal zones painted white on the
+ * message side (Stannp's address box and the USPS barcode strip, from the tokens file it names), the strip the sender's legal
+ * line prints in, the labels the preview shows on each, and what an uploaded file must be. A copy; the latest version when
+ * none is named, null for a version this catalogue does not hold. Rects are on the trim, as every rect in this package.
+ */
+export declare function uploadZones(version?: number): UploadZones | null;
 //# sourceMappingURL=index.d.ts.map

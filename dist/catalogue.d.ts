@@ -1,4 +1,4 @@
-import type { Catalogue, DesignEntry, Fonts, Tokens } from "./types.js";
+import type { Catalogue, DesignEntry, Fonts, Tokens, UploadZones } from "./types.js";
 export declare class CatalogueError extends Error {
     readonly problems: Array<{
         code: string;
@@ -25,6 +25,8 @@ export declare function internals(): {
 };
 /** The fonts file a tokens file draws with (its fontsVersion), uncopied. */
 export declare function fontsForTokens(t: Tokens): Fonts;
+/** The upload-zones file of a version (a copy), the latest when none is named; null when this catalogue holds no such version. */
+export declare function uploadZonesForVersion(version?: number): UploadZones | null;
 /** The tokens file for a cardTokens number (a copy), or null when this catalogue holds none. */
 export declare function tokensForVersion(cardTokens: number): Tokens | null;
 //# sourceMappingURL=catalogue.d.ts.map
