@@ -16,6 +16,12 @@ TypeScript 5.9 (ESM, `module: NodeNext`), compiled to a **committed** `dist/`. I
 - **A new USPS or geometry rule is a new tokens file** (tokens v2 holds the USPS barcode strip and the ZIP line, KA 1494): new
   `catalogue/tokens.v<n>.json`, new entries naming it (`cardTokens`), the old entries retired in `retired.v1.json`. Each entry
   is validated, worded and laid out with ITS OWN tokens (`tokensFor(entry.cardTokens)`), never the latest. Never edit v1.
+- **A new design kind is a new tokens file too** (catalogue v2, KA 1494 ruling 1): tokens v3 names `fontsVersion: 2` and
+  `entrySchema: 2`; E-J name `cardTokens: 3`. Each entry is read with its tokens' fonts file (`loadCatalogue().fontSets`).
+  Schema 1 (A-D) and its code path never change: a schema-2 key on a schema-1 entry is refused.
+- **Data slots are optional, never a gate** (KA 1494 rulings 2, 3): a `data`/`image`/`chart` layer, and any layer `onlyWith`
+  its slot, is left out when the request lacks it. Never a fixed figure or fixed bars in an entry where the card shows a
+  home's or a listing's numbers; never a check that holds a card for a missing figure.
 - **Published entries, tokens and fonts are immutable.** Never edit or remove an entry, `catalogue/tokens.v<n>.json`,
   `catalogue/fonts.v<n>.json`, or their lock lines in `published.lock.json` (`entries`, `files`). A change is a new version
   entry or file. `npm run emit` refuses to change a lock line, and test (2) fails on any drift. It also fails, and so does
@@ -59,12 +65,15 @@ tarball, installs it fresh, and loads it through ESM, `require`, tsx, the export
 | `tests/11-legal-words.test.ts` | the agent's legal words (RO-5, RE-37), HA-3774 |
 | `tests/12-drop-rule.test.ts` | the drop rule (AUDIT 120 P4-P5, AUDIT 132): the auditor's rows, and the generated property test shared with the Python reference |
 | `tests/14-usps-zones.test.ts` | the USPS clear zones (KA 1494): tokens v2, A@2-D@2, the per-entry zone check, the ZIP rule, the retired list |
+| `tests/15-catalogue-v2.test.ts` | catalogue v2 (U-10): tokens v3 and fonts v2, A-D equal to v0.2.0's own dist, E-J clear of the zones and safe, the 6 pt floor, the words, data slots left out, schema-2 refusals, case and tracking |
 | `tests/13-unicode-tables.test.ts` | AUDIT 132 HA-3853: no code point a font accepts is classed differently by the two ports' Unicode tables (`tests/fixtures/unicode-classes.python.json`, written by the reference's `unicode` mode) |
 
 `tests/catalogue.test.ts` covers the API, the rulings (HA-3756 among them), the fonts and sha256.
 
-**Vectors come from an independent Python reference**, not from the TypeScript. AUDIT 132's is now
-`/Volumes/Agents/archive/home-insight/a5-1498/ref/ref_port.py` (1498's copy of 1450's, which is a5-1316m's with the greeting rule; it reads tokens v2 and the ZIP rule, takes a case's `version`, and never rewrites `tokens.v1.json`; 1450's `regen.sh` and `seeds.sh` sit beside the old copy. After `gen`, `git checkout` and re-add the new cases by hand for `sanitize.json` (gen renames and duplicates text in it, 1450's known artifact) and `sed` the `"pt": 33.0,` floats back to `33,`) (`python3 -I ref_port.py <repo> verify|gen|prop|unicode`): it must
+**Vectors come from an independent Python reference**, not from the TypeScript. U-10's is now
+`/Volumes/Agents/archive/home-insight/a5-1521/ref/ref_port.py` (1498's, plus fonts v2 per entry, `case`/`tracking`, words fields,
+and a `gen3` mode that appends E-J's cases, named `v3 ...`, to fit, fill and final and leaves every other case byte for byte).
+Before it, AUDIT 132's was `/Volumes/Agents/archive/home-insight/a5-1498/ref/ref_port.py` (1498's copy of 1450's, which is a5-1316m's with the greeting rule; it reads tokens v2 and the ZIP rule, takes a case's `version`, and never rewrites `tokens.v1.json`; 1450's `regen.sh` and `seeds.sh` sit beside the old copy. After `gen`, `git checkout` and re-add the new cases by hand for `sanitize.json` (gen renames and duplicates text in it, 1450's known artifact) and `sed` the `"pt": 33.0,` floats back to `33,`) (`python3 -I ref_port.py <repo> verify|gen|prop|unicode`): it must
 reproduce every existing vector before it writes new ones. Its `prop` mode runs the same generated cases as
 `tests/12-drop-rule.test.ts` and prints the SHA-256 that test pins: change the drop rule in both ports, then re-pin.
 

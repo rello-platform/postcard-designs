@@ -1,9 +1,9 @@
 // The catalogue's rules (RE-36 §4.1, §6 U-1 tests 1-7). loadCatalogue() runs every one of them, so no consumer can load a
 // catalogue that breaks one; the tests run them on the catalogue and on broken fixtures.
 import { canonicalJson } from "./canonical.js";
-import { fitTextWith, worstCaseText } from "./fit.js";
+import { caseWith, fitTextWith, labelFitsWith, worstCaseText } from "./fit.js";
 import { sha256Hex } from "./sha256.js";
-import { checkWordsWith, fillWordsWith } from "./words.js";
+import { checkWordsWith, fillWordsWith, lenderFoldWith, sanitizeWith, slotOf } from "./words.js";
 // ── small helpers ──────────────────────────────────────────────────────────────────────────────────────────────────
 const HEX = /^#[0-9A-F]{6}$/;
 const REF = /^@(bg|ink|accent)$/;
@@ -52,6 +52,7 @@ export function contrastRatio(a, b) {
     return (x + 0.05) / (y + 0.05);
 }
 // ── the schema (test 1): every key known, every required key present, every value the right type ───────────────────
+/** Schema 1: the seven kinds v1/v2 entries use (schema 2 is LAYER_KEYS_2). */
 const LAYER_KEYS = {
     fill: { required: ["type", "id", "rect", "colour", "bleed"], optional: ["radius"] },
     photo: { required: ["type", "id", "rect", "bleed"], optional: [] },
@@ -308,7 +309,437 @@ function schema(e, where) {
     }
     return out;
 }
+// ── entry schema 2 (tokens v3 on: the v2 design language, KA 1494) ──────────────────────────────────────────────────
+// Schema 1 above is unchanged, so every v1/v2 entry validates exactly as it did. Schema 2 adds layer kinds (label, data,
+// image, chart, frame, stroke), the agent's further words (slot "words" + field), the text settings (case, tracking,
+// align, valign), photo clips, optional QR captions, a per-entry cardType and the data slots (absent = left out).
+// Frozen: a caller cannot change the catalogue's lists (as every function hands out copies).
+export const DATA_TEXT = Object.freeze(["homeStreet", "homePlace", "homeValue", "lastSale", "taxBill", "agentEmail", "listingStreet", "listingPlace", "listingFacts", "listingPrice"]);
+export const DATA_IMAGE = Object.freeze(["agentPortrait", "agentLogo", "listingPhoto1", "listingPhoto2"]);
+export const DATA_CHART = Object.freeze(["salesByMonth"]);
+const DATA_ALL = [...DATA_TEXT, ...DATA_IMAGE, ...DATA_CHART];
+/** The data slots whose printed words can hold a ZIP (homePlace: "City, ST 84121"): never below tokens.zipRule.belowY on the back. */
+export const DATA_WITH_ZIP = Object.freeze(["homePlace", "listingPlace"]);
+export const CARD_TYPES = Object.freeze(["homeValues", "justListed", "neighbourIntro"]);
+/** The fields that are not "words" fields: the request's own two, and the engine's two. */
+const RESERVED_FIELDS = ["headline", "note", "legal", "credit"];
+const SETTING = ["case", "tracking", "align", "valign"];
+const SIZED = ["rect", "font", "colour", "maxPt", "minPt", "lineHeight", "maxLines"];
+const LAYER_KEYS_2 = {
+    fill: { required: ["type", "id", "rect", "colour", "bleed"], optional: ["radius", "onlyWith"] },
+    photo: { required: ["type", "id", "rect", "bleed"], optional: ["clip", "mono"] },
+    fade: { required: ["type", "id", "rect", "edge", "bleed"], optional: [] },
+    text: { required: ["type", "id", "slot", ...SIZED], optional: ["maxChars", "template", "field", "onlyWith", ...SETTING] },
+    qr: { required: ["type", "id", "rect", "tile"], optional: ["caption"] },
+    sender: { required: ["type", "id", "content", ...SIZED], optional: SETTING },
+    mark: { required: ["type", "id", "mark", "rect", "colour"], optional: [] },
+    label: { required: ["type", "id", "text", "rect", "font", "pt", "colour"], optional: [...SETTING, "onlyWith"] },
+    data: { required: ["type", "id", "data", ...SIZED], optional: [...SETTING, "blur"] },
+    image: { required: ["type", "id", "data", "rect", "fit", "shape"], optional: ["align", "ring", "bleed"] },
+    chart: { required: ["type", "id", "data", "rect", "bars", "gap", "colour", "highlight", "radius"], optional: [] },
+    frame: { required: ["type", "id", "rect", "shape", "colour", "width", "bleed"], optional: ["onlyWith"] },
+    stroke: { required: ["type", "id", "start", "segments", "colour", "width"], optional: ["dash", "head", "onlyWith"] },
+};
+/** Schema 2's sender contents: schema 1's two, and the name, the phone, the brokerage, and "{brokerage} · {phone}" alone. */
+const SENDER_2 = ["nameAndBrokerage", "contact", "name", "phone", "brokerage", "brokerageAndPhone"];
+const isPoint = (v) => Array.isArray(v) && v.length === 2 && v.every(isNum);
+function schema2(e, fonts) {
+    const out = [];
+    const fontKeys = Object.keys(fonts.fonts);
+    const keys = (o, path, required, optional = []) => {
+        for (const k of required)
+            if (!(k in o))
+                out.push(`${path}.${k} is missing`);
+        for (const k of Object.keys(o))
+            if (!required.includes(k) && !optional.includes(k))
+                out.push(`${path}.${k} is not a known key`);
+    };
+    const rect = (r, path) => {
+        if (!isObj(r))
+            return out.push(`${path} must be a rect {x, y, w, h}`);
+        keys(r, path, ["x", "y", "w", "h"]);
+        for (const k of ["x", "y"])
+            if (k in r && !isNum(r[k]))
+                out.push(`${path}.${k} must be a number`);
+        for (const k of ["w", "h"])
+            if (k in r && !(isNum(r[k]) && r[k] > 0))
+                out.push(`${path}.${k} must be a positive number`);
+    };
+    const colour = (c, path) => {
+        if (typeof c !== "string" || !(HEX.test(c) || REF.test(c)))
+            out.push(`${path} must be "#RRGGBB" (upper case) or @bg, @ink, @accent`);
+    };
+    const font = (f, path) => {
+        if (!(typeof f === "string" && fontKeys.includes(f)))
+            out.push(`${path} must be one of ${fontKeys.join(", ")}`);
+    };
+    const setting = (l, path) => {
+        if ("case" in l && l.case !== "upper")
+            out.push(`${path}.case must be upper`);
+        if ("tracking" in l && !(Number.isInteger(l.tracking) && l.tracking >= 0 && l.tracking <= 1000))
+            out.push(`${path}.tracking must be an integer 0-1000 (1/1000 em)`);
+        if ("align" in l && !["left", "center", "right"].includes(l.align))
+            out.push(`${path}.align must be left, center or right`);
+        if ("valign" in l && !["top", "bottom"].includes(l.valign))
+            out.push(`${path}.valign must be top or bottom`);
+    };
+    const sized = (l, path) => {
+        font(l.font, `${path}.font`);
+        colour(l.colour, `${path}.colour`);
+        for (const k of ["maxPt", "minPt"])
+            if (k in l && !(isNum(l[k]) && l[k] > 0))
+                out.push(`${path}.${k} must be a positive number`);
+        if (isNum(l.maxPt) && isNum(l.minPt) && l.minPt > l.maxPt)
+            out.push(`${path}.minPt is above maxPt`);
+        if ("lineHeight" in l && !(isNum(l.lineHeight) && l.lineHeight > 0))
+            out.push(`${path}.lineHeight must be a positive number`);
+        if ("maxLines" in l && !isPosInt(l.maxLines))
+            out.push(`${path}.maxLines must be a positive integer`);
+        setting(l, path);
+    };
+    const onlyWith = (l, path) => {
+        if ("onlyWith" in l && !DATA_ALL.includes(l.onlyWith))
+            out.push(`${path}.onlyWith must be a data slot: ${DATA_ALL.join(", ")}`);
+    };
+    if (!isObj(e))
+        return ["an entry must be an object"];
+    keys(e, "entry", [...ENTRY_KEYS, "cardType"]);
+    if ("id" in e && !(typeof e.id === "string" && /^[A-Z]$/.test(e.id)))
+        out.push("entry.id must be one capital letter");
+    if ("key" in e && !(typeof e.key === "string" && /^[a-z][a-z0-9-]*$/.test(e.key)))
+        out.push("entry.key must be lower-case letters, digits and hyphens");
+    if ("name" in e && !isText(e.name))
+        out.push("entry.name must be words");
+    if ("version" in e && !isPosInt(e.version))
+        out.push("entry.version must be a positive integer");
+    if ("cardTokens" in e && !isPosInt(e.cardTokens))
+        out.push("entry.cardTokens must be a positive integer (the tokens version the entry is drawn with)");
+    if ("cardType" in e && !CARD_TYPES.includes(e.cardType))
+        out.push(`entry.cardType must be ${CARD_TYPES.join(", ")}`);
+    if ("description" in e && !isText(e.description))
+        out.push("entry.description must be words");
+    const ps = e.photoSlot;
+    let photoMode;
+    if ("photoSlot" in e) {
+        if (!isObj(ps) || !["required", "optional", "none"].includes(ps.mode))
+            out.push("entry.photoSlot.mode must be required, optional or none");
+        else {
+            photoMode = ps.mode;
+            if (photoMode === "none")
+                keys(ps, "entry.photoSlot", ["mode"]);
+            else {
+                keys(ps, "entry.photoSlot", ["mode", "fallbackColour", "minEffectivePpi"]);
+                if ("fallbackColour" in ps)
+                    colour(ps.fallbackColour, "entry.photoSlot.fallbackColour");
+                if ("minEffectivePpi" in ps && !isPosInt(ps.minEffectivePpi))
+                    out.push("entry.photoSlot.minEffectivePpi must be a positive integer");
+            }
+        }
+    }
+    if ("colourSets" in e) {
+        if (!Array.isArray(e.colourSets) || e.colourSets.length === 0)
+            out.push("entry.colourSets must be a list of at least one");
+        else {
+            const seen = new Set();
+            e.colourSets.forEach((c, i) => {
+                const p = `entry.colourSets[${i}]`;
+                if (!isObj(c))
+                    return out.push(`${p} must be an object`);
+                keys(c, p, ["id", "name", "bg", "ink", "accent"]);
+                if (!(typeof c.id === "string" && /^[a-z][a-z0-9-]*$/.test(c.id)))
+                    out.push(`${p}.id must be lower-case letters, digits and hyphens`);
+                else if (seen.has(c.id))
+                    out.push(`${p}.id ${c.id} is used twice`);
+                else
+                    seen.add(c.id);
+                if (!isText(c.name))
+                    out.push(`${p}.name must be words`);
+                for (const k of ["bg", "ink", "accent"])
+                    if (!(typeof c[k] === "string" && HEX.test(c[k])))
+                        out.push(`${p}.${k} must be "#RRGGBB" (upper case)`);
+            });
+        }
+    }
+    const ids = new Set();
+    const fields = new Set();
+    const sides = {};
+    for (const side of ["front", "back"]) {
+        if (!(side in e))
+            continue;
+        const s = e[side];
+        if (!isObj(s)) {
+            out.push(`entry.${side} must be an object`);
+            continue;
+        }
+        keys(s, `entry.${side}`, ["layers"]);
+        if (!Array.isArray(s.layers) || s.layers.length === 0) {
+            out.push(`entry.${side}.layers must be a list of at least one`);
+            continue;
+        }
+        sides[side] = [];
+        s.layers.forEach((l, i) => {
+            const p = `${side}.layers[${i}]`;
+            if (!isObj(l) || !(typeof l.type === "string" && l.type in LAYER_KEYS_2))
+                return out.push(`${p}.type must be one of ${Object.keys(LAYER_KEYS_2).join(", ")}`);
+            const t = l.type;
+            keys(l, `${p} (${String(l.id)})`, LAYER_KEYS_2[t].required, LAYER_KEYS_2[t].optional);
+            if (!(typeof l.id === "string" && /^[a-zA-Z][a-zA-Z0-9]*$/.test(l.id)))
+                out.push(`${p}.id must be letters and digits`);
+            else if (ids.has(l.id))
+                out.push(`${p}.id ${l.id} is used twice in this entry`);
+            else
+                ids.add(l.id);
+            if ("rect" in l)
+                rect(l.rect, `${p}.rect`);
+            if ("bleed" in l && typeof l.bleed !== "boolean")
+                out.push(`${p}.bleed must be true or false`);
+            onlyWith(l, p);
+            if (t === "fill") {
+                colour(l.colour, `${p}.colour`);
+                if ("radius" in l && !(isNum(l.radius) && l.radius >= 0))
+                    out.push(`${p}.radius must be a number >= 0`);
+                else if ("radius" in l && isObj(l.rect) && isNum(l.rect.w) && isNum(l.rect.h) && l.radius > Math.min(l.rect.w, l.rect.h) / 2)
+                    out.push(`${p}.radius must be at most half the rect's short side`);
+            }
+            if (t === "photo") {
+                if ("mono" in l && l.mono !== true)
+                    out.push(`${p}.mono must be true when given`);
+                if ("clip" in l) {
+                    const c = l.clip;
+                    if (!isObj(c))
+                        out.push(`${p}.clip must be {radius, corners}`);
+                    else {
+                        keys(c, `${p}.clip`, ["radius", "corners"]);
+                        if (!["all", "top"].includes(c.corners))
+                            out.push(`${p}.clip.corners must be all or top`);
+                        if (!(isNum(c.radius) && c.radius > 0))
+                            out.push(`${p}.clip.radius must be a positive number`);
+                        else if (isObj(l.rect) && isNum(l.rect.w) && isNum(l.rect.h) && c.radius > Math.min(l.rect.w, l.rect.h) / 2)
+                            out.push(`${p}.clip.radius must be at most half the rect's short side`);
+                    }
+                }
+            }
+            if (t === "fade" && !["top", "bottom"].includes(l.edge))
+                out.push(`${p}.edge must be top or bottom`);
+            if (t === "text") {
+                sized(l, p);
+                if (!["headline", "note", "credit", "legal", "words"].includes(l.slot))
+                    out.push(`${p}.slot must be headline, note, credit, legal or words`);
+                const agents = l.slot === "headline" || l.slot === "note" || l.slot === "words";
+                if (agents && !isPosInt(l.maxChars))
+                    out.push(`${p} (${String(l.slot)}) needs maxChars, a positive integer`);
+                if (!agents && "maxChars" in l)
+                    out.push(`${p} (${String(l.slot)}) takes no maxChars`);
+                if (l.slot === "credit" && !(typeof l.template === "string" && l.template.includes("{photographer}")))
+                    out.push(`${p} (credit) needs a template with {photographer}`);
+                if (l.slot !== "credit" && "template" in l)
+                    out.push(`${p} (${String(l.slot)}) takes no template`);
+                if (l.slot === "words") {
+                    if (!(typeof l.field === "string" && /^[a-z][a-zA-Z0-9]*$/.test(l.field)) || RESERVED_FIELDS.includes(l.field))
+                        out.push(`${p}.field must be lower camel case and not ${RESERVED_FIELDS.join(", ")}`);
+                    else if (fields.has(l.field))
+                        out.push(`${p}.field ${l.field} is used twice in this entry`);
+                    else
+                        fields.add(l.field);
+                }
+                else if ("field" in l)
+                    out.push(`${p} (${String(l.slot)}) takes no field`);
+                if ("onlyWith" in l && l.slot !== "words")
+                    out.push(`${p} (${String(l.slot)}) takes no onlyWith: only a words layer may print only with a data slot`);
+            }
+            if (t === "mark") {
+                if (l.mark !== "equalHousing")
+                    out.push(`${p}.mark must be equalHousing`);
+                colour(l.colour, `${p}.colour`);
+            }
+            if (t === "sender") {
+                sized(l, p);
+                if (!SENDER_2.includes(l.content))
+                    out.push(`${p}.content must be ${SENDER_2.join(", ")}`);
+            }
+            if (t === "label") {
+                if (!isText(l.text))
+                    out.push(`${p}.text must be words`);
+                font(l.font, `${p}.font`);
+                colour(l.colour, `${p}.colour`);
+                if (!(isNum(l.pt) && l.pt > 0))
+                    out.push(`${p}.pt must be a positive number`);
+                setting(l, p);
+                if ("valign" in l)
+                    out.push(`${p}.valign: a label is one line`);
+            }
+            if (t === "data") {
+                sized(l, p);
+                if (!DATA_TEXT.includes(l.data))
+                    out.push(`${p}.data must be one of ${DATA_TEXT.join(", ")}`);
+                if ("blur" in l && l.blur !== true)
+                    out.push(`${p}.blur must be true when given`);
+            }
+            if (t === "image") {
+                if (!DATA_IMAGE.includes(l.data))
+                    out.push(`${p}.data must be one of ${DATA_IMAGE.join(", ")}`);
+                if (!["cover", "contain"].includes(l.fit))
+                    out.push(`${p}.fit must be cover or contain`);
+                if (!["rect", "circle"].includes(l.shape))
+                    out.push(`${p}.shape must be rect or circle`);
+                if ("align" in l && (l.fit !== "contain" || !["left", "center", "right"].includes(l.align)))
+                    out.push(`${p}.align is left, center or right, for fit contain only`);
+                if (l.shape === "circle" && isObj(l.rect) && l.rect.w !== l.rect.h)
+                    out.push(`${p}: a circle's rect is square`);
+                if ("ring" in l) {
+                    const r = l.ring;
+                    if (!isObj(r))
+                        out.push(`${p}.ring must be {colour, width, gap}`);
+                    else {
+                        keys(r, `${p}.ring`, ["colour", "width", "gap"]);
+                        colour(r.colour, `${p}.ring.colour`);
+                        if (!(isNum(r.width) && r.width > 0))
+                            out.push(`${p}.ring.width must be a positive number`);
+                        if (!(isNum(r.gap) && r.gap >= 0))
+                            out.push(`${p}.ring.gap must be a number >= 0`);
+                        if (l.shape !== "circle")
+                            out.push(`${p}.ring: only a circle takes a ring`);
+                    }
+                }
+            }
+            if (t === "chart") {
+                if (!DATA_CHART.includes(l.data))
+                    out.push(`${p}.data must be one of ${DATA_CHART.join(", ")}`);
+                if (!(Number.isInteger(l.bars) && l.bars >= 2 && l.bars <= 24))
+                    out.push(`${p}.bars must be an integer 2-24`);
+                for (const k of ["gap", "radius"])
+                    if (!(isNum(l[k]) && l[k] >= 0))
+                        out.push(`${p}.${k} must be a number >= 0`);
+                colour(l.colour, `${p}.colour`);
+                colour(l.highlight, `${p}.highlight`);
+            }
+            if (t === "frame") {
+                if (!["rect", "ellipse", "arch"].includes(l.shape))
+                    out.push(`${p}.shape must be rect, ellipse or arch`);
+                colour(l.colour, `${p}.colour`);
+                if (!(isNum(l.width) && l.width > 0))
+                    out.push(`${p}.width must be a positive number`);
+            }
+            if (t === "stroke") {
+                if (!isPoint(l.start))
+                    out.push(`${p}.start must be [x, y]`);
+                if (!(Array.isArray(l.segments) && l.segments.length > 0 && l.segments.every((g) => Array.isArray(g) && (g.length === 2 || g.length === 6) && g.every(isNum))))
+                    out.push(`${p}.segments must be a list of [x, y] or [c1x, c1y, c2x, c2y, x, y]`);
+                colour(l.colour, `${p}.colour`);
+                if (!(isNum(l.width) && l.width > 0))
+                    out.push(`${p}.width must be a positive number`);
+                if ("dash" in l && !(isPoint(l.dash) && l.dash[0] > 0 && l.dash[1] > 0))
+                    out.push(`${p}.dash must be [on, off], both > 0`);
+                if ("head" in l && l.head !== true)
+                    out.push(`${p}.head must be true when given`);
+            }
+            if (t === "qr") {
+                const tile = l.tile, cap = l.caption;
+                if (!isObj(tile))
+                    out.push(`${p}.tile must be an object`);
+                else {
+                    keys(tile, `${p}.tile`, ["rect", "colour", "radius"]);
+                    rect(tile.rect, `${p}.tile.rect`);
+                    colour(tile.colour, `${p}.tile.colour`);
+                    if (!(isNum(tile.radius) && tile.radius >= 0))
+                        out.push(`${p}.tile.radius must be a number >= 0`);
+                    else if (isObj(tile.rect) && isNum(tile.rect.w) && isNum(tile.rect.h) && tile.radius > Math.min(tile.rect.w, tile.rect.h) / 2)
+                        out.push(`${p}.tile.radius must be at most half the tile's short side`);
+                }
+                if ("caption" in l) {
+                    if (!isObj(cap))
+                        out.push(`${p}.caption must be an object`);
+                    else {
+                        keys(cap, `${p}.caption`, ["text", "rect", "font", "pt", "colour"]);
+                        if (!isText(cap.text))
+                            out.push(`${p}.caption.text must be words`);
+                        rect(cap.rect, `${p}.caption.rect`);
+                        font(cap.font, `${p}.caption.font`);
+                        if (!(isNum(cap.pt) && cap.pt > 0))
+                            out.push(`${p}.caption.pt must be a positive number`);
+                        colour(cap.colour, `${p}.caption.colour`);
+                    }
+                }
+            }
+            sides[side].push(l);
+        });
+    }
+    if ("defaults" in e) {
+        const d = e.defaults;
+        if (!isObj(d))
+            out.push("entry.defaults must be an object");
+        else {
+            keys(d, "defaults", ["farm", "sphere"]);
+            const want = ["headline", "note", ...fields];
+            for (const kind of ["farm", "sphere"]) {
+                const w = d[kind];
+                if (!(kind in d))
+                    continue;
+                if (!isObj(w)) {
+                    out.push(`defaults.${kind} must be an object`);
+                    continue;
+                }
+                keys(w, `defaults.${kind}`, want);
+                for (const f of want)
+                    if (f in w && !isText(w[f]))
+                        out.push(`defaults.${kind}.${f} must be words`);
+            }
+        }
+    }
+    // What each side must hold.
+    const count = (side, pred) => (sides[side] ?? []).filter(pred).length;
+    const exactly = (side, label, n, pred) => {
+        if (!sides[side])
+            return;
+        const c = count(side, pred);
+        if (c !== n)
+            out.push(`${side} needs exactly ${n} ${label} (found ${c})`);
+    };
+    const slot = (s) => (l) => l.type === "text" && l.slot === s;
+    const named = (l) => l.type === "sender" && ["name", "contact", "nameAndBrokerage"].includes(l.content);
+    exactly("front", "headline text layer", 1, slot("headline"));
+    for (const s of ["note", "credit", "legal"])
+        exactly("front", `${s} text layer`, 0, slot(s));
+    exactly("front", "equalHousing mark layer", 0, (l) => l.type === "mark");
+    exactly("back", "equalHousing mark layer", 1, (l) => l.type === "mark");
+    exactly("back", "note text layer", 1, slot("note"));
+    exactly("back", "legal text layer", 1, slot("legal"));
+    exactly("back", "headline text layer", 0, slot("headline"));
+    exactly("back", "photo or fade layer", 0, (l) => l.type === "photo" || l.type === "fade");
+    if (sides.back && count("back", named) < 1)
+        out.push("back needs a sender layer with the agent's name (name, contact or nameAndBrokerage)");
+    if (sides.front && sides.back && count("front", (l) => l.type === "qr") + count("back", (l) => l.type === "qr") < 1)
+        out.push("the card needs at least one qr layer (the home's page)");
+    if (photoMode !== undefined) {
+        const has = photoMode !== "none" ? 1 : 0;
+        exactly("front", `photo layer (photoSlot.mode ${photoMode})`, has, (l) => l.type === "photo");
+        exactly("back", `credit text layer (photoSlot.mode ${photoMode})`, has, slot("credit"));
+    }
+    return out;
+}
 // ── the rules (tests 3-7), on an entry the schema accepted ─────────────────────────────────────────────────────────
+/** The rect a layer marks on the card: a QR code's tile, a stroke's box (its points, half its width, its arrowhead), an image with its ring. */
+export function rectOf(l) {
+    if (l.type === "qr")
+        return l.tile.rect;
+    if (l.type === "stroke") {
+        const pts = [l.start];
+        for (const g of l.segments)
+            for (let k = 0; k + 1 < g.length; k += 2)
+                pts.push([g[k], g[k + 1]]);
+        const pad = l.width / 2 + (l.head ? 6 : 0);
+        const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+        const x = Math.min(...xs) - pad, y = Math.min(...ys) - pad;
+        return { x, y, w: Math.max(...xs) + pad - x, h: Math.max(...ys) + pad - y };
+    }
+    if (l.type === "image" && l.ring) {
+        const g = l.ring.gap + l.ring.width;
+        return { x: l.rect.x - g, y: l.rect.y - g, w: l.rect.w + 2 * g, h: l.rect.h + 2 * g };
+    }
+    return l.rect;
+}
+/** Layers that print words: the agent's, the engine's, a label, a figure. */
+const isWords = (l) => l.type === "text" || l.type === "sender" || l.type === "label" || l.type === "data";
 function rules(e, tokens, fonts) {
     const out = [];
     const tag = `${e.id}@${e.version}`;
@@ -316,46 +747,72 @@ function rules(e, tokens, fonts) {
     if (e.cardTokens !== tokens.cardTokens) {
         add("card_tokens_unknown", "cardTokens", `${tag} is drawn with cardTokens ${e.cardTokens}; this catalogue holds tokens v${tokens.cardTokens}`);
     }
+    const schema2 = (tokens.entrySchema ?? 1) >= 2;
+    const upperMap = tokens.type.upperMap;
     const g = tokens.geometry;
     const safe = { x: g.safeInset, y: g.safeInset, w: g.trimW - 2 * g.safeInset, h: g.trimH - 2 * g.safeInset };
     const trim = { x: 0, y: 0, w: g.trimW, h: g.trimH };
     for (const [side, layers] of [["front", e.front.layers], ["back", e.back.layers]]) {
         layers.forEach((l, i) => {
             const w = `${side} ${l.id}`;
-            // (3) words over a photo sit over a fade drawn after the photo and covering the words.
-            if (l.type === "text" || l.type === "sender") {
-                const photoIdx = layers.findIndex((p, j) => j < i && p.type === "photo" && intersects(p.rect, l.rect));
+            // (3) words over a photo sit over a fade drawn after the photo and covering the words; in schema 2, or over an
+            // opaque fill drawn after the photo that covers them (a band or a tab across the photo).
+            if (isWords(l)) {
+                const lr = rectOf(l);
+                const photoIdx = layers.findIndex((p, j) => j < i && p.type === "photo" && intersects(p.rect, lr));
                 if (photoIdx >= 0) {
-                    const fade = layers.some((f, j) => j > photoIdx && j < i && f.type === "fade" && covers(f.rect, l.rect));
-                    if (!fade)
-                        add("fade_missing", w, `${w} is drawn over the photo with no fade between them that covers it`);
+                    const fade = layers.some((f, j) => j > photoIdx && j < i && f.type === "fade" && covers(f.rect, lr));
+                    const band = schema2 && layers.some((f, j) => j > photoIdx && j < i && f.type === "fill" && f.onlyWith === undefined && insideRounded(f.rect, f.radius ?? 0, lr));
+                    if (!fade && !band)
+                        add("fade_missing", w, `${w} is drawn over the photo with no fade${schema2 ? " or covering fill" : ""} between them that covers it`);
                 }
             }
             // Sizes sit on a 0.5 pt grid, so fitting is exact arithmetic in every port (vectors/fit.json).
-            if ((l.type === "text" || l.type === "sender") && !(isHalf(l.maxPt) && isHalf(l.minPt))) {
+            if ((l.type === "text" || l.type === "sender" || l.type === "data") && !(isHalf(l.maxPt) && isHalf(l.minPt))) {
                 add("size_grid", w, `${w} sizes ${l.maxPt}/${l.minPt} pt must be multiples of 0.5 pt`);
             }
             // (4) no printed text below tokens.type.minPt.
-            if ((l.type === "text" || l.type === "sender") && l.minPt < tokens.type.minPt) {
+            if ((l.type === "text" || l.type === "sender" || l.type === "data") && l.minPt < tokens.type.minPt) {
                 add("text_too_small", w, `${w} may print at ${l.minPt} pt; nothing prints below ${tokens.type.minPt} pt`);
             }
-            if (l.type === "qr" && l.caption.pt < tokens.type.minPt) {
+            if (l.type === "label" && l.pt < tokens.type.minPt)
+                add("text_too_small", w, `${w} prints at ${l.pt} pt; nothing prints below ${tokens.type.minPt} pt`);
+            if (l.type === "qr" && l.caption && l.caption.pt < tokens.type.minPt) {
                 add("text_too_small", `${w} caption`, `${w} caption prints at ${l.caption.pt} pt; nothing prints below ${tokens.type.minPt} pt`);
+            }
+            // A label's fixed words: printable in its font, on one line at its pt, and never lender words.
+            if (l.type === "label") {
+                const face = fonts.fonts[l.font];
+                const printed = caseWith(l.text, l, upperMap);
+                if (sanitizeWith(l.text, tokens.words) !== l.text)
+                    add("label_words", w, `${w} words must be sanitised words (one space between words, no control characters)`);
+                else if ([...printed].some((ch) => face.advances[String(ch.codePointAt(0))] === undefined))
+                    add("label_words", w, `${w} has a character its font can't print`);
+                else if (!labelFitsWith(l, fonts, upperMap))
+                    add("label_fit", w, `${w} does not fit its rect on one line at ${l.pt} pt`);
+                if (tokens.words.lenderPhrases.some((ph) => lenderFoldWith(l.text, tokens.words.lenderFold).includes(ph)))
+                    add("label_words", w, `${w} holds lender words`);
+            }
+            // A data slot that can print a ZIP sits wholly above the ZIP line on the message side (tokens.zipRule, USPS).
+            if (side === "back" && l.type === "data" && DATA_WITH_ZIP.includes(l.data) && tokens.zipRule && l.rect.y + l.rect.h > tokens.zipRule.belowY) {
+                add("zip_low", w, `${w} prints ${l.data}, which holds a ZIP, below the ZIP line (y ${tokens.zipRule.belowY})`);
             }
             // (5) the QR code.
             if (l.type === "qr")
                 qr(l, i, layers, w, add, tokens);
             // The Equal Housing mark never sits on words (RO-5): with it on, the legal words and the rest print around it; with
             // it off, nothing moves. It is no background for any rule, so the layout without it is valid whenever this one is.
-            if (l.type === "mark") {
+            // Schema 2: nor does a picture the agent supplies (portrait, logo, listing photo) or a chart.
+            if (l.type === "mark" || l.type === "image" || l.type === "chart") {
                 for (const o of layers) {
-                    const r = o.type === "qr" ? o.tile.rect : o.type === "text" || o.type === "sender" ? o.rect : null;
-                    if (r && intersects(l.rect, r))
-                        add("mark_on_words", w, `${w} overlaps ${side} ${o.id}: the mark never sits on words`);
+                    if (o === l || !(o.type === "qr" || isWords(o)))
+                        continue;
+                    if (intersects(rectOf(l), rectOf(o)))
+                        add(l.type === "mark" ? "mark_on_words" : "picture_on_words", w, `${w} overlaps ${side} ${o.id}: ${l.type === "mark" ? "the mark" : "a picture"} never sits on words`);
                 }
             }
             // (6) the safe inset, the trim, the no-art zones.
-            const r = l.type === "qr" ? l.tile.rect : l.rect;
+            const r = rectOf(l);
             const bleed = "bleed" in l && l.bleed;
             if (bleed && !covers(trim, r))
                 add("outside_trim", w, `${w} runs off the trim; a bleed layer's rect stays on the trim and is extended when drawn`);
@@ -376,15 +833,18 @@ function rules(e, tokens, fonts) {
         for (const [side, layers] of [["front", e.front.layers], ["back", e.back.layers]]) {
             layers.forEach((l, i) => {
                 if (l.type === "qr") {
+                    if (!l.caption)
+                        return;
                     const c = resolveColour(l.caption.colour, set), bg = resolveColour(l.tile.colour, set);
                     if (contrastRatio(c, bg) < tokens.contrast.minRatio)
                         add("contrast", `${side} ${l.id} caption (${set.id})`, `the caption ${c} on its tile ${bg} is below ${tokens.contrast.minRatio}:1`);
                     return;
                 }
-                if (l.type !== "text" && l.type !== "sender" && l.type !== "mark")
+                if (!isWords(l) && l.type !== "mark")
                     return;
                 const ink = resolveColour(l.colour, set);
-                for (const bg of backgroundsUnder(e, layers, i, l.rect, set, tokens)) {
+                const cond = l.type === "data" ? l.data : "onlyWith" in l ? l.onlyWith : undefined;
+                for (const bg of backgroundsUnder(e, layers, i, rectOf(l), set, tokens, cond)) {
                     const ratio = contrastRatio(ink, bg);
                     if (ratio < tokens.contrast.minRatio)
                         add("contrast", `${side} ${l.id} (${set.id})`, `${ink} on ${bg} is ${ratio.toFixed(2)}:1; ${tokens.contrast.minRatio}:1 is needed`);
@@ -397,7 +857,7 @@ function rules(e, tokens, fonts) {
     const legalSlot = [...e.front.layers, ...e.back.layers].find((l) => l.type === "text" && l.slot === "legal");
     if (legalSlot) {
         const n = tokens.words.legalMaxChars;
-        const f = fitTextWith(legalSlot, worstCaseText(n), fonts);
+        const f = fitTextWith(legalSlot, worstCaseText(n), fonts, upperMap);
         if (!(isPosInt(n) && f.fits && f.pt >= tokens.type.minPt)) {
             add("legal_max_chars", "legal", `legal words of ${n} characters (the worst case) do not fit this entry's legal slot at ${tokens.type.minPt} pt or more`);
         }
@@ -405,30 +865,37 @@ function rules(e, tokens, fonts) {
         const bare = fillWordsWith(tokens.words.legalDefault, {}, tokens.words, tokens.words.legalFills);
         if (!r.ok)
             add("default_words", "legal", r.problems.map((p) => p.message).join(" "));
-        else if (bare === "" || !fitTextWith(legalSlot, bare, fonts).fits)
+        else if (bare === "" || !fitTextWith(legalSlot, bare, fonts, upperMap).fits)
             add("default_words", "legal", "the default legal words are empty or do not fit with every fill missing");
     }
-    // Each entry's default words pass the word rules and fit their slots (with every fill dropped out).
+    // Each entry's default words pass the word rules and fit their slots (with every fill dropped out): the headline, the
+    // note, and (schema 2) every words field.
+    const wordFields = ["headline", "note", ...[...e.front.layers, ...e.back.layers].flatMap((l) => (l.type === "text" && l.slot === "words" && l.field ? [l.field] : []))];
     for (const kind of ["farm", "sphere"]) {
-        for (const field of ["headline", "note"]) {
+        for (const field of wordFields) {
             const words = e.defaults[kind][field];
             const r = checkWordsWith(e, field, words, tokens, fonts);
             if (!r.ok)
                 add("default_words", `defaults.${kind}.${field}`, r.problems.map((p) => p.message).join(" "));
-            const layer = [...e.front.layers, ...e.back.layers].find((l) => l.type === "text" && l.slot === field);
+            const layer = slotOf(e, field);
             // The final fallback prints this with every fill missing (HA-3758 rule 3): it must have words, and fit.
             const bare = fillWordsWith(words, {}, tokens.words);
             if (r.ok && bare === "")
                 add("default_words", `defaults.${kind}.${field}`, `the default ${field} is empty with every fill missing`);
-            else if (r.ok && !fitTextWith(layer, bare, fonts).fits) {
+            else if (r.ok && !fitTextWith(layer, bare, fonts, upperMap).fits) {
                 add("default_words", `defaults.${kind}.${field}`, `the default ${field} does not fit its slot`);
             }
         }
     }
     return out;
 }
-/** The solid colours words at layers[i] can be drawn on: each fill or photo (its fallback colour) under it, down to the first that covers it; the card stock if none does. */
-function backgroundsUnder(e, layers, i, r, set, tokens) {
+/**
+ * The solid colours words at layers[i] can be drawn on: each fill or photo (its fallback colour) under it, down to the
+ * first that covers it; the card stock if none does. A fill drawn only with a data slot (schema 2 `onlyWith`) may be
+ * absent, so it ends the search only for words printed with that same slot (`cond`: the words' own data slot or
+ * onlyWith); for any other words the colours under it count too.
+ */
+function backgroundsUnder(e, layers, i, r, set, tokens, cond) {
     const out = [];
     for (let j = i - 1; j >= 0; j--) {
         const b = layers[j];
@@ -440,14 +907,16 @@ function backgroundsUnder(e, layers, i, r, set, tokens) {
             out.push(resolveColour(b.colour, set));
         else if (e.photoSlot.mode !== "none")
             out.push(resolveColour(e.photoSlot.fallbackColour, set));
-        if (insideRounded(b.rect, b.type === "fill" ? (b.radius ?? 0) : 0, r))
+        if (b.type === "fill" && b.onlyWith !== undefined && b.onlyWith !== cond)
+            continue;
+        if (insideRounded(b.rect, b.type === "fill" ? (b.radius ?? 0) : (b.clip?.radius ?? 0), r))
             return out;
     }
     out.push(tokens.contrast.cardStock);
     return out;
 }
 function qr(l, i, layers, w, add, tokens) {
-    const r = l.rect, t = l.tile.rect, cap = l.caption.rect;
+    const r = l.rect, t = l.tile.rect, cap = l.caption?.rect;
     if (r.w !== r.h)
         add("qr_not_square", w, `${w} is ${r.w} x ${r.h} pt; a QR code is square`);
     const min = tokens.qr.minIn * 72;
@@ -463,23 +932,22 @@ function qr(l, i, layers, w, add, tokens) {
         const left = r.x - t.x, top = r.y - t.y, right = t.x + t.w - (r.x + r.w);
         add("qr_quiet_zone", w, `${w}'s quiet zone (${tokens.qr.quietZoneModules} modules, ${qz.toFixed(2)} pt on every side) is not inside its tile with ${rad} pt rounded corners (margins left ${left.toFixed(2)}, top ${top.toFixed(2)}, right ${right.toFixed(2)} pt)`);
     }
-    if (cap.y < quiet.y + quiet.h)
+    if (cap && cap.y < quiet.y + quiet.h)
         add("qr_quiet_zone", w, `${w} caption starts ${(cap.y - (r.y + r.h)).toFixed(2)} pt below the code; ${tokens.qr.quietZoneModules} modules is ${qz.toFixed(2)} pt`);
-    if (!insideRounded(t, rad, cap))
+    if (cap && !insideRounded(t, rad, cap))
         add("qr_quiet_zone", w, `${w} caption is not inside its tile with ${rad} pt rounded corners`);
     if (l.tile.colour !== tokens.qr.tileColour)
         add("qr_not_white", w, `${w} tile is ${l.tile.colour}; a QR code is printed on ${tokens.qr.tileColour}`);
     for (let j = i + 1; j < layers.length; j++) {
         const o = layers[j];
-        const orect = o.type === "qr" ? o.tile.rect : o.rect;
-        if (intersects(orect, t))
+        if (intersects(rectOf(o), t))
             add("qr_covered", w, `${o.id} is drawn over ${w}`);
     }
 }
 // ── public ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 export function validateEntry(e, tokens, fonts) {
     const where = isObj(e) && typeof e.id === "string" ? `${e.id}@${String(e.version)}` : "entry";
-    const s = schema(e, where);
+    const s = (tokens.entrySchema ?? 1) >= 2 ? schema2(e, fonts) : schema(e, where);
     if (s.length > 0)
         return s.map((message) => ({ code: "schema", where, message: `${where}: ${message}` }));
     return rules(e, tokens, fonts);
@@ -507,7 +975,8 @@ export function publishedFiles(f) {
     const out = {};
     for (const t of Array.isArray(f.tokens) ? f.tokens : [f.tokens])
         out[`catalogue/tokens.v${t.cardTokens}.json`] = t;
-    out[`catalogue/fonts.v${f.fonts.fontsVersion}.json`] = f.fonts;
+    for (const g of Array.isArray(f.fonts) ? f.fonts : [f.fonts])
+        out[`catalogue/fonts.v${g.fontsVersion}.json`] = g;
     return out;
 }
 /**
@@ -550,9 +1019,10 @@ export function lockProblems(designs, lock, files) {
         if (!(path in fileLines))
             out.push({ code: "lock_file_unpublished", where: path, message: `${path} has no line in published.lock.json; publishing it adds its line (npm run emit)` });
     }
+    const fontVersions = (Array.isArray(files.fonts) ? files.fonts : [files.fonts]).map((g) => g.fontsVersion);
     for (const t of Array.isArray(files.tokens) ? files.tokens : [files.tokens]) {
-        if (t.fontsVersion !== files.fonts.fontsVersion) {
-            out.push({ code: "fonts_version", where: `catalogue/tokens.v${t.cardTokens}.json`, message: `tokens draw with fonts v${t.fontsVersion}; the catalogue loads fonts v${files.fonts.fontsVersion}` });
+        if (!fontVersions.includes(t.fontsVersion)) {
+            out.push({ code: "fonts_version", where: `catalogue/tokens.v${t.cardTokens}.json`, message: `tokens draw with fonts v${t.fontsVersion}; the catalogue loads fonts v${fontVersions.join(", v")}` });
         }
     }
     return out;

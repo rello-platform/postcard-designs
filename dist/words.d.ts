@@ -1,4 +1,4 @@
-import type { DesignEntry, Fill, FillKey, FillValues, Fonts, Tokens } from "./types.js";
+import type { DesignEntry, Fill, FillKey, FillValues, Fonts, TextLayer, Tokens } from "./types.js";
 /** Unicode code points after NFC (an emoji is 1; "e" + a combining accent is 1). */
 export declare function countChars(text: string): number;
 /**
@@ -26,10 +26,15 @@ export interface WordCheck {
     text: string;
     problems: WordProblem[];
 }
-/** The agent's fields: the picture side's headline, the message side's note, and the message side's legal words (RO-5). */
-export type WordField = "headline" | "note" | "legal";
+/**
+ * The agent's fields: the picture side's headline, the message side's note, the message side's legal words (RO-5), and
+ * (entry schema 2) each `words` layer's field, by its name.
+ */
+export type WordField = "headline" | "note" | "legal" | (string & {});
 /** The fills a field may use: the agent's in the legal words, the home's in the headline and the note. */
 export declare function fillsFor(field: WordField, words: Tokens["words"]): Fill[];
+/** The text layer a field is set in: the headline, note or legal slot, or (schema 2) the `words` layer of that field. */
+export declare function slotOf(entry: DesignEntry, field: WordField): TextLayer;
 /**
  * Checks an agent's words for a slot. The legal words (RO-5, RE-37) are checked as the note is, except: cleared words are
  * valid (they print no legal line); the limit is tokens.words.legalMaxChars; the fills are the agent's; and words are never

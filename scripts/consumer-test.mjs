@@ -28,7 +28,7 @@ const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: "utf8",
 const ASSERT = `
 const c = m.loadCatalogue();
 const ids = c.designs.map((d) => d.id + "@" + d.version).join(",");
-if (ids !== "A@1,B@1,C@1,D@1,A@2,B@2,C@2,D@2") throw new Error("designs: " + ids);
+if (ids !== "A@1,B@1,C@1,D@1,A@2,B@2,C@2,D@2,E@1,F@1,G@1,H@1,I@1,J@1") throw new Error("designs: " + ids);
 const lock = ${JSON.stringify(LOCK)};
 for (const d of c.designs) if (m.entrySha256(d) !== lock[d.id + "@" + d.version]) throw new Error("sha " + d.id);
 if (m.entry("D", 1).photoSlot.mode !== "none") throw new Error("entry()");
@@ -39,7 +39,13 @@ if (m.lenderFold("LOAN OFF\u0130CER") !== "loan officer") throw new Error("lende
 if (m.isSelectable(m.entry("A", 1)) || !m.isSelectable(m.entry("A", 2)) || !m.isSelectable(m.entry("A", 1), [])) throw new Error("isSelectable");
 if (JSON.stringify(m.loadCatalogue().retired) !== '["A@1","B@1","C@1","D@1"]') throw new Error("retired");
 // USPS (tokens v2): each entry reads the tokens it names; the rule is on A@2-D@2 and not on A@1-D@1
-if (m.tokensFor(1).noArtZones.back.length !== 1 || m.tokensFor(2).noArtZones.back.length !== 2 || m.tokensFor(3) !== null) throw new Error("tokensFor");
+if (m.tokensFor(1).noArtZones.back.length !== 1 || m.tokensFor(2).noArtZones.back.length !== 2 || m.tokensFor(3).fontsVersion !== 2 || m.tokensFor(4) !== null) throw new Error("tokensFor");
+// catalogue v2 (tokens v3, fonts v2): a data slot the card lacks is left out, the rest prints; a words field prints its default
+const h = m.entry("H", 1);
+if (m.layoutPoints(h, undefined, { data: {} }).front.some((l) => l.type === "data" || l.type === "chart")) throw new Error("H data left out");
+if (!m.layoutPoints(h, undefined, { data: { homeValue: true } }).front.some((l) => l.id === "homeValue")) throw new Error("H value printed");
+if (m.printedWords(h, "farm", "kicker", "", {}).text !== h.defaults.farm.kicker) throw new Error("words field default");
+if (m.loadCatalogue().fontSets[2].fonts.pinyon.reportEngineName !== "PinyonScript-Regular") throw new Error("fonts v2");
 if (m.layoutPoints(m.entry("A", 1)).noArtZones.back.length !== 1 || m.layoutPoints(m.entry("A", 2)).noArtZones.back.length !== 2) throw new Error("layout zones");
 if (!m.checkWords(m.entry("A", 1), "note", "see {zip}").ok) throw new Error("A@1 takes {zip}");
 if (m.checkWords(m.entry("A", 2), "note", "see {zip}").problems.map((p) => p.code).join() !== "zip_low") throw new Error("A@2 refuses {zip} low");
@@ -56,10 +62,12 @@ try {
   const packed = JSON.parse(run("npm", ["pack", "--json", "--pack-destination", dir], REPO))[0];
   const files = packed.files.map((f) => f.path).sort();
   const must = [
-    "dist/index.js", "dist/index.d.ts", "catalogue/designs.json", "catalogue/tokens.v1.json", "catalogue/tokens.v2.json", "catalogue/fonts.v1.json",
+    "dist/index.js", "dist/index.d.ts", "catalogue/designs.json", "catalogue/tokens.v1.json", "catalogue/tokens.v2.json", "catalogue/tokens.v3.json", "catalogue/fonts.v1.json", "catalogue/fonts.v2.json", "vectors/final.json",
     "published.lock.json", "vectors/fill.json", "vectors/sanitize.json", "vectors/fit.json",
     "fonts/DMSerifDisplay-Regular.woff2", "fonts/PublicSans-Regular.woff2", "fonts/PublicSans-Bold.woff2",
     "fonts/OFL-DMSerifDisplay.txt", "fonts/OFL-PublicSans.md", "LICENSE", "README.md", "package.json",
+    // fonts v2's every file, read from fonts.v2.json itself (woff2, licence, and the TTF Report-Engine registers)
+    ...Object.values(JSON.parse(readFileSync(join(REPO, "catalogue/fonts.v2.json"), "utf8")).fonts).flatMap((f) => [f.woff2, f.licence, ...(f.ttf ? [f.ttf] : [])]),
   ];
   for (const f of must) if (!files.includes(f)) throw new Error(`the tarball lacks ${f}`);
   for (const f of files) if (/^(tests|scripts|node_modules|\.husky)\//.test(f)) throw new Error(`the tarball carries ${f}`);
@@ -82,7 +90,7 @@ try {
     import { createRequire } from "node:module"; import { readFileSync } from "node:fs";
     const req = createRequire(process.cwd() + "/x.js");
     const d = JSON.parse(readFileSync(req.resolve("${PKG}/catalogue/designs.json"), "utf8"));
-    if (d.designs.length !== 8) throw new Error("designs.json");
+    if (d.designs.length !== 14) throw new Error("designs.json"); // A-D at v1 and v2, E-J at v1
     const w = readFileSync(req.resolve("${PKG}/fonts/PublicSans-Regular.woff2"));
     if (w.subarray(0, 4).toString("latin1") !== "wOF2") throw new Error("woff2");
     JSON.parse(readFileSync(req.resolve("${PKG}/vectors/fit.json"), "utf8"));`], app);

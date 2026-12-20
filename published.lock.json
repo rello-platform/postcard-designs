@@ -7,12 +7,20 @@
     "C@1": "289a1b50587110190eeaceb7faedd82ccc18ae393c50a46e526252e85a8c154d",
     "C@2": "786e28ac06d39239a177bfaceb7dc0c843486275b82b2bd62dd80da6dfbb7f9e",
     "D@1": "c15886c49cdec8eb0d9edf1dbd7cac7c58ac48df4ba623b67e153ed3624a9f04",
-    "D@2": "e3df0acbb5f43d1a98eeb5ce88341b8de6293abf47f39bf82b97f0bb32652ebe"
+    "D@2": "e3df0acbb5f43d1a98eeb5ce88341b8de6293abf47f39bf82b97f0bb32652ebe",
+    "E@1": "a282aae9e2d8f527722cf477099f68a62be4db8677286ff6fe68c899f1a209ce",
+    "F@1": "d3389bc280cbb29dc06e4bd615374a08fc9a0a0763fd9d60df0f5982a35d2117",
+    "G@1": "bb4671f6ba62bf287da1d47d9cf8f4b13273521fff3e1680b40fa74c8b422e90",
+    "H@1": "8efd855c6120eec302ec2a42252f624ff2c76292a8601f388cf123c89e9d9db4",
+    "I@1": "81d4d6ea90c06bbad6e547ba0e63c1c48fc61d219f8b98054490db813f2ec2b9",
+    "J@1": "268f9b7d4470950cc346bf217763313331d6cb2d3274422a3b76423b7b7a7fa7"
   },
   "files": {
     "catalogue/fonts.v1.json": "796d9cd79623fdcae790c256c1b17f339fbfd89c5300e992fd1fe2440b7f9110",
+    "catalogue/fonts.v2.json": "b957d38557b46a1207d76778e4ec088a7c79c083cec4b000e2c54fd7c9d8566a",
     "catalogue/tokens.v1.json": "51b1aca728040b6fcacea3d403aac97df17b9501206dbf9f043f08afc0242254",
-    "catalogue/tokens.v2.json": "b5472ac3bddd54096acca0c275805590de14bb9eeae9517299b1fcc7f42679f7"
+    "catalogue/tokens.v2.json": "b5472ac3bddd54096acca0c275805590de14bb9eeae9517299b1fcc7f42679f7",
+    "catalogue/tokens.v3.json": "bb4eeb8ae008940ee38111d641d8b2516c4d6817c8ccbd29eeaff116dbb8a4f2"
   },
   "lockVersion": 1
 }

@@ -17,8 +17,10 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const canonicalFiles = [
   "catalogue/tokens.v1.json",
   "catalogue/tokens.v2.json",
+  "catalogue/tokens.v3.json",
   "catalogue/designs.json",
   "catalogue/fonts.v1.json",
+  "catalogue/fonts.v2.json",
   "catalogue/retired.v1.json",
   "published.lock.json",
   "vectors/fill.json",
@@ -31,7 +33,9 @@ const GENERATED = "src/generated/data.ts";
 const EMBEDDED: Array<[string, string]> = [
   ["TOKENS_JSON", "catalogue/tokens.v1.json"],
   ["TOKENS_V2_JSON", "catalogue/tokens.v2.json"],
+  ["TOKENS_V3_JSON", "catalogue/tokens.v3.json"],
   ["FONTS_JSON", "catalogue/fonts.v1.json"],
+  ["FONTS_V2_JSON", "catalogue/fonts.v2.json"],
   ["DESIGNS_JSON", "catalogue/designs.json"],
   ["LOCK_JSON", "published.lock.json"],
   ["RETIRED_JSON", "catalogue/retired.v1.json"],
@@ -90,9 +94,9 @@ function write(): number {
   }
   lock.files ??= {};
   const refused: string[] = [];
-  // Every tokens file holds the cardTokens its own name says (tokens.v<n>.json holds cardTokens n), and the fonts file its number.
+  // Every tokens file holds the cardTokens its own name says (tokens.v<n>.json holds cardTokens n), and each fonts file its number.
   const tokenFiles = canonicalFiles.filter((f) => /^catalogue\/tokens\.v[1-9][0-9]*\.json$/.test(f));
-  const fonts = JSON.parse(read("catalogue/fonts.v1.json")) as { fontsVersion: number };
+  const fontFiles = canonicalFiles.filter((f) => /^catalogue\/fonts\.v[1-9][0-9]*\.json$/.test(f));
   const files: Array<[string, unknown]> = [];
   for (const rel of tokenFiles) {
     const tokens = JSON.parse(read(rel)) as { cardTokens: number };
@@ -103,11 +107,15 @@ function write(): number {
     }
     files.push([rel, tokens]);
   }
-  if (fonts.fontsVersion !== 1) {
-    console.error("[emit] refused: catalogue/fonts.v1.json must hold fontsVersion 1; a new version is a new file");
-    return 1;
+  for (const rel of fontFiles) {
+    const fonts = JSON.parse(read(rel)) as { fontsVersion: number };
+    const n = Number(/fonts\.v([0-9]+)\.json$/.exec(rel)![1]);
+    if (fonts.fontsVersion !== n) {
+      console.error(`[emit] refused: ${rel} must hold fontsVersion ${n}, the number in its own name; a new version is a new file`);
+      return 1;
+    }
+    files.push([rel, fonts]);
   }
-  files.push(["catalogue/fonts.v1.json", fonts]);
   for (const [rel, v] of files) {
     const sha = sha256Hex(canonicalJson(v));
     if (!(rel in lock.files)) {

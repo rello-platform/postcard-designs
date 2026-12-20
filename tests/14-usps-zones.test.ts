@@ -14,6 +14,7 @@ import {
   layoutPoints,
   loadCatalogue,
   printedWords,
+  rectOf,
   tokensFor,
   validateEntry,
 } from "../src/index.js";
@@ -77,7 +78,7 @@ describe("A@2-D@2: the same designs with the divider stopped above the strip", (
     for (const e of disk().designs) {
       const zones = tokensOf(e).noArtZones.back.map((z) => z.rect);
       for (const l of e.back.layers) {
-        const r = l.type === "qr" ? l.tile.rect : l.rect;
+        const r = rectOf(l); // a QR code's tile, a stroke's box, a picture with its ring
         for (const z of zones) expect(hit(r, z), `${e.id}@${e.version} back ${l.id} on a no-art zone of tokens v${e.cardTokens}`).toBe(false);
         n++;
       }
@@ -88,7 +89,7 @@ describe("A@2-D@2: the same designs with the divider stopped above the strip", (
   it("A@2-D@2 are clear of the strip itself; A@1-D@1's dividers did run into it (why v2 exists), and are not asserted against it", () => {
     const strip = v2.noArtZones.back[1]!.rect;
     for (const id of IDS) {
-      for (const l of entryFromDisk(id, 2).back.layers) expect(hit(l.type === "qr" ? l.tile.rect : l.rect, strip), `${id}@2 ${l.id}`).toBe(false);
+      for (const l of entryFromDisk(id, 2).back.layers) expect(hit(rectOf(l), strip), `${id}@2 ${l.id}`).toBe(false);
       expect(hit((layerOf(entryFromDisk(id, 1), "divider") as { rect: Rect }).rect, strip), `${id}@1 divider`).toBe(true);
       // A@1 is valid against ITS tokens (v1 has no strip) and is refused if drawn with v2's: the rule is per entry
       expect(validateEntry(entryFromDisk(id, 1), v1, fonts), `${id}@1 with v1`).toEqual([]);
@@ -112,7 +113,8 @@ describe("A@2-D@2: the same designs with the divider stopped above the strip", (
   it("an entry whose cardTokens names no tokens file is refused by the loader's own lookup", () => {
     expect(tokensFor(1)?.cardTokens).toBe(1);
     expect(tokensFor(2)?.cardTokens).toBe(2);
-    expect(tokensFor(3)).toBeNull();
+    expect(tokensFor(3)?.cardTokens).toBe(3);
+    expect(tokensFor(4)).toBeNull();
   });
 });
 
@@ -123,7 +125,7 @@ describe("the picker: A@1-D@1 retired, A@2-D@2 offered; old approvals still reso
       expect(isSelectable(entry(id, 1)!), `${id}@1`).toBe(false);
       expect(isSelectable(entry(id, 2)!), `${id}@2`).toBe(true);
     }
-    expect(loadCatalogue().designs.filter((d) => isSelectable(d)).map((d) => `${d.id}@${d.version}`)).toEqual(["A@2", "B@2", "C@2", "D@2"]);
+    expect(loadCatalogue().designs.filter((d) => isSelectable(d)).map((d) => `${d.id}@${d.version}`)).toEqual(["A@2", "B@2", "C@2", "D@2", "E@1", "F@1", "G@1", "H@1", "I@1", "J@1"]);
   });
 
   it("an approval pinned to A@1-D@1 still matches its sha and prints with the v1 tokens (the strip is not applied to it)", () => {

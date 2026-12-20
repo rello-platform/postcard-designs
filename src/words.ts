@@ -2,7 +2,7 @@
 // pinned by vectors/fill.json and vectors/sanitize.json. Every character class comes from tokens.words, so a port reads
 // the same ranges instead of re-typing them.
 
-import { fitTextWith, unitsOf } from "./fit.js";
+import { caseWith, fitTextWith, unitsOf, wordWiderWith } from "./fit.js";
 import type { DesignEntry, Fill, FillKey, FillValues, Fonts, TextLayer, Tokens } from "./types.js";
 
 type Ranges = Array<[number, number]>;
@@ -58,19 +58,27 @@ export interface WordCheck {
   problems: WordProblem[];
 }
 
-/** The agent's fields: the picture side's headline, the message side's note, and the message side's legal words (RO-5). */
-export type WordField = "headline" | "note" | "legal";
+/**
+ * The agent's fields: the picture side's headline, the message side's note, the message side's legal words (RO-5), and
+ * (entry schema 2) each `words` layer's field, by its name.
+ */
+export type WordField = "headline" | "note" | "legal" | (string & {});
 
-const FIELD_NAME = { headline: "a headline", note: "a note", legal: "the legal words" } as const;
+const FIELD_NAME: Record<string, string> = { headline: "a headline", note: "a note", legal: "the legal words" };
+const fieldName = (field: string) => FIELD_NAME[field] ?? "these words";
 
 /** The fills a field may use: the agent's in the legal words, the home's in the headline and the note. */
 export function fillsFor(field: WordField, words: Tokens["words"]): Fill[] {
   return field === "legal" ? words.legalFills : words.fills;
 }
 
-function slotOf(entry: DesignEntry, field: WordField): TextLayer {
-  if (field !== "headline" && field !== "note" && field !== "legal") throw new Error(`field must be headline, note or legal, not ${JSON.stringify(field)}`);
-  const layer = [...entry.front.layers, ...entry.back.layers].find((l): l is TextLayer => l.type === "text" && l.slot === field);
+/** The text layer a field is set in: the headline, note or legal slot, or (schema 2) the `words` layer of that field. */
+export function slotOf(entry: DesignEntry, field: WordField): TextLayer {
+  if (typeof field !== "string" || field === "" || field === "credit" || field === "words") throw new Error(`field must be headline, note, legal or a words field of the entry, not ${JSON.stringify(field)}`);
+  const own = field === "headline" || field === "note" || field === "legal";
+  const layer = [...entry.front.layers, ...entry.back.layers].find(
+    (l): l is TextLayer => l.type === "text" && (own ? l.slot === field : l.slot === "words" && l.field === field),
+  );
   if (!layer || (field !== "legal" && layer.maxChars === undefined)) throw new Error(`${entry.id}@${entry.version} has no ${field} slot`);
   return layer;
 }
@@ -93,7 +101,7 @@ export function checkWordsWith(
   const clean = sanitizeWith(typeof text === "string" ? text : "", tokens.words);
   if (clean === "") {
     if (legal) return { ok: true, text: clean, problems: [] };
-    return { ok: false, text: clean, problems: [{ code: "empty", detail: "", message: `Write ${FIELD_NAME[field]}, or use the suggested words.` }] };
+    return { ok: false, text: clean, problems: [{ code: "empty", detail: "", message: `Write ${fieldName(field)}, or use the suggested words.` }] };
   }
   const problems: WordProblem[] = [];
 
@@ -104,7 +112,7 @@ export function checkWordsWith(
 
   const n = countChars(clean);
   if (n > maxChars) {
-    problems.push({ code: "too_long", detail: `${n}/${maxChars}`, message: `That's ${n} characters; ${FIELD_NAME[field]} can have ${maxChars}.` });
+    problems.push({ code: "too_long", detail: `${n}/${maxChars}`, message: `That's ${n} characters; ${fieldName(field)} can have ${maxChars}.` });
   }
 
   const fillList = fillsFor(field, tokens.words);
@@ -125,10 +133,11 @@ export function checkWordsWith(
     problems.push({ code: "stray_brace", detail: ch, message: `A ${ch} can only be part of a fill: ${fills.join(", ").replace(/, ([^,]*)$/, " or $1")}.` });
   }
 
-  const advances = fonts.fonts[layer.font].advances;
+  const advances = fonts.fonts[layer.font]!.advances;
   const seenChars = new Set<string>();
+  // A character prints as typed, or (schema 2, case "upper") as its capital: both must be in the font.
   for (const ch of clean) {
-    if (advances[String(ch.codePointAt(0))] !== undefined || seenChars.has(ch)) continue;
+    if ((advances[String(ch.codePointAt(0))] !== undefined && advances[String(caseWith(ch, layer, tokens.type.upperMap).codePointAt(0))] !== undefined) || seenChars.has(ch)) continue;
     seenChars.add(ch);
     problems.push({ code: "cannot_print", detail: ch, message: `The ${ch} can't be printed; please remove it.` });
   }
@@ -615,7 +624,8 @@ export function printedWordsWith(
   const layer = slotOf(entry, field);
   const legal = field === "legal";
   const fills = fillsFor(field, tokens.words);
-  const face = fonts.fonts[layer.font];
+  const face = fonts.fonts[layer.font]!;
+  const upperMap = tokens.type.upperMap;
 
   /** Step 2 for the sanitised words: the values that can print, and the fills dropped because they can't. */
   const usableFor = (clean: string) => {
@@ -625,8 +635,8 @@ export function printedWordsWith(
       if (!clean.includes(f.token)) continue;
       const v = fillValue(values, f, tokens.words);
       if (v === null) continue;
-      if (unitsOf(face.advances, v) === null) dropped.push({ key: f.key, reason: "cannot_print" });
-      else if (v.split(" ").some((w) => unitsOf(face.advances, w)! * layer.minPt > layer.rect.w * face.unitsPerEm)) dropped.push({ key: f.key, reason: "too_wide" });
+      if (unitsOf(face.advances, v) === null || unitsOf(face.advances, caseWith(v, layer, upperMap)) === null) dropped.push({ key: f.key, reason: "cannot_print" });
+      else if (v.split(" ").some((w) => wordWiderWith(layer, w, layer.minPt, fonts, upperMap) === true)) dropped.push({ key: f.key, reason: "too_wide" });
       else usable[f.key] = v;
     }
     return { usable, dropped };
@@ -634,18 +644,18 @@ export function printedWordsWith(
 
   const floor = (words: string, why: NonNullable<PrintedWords["why"]>, dropped: PrintedWords["dropped"]): PrintedWords => {
     const t = fillWordsWith(words, {}, tokens.words, fills);
-    const f = fitTextWith(layer, t, fonts);
+    const f = fitTextWith(layer, t, fonts, upperMap);
     // loadCatalogue's validator makes this impossible for a catalogue entry; an entry edited by a caller can reach it.
     if (t === "" || !f.fits) throw new Error(`${entry.id}@${entry.version} default ${field} is empty or does not fit with every fill missing: not a valid catalogue entry`);
     return { text: t, pt: f.pt!, lines: f.lines, words: "default_used", why, dropped };
   };
 
   const fallback = (why: NonNullable<PrintedWords["why"]>, droppedSoFar: PrintedWords["dropped"]): PrintedWords => {
-    if (!legal) return floor(entry.defaults[kind][field as "headline" | "note"], why, droppedSoFar);
+    if (!legal) return floor(entry.defaults[kind][field]!, why, droppedSoFar);
     const words = tokens.words.legalDefault;
     const { usable, dropped } = usableFor(sanitizeWith(words, tokens.words));
     const t = fillWordsWith(words, usable, tokens.words, fills);
-    const f = fitTextWith(layer, t, fonts);
+    const f = fitTextWith(layer, t, fonts, upperMap);
     if (t !== "" && f.fits) return { text: t, pt: f.pt!, lines: f.lines, words: "default_used", why, dropped };
     return floor(words, why, dropped);
   };
@@ -658,7 +668,7 @@ export function printedWordsWith(
   const filled = fillWordsWith(check.text, usable, tokens.words, fills);
   if (filled === "") return fallback("empty", dropped);
   if (!legal && hasLenderWords(filled, tokens.words)) return fallback("lender_words", dropped);
-  const fit = fitTextWith(layer, filled, fonts);
+  const fit = fitTextWith(layer, filled, fonts, upperMap);
   if (!fit.fits) return fallback("does_not_fit", dropped);
   return { text: filled, pt: fit.pt!, lines: fit.lines, words: "as_sent", why: null, dropped };
 }

@@ -19,7 +19,7 @@ import {
   printedWords,
   validateEntry,
 } from "../src/index.js";
-import type { DesignEntry, FillValues, Layer } from "../src/types.js";
+import type { DesignEntry, FillValues, Layer, MarkLayer, TextLayer } from "../src/types.js";
 import { fillWordsWith } from "../src/words.js";
 import { codes, disk, entryFromDisk, layerOf, readJson } from "./helpers.js";
 
@@ -166,7 +166,7 @@ describe("RO-5 / RE-37 (3): the Equal Housing mark is an on/off, and the layout 
       expect(m?.mark, e.id).toBe("equalHousing");
       expect(e.front.layers.some((l) => l.type === "mark"), e.id).toBe(false);
       const legal = layerOf(e, "legal");
-      const [a, b] = [m!.rect, legal.rect];
+      const [a, b] = [(m as MarkLayer).rect, (legal as TextLayer).rect];
       const apart = a.x >= b.x + b.w || b.x >= a.x + a.w || a.y >= b.y + b.h || b.y >= a.y + a.h;
       expect(apart, `${e.id}: the mark never sits on the legal words`).toBe(true);
     }
@@ -199,7 +199,7 @@ describe("RO-5 / RE-37 (3): the Equal Housing mark is an on/off, and the layout 
     const { tokens, fonts } = disk();
     const e = entryFromDisk("A");
     const m = e.back.layers.find((l) => l.type === "mark")!;
-    m.rect = { ...layerOf(e, "legal").rect, w: 24, h: 24 };
+    m.rect = { ...(layerOf(e, "legal") as TextLayer).rect, w: 24, h: 24 };
     expect(codes(validateEntry(e, tokens, fonts))).toContain("mark_on_words");
     const z = entryFromDisk("B");
     z.back.layers.find((l) => l.type === "mark")!.rect = { x: 400, y: 300, w: 24, h: 24 };

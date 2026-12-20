@@ -1,8 +1,8 @@
 // Spec test (6): every non-bleed layer inside the safe inset; no layer on the message side's noArtZones.
 import { describe, expect, it } from "vitest";
-import { validateEntry } from "../src/index.js";
+import { rectOf, validateEntry } from "../src/index.js";
 import type { Rect } from "../src/types.js";
-import { disk, entryFromDisk, layerOf, tokensOf } from "./helpers.js";
+import { disk, entryFromDisk, layerOf, schema1, tokensOf } from "./helpers.js";
 
 const { tokens, fonts } = disk();
 const found = (e: unknown, code: string) => validateEntry(e, tokens, fonts).filter((p) => p.code === code).map((p) => p.where);
@@ -28,11 +28,11 @@ describe("(6) the safe inset and the no-art zones", () => {
     const g = tokens.geometry, s = g.safeInset;
     const hit = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
     let n = 0;
-    for (const e of disk().designs) {
+    for (const e of schema1(disk().designs)) { // schema 1 (A-D); schema 2 (strokes, rings) in tests/15 with rectOf
       const zones = tokensOf(e).noArtZones.back.map((z) => z.rect); // each entry against ITS OWN tokens' zones (v2 adds the USPS strip)
       for (const [side, layers] of [["front", e.front.layers], ["back", e.back.layers]] as const)
         for (const l of layers) {
-          const r = l.type === "qr" ? l.tile.rect : l.rect;
+          const r = rectOf(l);
           const bleed = "bleed" in l && l.bleed;
           const [lo, hiX, hiY] = bleed ? [0, g.trimW, g.trimH] : [s, g.trimW - s, g.trimH - s];
           expect(r.x >= lo && r.y >= lo && r.x + r.w <= hiX && r.y + r.h <= hiY, `${e.id} ${side} ${l.id}`).toBe(true);

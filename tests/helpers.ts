@@ -9,13 +9,22 @@ export function readJson<T>(rel: string): T {
   return JSON.parse(readFileSync(join(ROOT, rel), "utf8")) as T;
 }
 
-/** Read fresh from disk every call (so a test can mutate its copy freely). */
-export function disk(): { tokens: Tokens; tokenSets: Record<number, Tokens>; fonts: Fonts; designs: DesignEntry[]; lock: PublishedLock } {
-  const tokenSets: Record<number, Tokens> = { 1: readJson<Tokens>("catalogue/tokens.v1.json"), 2: readJson<Tokens>("catalogue/tokens.v2.json") };
+/**
+ * Read fresh from disk every call (so a test can mutate its copy freely). `tokens` and `fonts` are v1's (what A@1-D@1 are
+ * drawn with, and what the older tests were written against); `tokenSets` and `fontSets` hold every file.
+ */
+export function disk(): { tokens: Tokens; tokenSets: Record<number, Tokens>; fonts: Fonts; fontSets: Record<number, Fonts>; designs: DesignEntry[]; lock: PublishedLock } {
+  const tokenSets: Record<number, Tokens> = {
+    1: readJson<Tokens>("catalogue/tokens.v1.json"),
+    2: readJson<Tokens>("catalogue/tokens.v2.json"),
+    3: readJson<Tokens>("catalogue/tokens.v3.json"),
+  };
+  const fontSets: Record<number, Fonts> = { 1: readJson<Fonts>("catalogue/fonts.v1.json"), 2: readJson<Fonts>("catalogue/fonts.v2.json") };
   return {
     tokens: tokenSets[1]!,
     tokenSets,
-    fonts: readJson<Fonts>("catalogue/fonts.v1.json"),
+    fonts: fontSets[1]!,
+    fontSets,
     designs: readJson<{ designs: DesignEntry[] }>("catalogue/designs.json").designs,
     lock: readJson<PublishedLock>("published.lock.json"),
   };
@@ -33,6 +42,16 @@ export function tokensOf(e: DesignEntry): Tokens {
   if (!t) throw new Error(`no tokens v${e.cardTokens} on disk for ${e.id}@${e.version}`);
   return t;
 }
+
+/** The fonts file an entry is drawn with (its tokens' fontsVersion), read from disk. */
+export function fontsOf(e: DesignEntry): Fonts {
+  const f = disk().fontSets[tokensOf(e).fontsVersion];
+  if (!f) throw new Error(`no fonts v${tokensOf(e).fontsVersion} on disk for ${e.id}@${e.version}`);
+  return f;
+}
+
+/** The entries of entry schema 1 (tokens v1/v2: A-D), which the older "read directly" tests describe; schema 2 has tests/15. */
+export const schema1 = (designs: DesignEntry[]) => designs.filter((d) => (disk().tokenSets[d.cardTokens]?.entrySchema ?? 1) === 1);
 
 export function layerOf(e: DesignEntry, id: string): Layer {
   for (const side of [e.front, e.back]) {

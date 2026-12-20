@@ -85,7 +85,8 @@ describe("(HA-3758) the final fallback", () => {
       for (const [street, reason] of [["W".repeat(48), "too_wide"], ["東京", "cannot_print"]] as const) {
         const r = printedWords(e, "farm", "note", note, { firstName: "Testfirst", street, zip: "84121" });
         expect(r.words, `${e.id} ${street}`).toBe("as_sent");
-        expect(r.dropped, `${e.id} ${street}`).toEqual([{ key: "street", reason }]);
+        // A note with no {street} (G's) has nothing to drop.
+        expect(r.dropped, `${e.id} ${street}`).toEqual(note.includes("{street}") ? [{ key: "street", reason }] : []);
         expect(r.text, `${e.id} ${street}`).toBe(fillWords(note, { firstName: "Testfirst", zip: "84121" }));
       }
     }

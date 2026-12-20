@@ -15,9 +15,11 @@ describe("(9) canonical JSON", () => {
     expect(canonicalFiles.slice().sort()).toEqual([
       "catalogue/designs.json",
       "catalogue/fonts.v1.json",
+      "catalogue/fonts.v2.json",
       "catalogue/retired.v1.json",
       "catalogue/tokens.v1.json",
       "catalogue/tokens.v2.json",
+      "catalogue/tokens.v3.json",
       "published.lock.json",
       "vectors/fill.json",
       "vectors/final.json",
