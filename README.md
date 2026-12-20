@@ -340,11 +340,16 @@ and the USPS strip, inside the safe inset) to 11 lines at 6 pt (`maxLines` 11):
 | I@2 | y 328 h 79.5 (was 332 h 65) | the same |
 
 Only I needed room above: its band and the QR tile in it ended at y 330, so the band group (band, QR tile and code, CTA lead and
-CTA) moves up 2 pt; the signature above it keeps 1 pt. The Equal Housing mark moves down with the legal block so it still lines up
-with the last legal line (its bottom is the legal box's bottom: y 391, I 391.5). Nothing else moves. E@1-J@1 are
-published and stay so (an approval pinned to one still resolves and prints); they are on `retired.v1.json`, as A@1-D@1 went when
-A@2-D@2 replaced them, so the picker offers E@2-J@2. `tests/19-audit162-legal-capacity.test.ts` holds the auditor's two texts
-(`tests/fixtures/audit162/legal-texts.json`) to every E@2-J@2 box by Report-Engine's last step for words never cut.
+CTA) moves up 2 pt; the signature above it keeps 1 pt. The Equal Housing mark (16 pt square, at x 30) moves down with the legal
+block so it still lines up with the last legal line: its bottom is the legal box's bottom. On E@2-H@2 and J@2 its top is y 391
+and its bottom y 407; on I@2 its top is y 391.5 and its bottom y 407.5 (on E@1-J@1: top 381, bottom 397). Nothing else moves.
+E@1-J@1 are published and stay so (an approval pinned to one still resolves and prints); they are on `retired.v1.json`, as
+A@1-D@1 went when A@2-D@2 replaced them, so the picker offers E@2-J@2. `tests/19-audit162-legal-capacity.test.ts` holds the
+auditor's texts (`tests/fixtures/audit162/legal-texts.json`) to every E@2-J@2 box by Report-Engine's last step for words never
+cut. The texts are what Report-Engine builds for the auditor's AUDIT 162 requests, each with its request, its sentence (complete,
+or without the licence), its lines at 6 pt and the Report-Engine commit they were read at: `regen-legal-texts.py` beside the
+fixture writes it (`--check` compares). E-license takes 10 lines with its licence and 9 without, so on E@1 (9) it prints without
+the licence; E-overflow takes 10 either way, so on E@1 it needed Report-Engine's last try, lines filled to their width.
 
 ## Versioning: published entries are immutable
 

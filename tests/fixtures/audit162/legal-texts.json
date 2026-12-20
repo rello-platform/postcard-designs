@@ -1,7 +1,79 @@
 {
-  "source": "AUDIT 162 P3 (HA-4193/HA-4196): the legal sentences Report-Engine prints (app/templates/postcard_design.py _legal_text @ bc0e7c7) for the auditor's requests. g-cobrand-80w: a co-branded loan officer, loanOfficer.name, loanOfficer.company, partner.name and partner.company each 80 x 'W', NMLS 1234567 / 7654321 (audit162-phase3-evidence/G-overflow.json). e-agent-ha4065-sa84121ab: the agent of Report-Engine tests/fixtures/audit155_ha4065/legal.json with licenseNumber 'SA-84121-AB' (E-overflow.json, E-license.json). Each needs A@2's 11 lines at 6 pt.",
+  "count": 5,
+  "entries": {
+    "e-agent-ha4065-sa84121ab": {
+      "linesAt6": 10,
+      "rePrints": {
+        "design": "E@1",
+        "filledToLineEnds": true,
+        "lines": 6,
+        "pt": 6.0,
+        "sentence": "complete"
+      },
+      "request": "E-overflow.json",
+      "sentence": "complete"
+    },
+    "e-agent-ha4065-sa84121ab-without-licence": {
+      "linesAt6": 10,
+      "rePrints": {
+        "design": "E@1",
+        "filledToLineEnds": true,
+        "lines": 6,
+        "pt": 6.0,
+        "sentence": "complete"
+      },
+      "request": "E-overflow.json",
+      "sentence": "without licence"
+    },
+    "e-license-sa84121ab": {
+      "linesAt6": 10,
+      "rePrints": {
+        "design": "E@1",
+        "filledToLineEnds": false,
+        "lines": 9,
+        "pt": 6.0,
+        "sentence": "without licence"
+      },
+      "request": "E-license.json",
+      "sentence": "complete"
+    },
+    "e-license-sa84121ab-without-licence": {
+      "linesAt6": 9,
+      "rePrints": {
+        "design": "E@1",
+        "filledToLineEnds": false,
+        "lines": 9,
+        "pt": 6.0,
+        "sentence": "without licence"
+      },
+      "request": "E-license.json",
+      "sentence": "without licence"
+    },
+    "g-cobrand-80w": {
+      "linesAt6": 11,
+      "rePrints": {
+        "design": "G@1",
+        "filledToLineEnds": true,
+        "lines": 9,
+        "pt": 6.0,
+        "sentence": "complete"
+      },
+      "request": "G-overflow.json",
+      "sentence": "complete"
+    }
+  },
+  "provenance": {
+    "command": "python3 -I tests/fixtures/audit162/regen-legal-texts.py <Report-Engine checkout at reCommit> <audit162-phase3-evidence folder>",
+    "measure": "linesAt6: RE's _wrap_reportlab at 6 pt in a 253 pt measure (A@2's and E@2-J@2's legal width)",
+    "reCommit": "8ad013b4fc5e94fd275dcff464285d776dde79ab",
+    "reFunctions": "app/templates/postcard_design.py: _legal_text, _legal_text_without_licence and _fit_legal, with _low_zip_values (the ZIP values an E-J back passes)",
+    "requests": "the AUDIT 162 P3 auditor's synthetic requests (audit162-phase3-evidence/): E-overflow.json, E-license.json, G-overflow.json"
+  },
   "texts": {
     "e-agent-ha4065-sa84121ab": "W ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰, real estate agent with ‰‰‰‰‰‰‰‰‰‰‰‰‰‰ W‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰. License #SA-84121-AB. Equal Housing Opportunity. Values are estimates.",
+    "e-agent-ha4065-sa84121ab-without-licence": "W ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰, real estate agent with ‰‰‰‰‰‰‰‰‰‰‰‰‰‰ W‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰. Equal Housing Opportunity. Values are estimates.",
+    "e-license-sa84121ab": "W‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰, real estate agent with W‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰. License #SA-84121-AB. Equal Housing Opportunity. Values are estimates.",
+    "e-license-sa84121ab-without-licence": "W‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰, real estate agent with W‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰‰ ‰‰‰‰‰‰‰‰‰‰‰‰. Equal Housing Opportunity. Values are estimates.",
     "g-cobrand-80w": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW, NMLS #1234567. WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW, NMLS #7654321. Equal Housing Opportunity. Not a commitment to lend. WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW, WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW. Values are estimates."
   }
 }

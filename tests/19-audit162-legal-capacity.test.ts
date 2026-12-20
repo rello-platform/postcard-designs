@@ -6,11 +6,13 @@
 // keeps 1 pt). Nothing else moves. E@1-J@1 stay published (old pins resolve and print), retired from
 // the picker as A@1-D@1 were. The measure is Report-Engine's last step for words that are never cut (fit_fixed): at 6 pt, as
 // many lines as the box's height holds, a word wider than the box broken at a character.
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { isSelectable, validateEntry } from "../src/index.js";
 import { unitsOf } from "../src/fit.js";
 import type { DesignEntry, Fonts, Layer, QrLayer, Rect, TextLayer } from "../src/types.js";
-import { disk, readJson } from "./helpers.js";
+import { disk, readJson, ROOT } from "./helpers.js";
 
 const V2 = ["E", "F", "G", "H", "I", "J"];
 const entry = (id: string, v: number): DesignEntry => disk().designs.find((d) => d.id === id && d.version === v)!;
@@ -20,7 +22,14 @@ const capacity = (l: TextLayer) => Math.floor(l.rect.h / (6 * l.lineHeight) + 1e
 const bottom = (r: Rect) => r.y + r.h;
 const rectOf = (l: Layer): Rect => (l as { rect: Rect }).rect;
 const intersects = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-const TEXTS = readJson<{ texts: Record<string, string> }>("tests/fixtures/audit162/legal-texts.json").texts;
+type FixtureEntry = { request: string; sentence: string; linesAt6: number; rePrints: { design: string; sentence: string; lines: number; pt: number; filledToLineEnds: boolean } };
+type Fixture = { count: number; entries: Record<string, FixtureEntry>; provenance: Record<string, string>; texts: Record<string, string> };
+const FIXTURE_PATH = "tests/fixtures/audit162/legal-texts.json";
+const FIXTURE = readJson<Fixture>(FIXTURE_PATH);
+const TEXTS = FIXTURE.texts;
+// AUDIT 163 HA-4209: the texts are what Report-Engine builds for the auditor's requests, written by regen-legal-texts.py beside the
+// fixture. Two inputs for E: E-overflow (10 lines at 6 pt with or without its licence) and E-license (10 with, 9 without).
+const E_OVERFLOW = "e-agent-ha4065-sa84121ab", E_LICENSE = "e-license-sa84121ab", WITHOUT = "-without-licence";
 
 /** Lines `text` takes at 6 pt in `l` (greedy by the catalogue's advances; a word wider than the box breaks at a character). */
 function linesAt6(l: TextLayer, text: string, fonts: Fonts): number {
@@ -51,7 +60,9 @@ describe("AUDIT 162 HA-4193/4196: E@2-J@2's legal box holds what A@2's holds", (
   it("A@2's capacity is 11 lines at 6 pt, and each text needs at most that there", () => {
     const a = layer(entry("A", 2), "legal");
     expect(capacity(a)).toBe(11);
-    expect(Object.fromEntries(Object.entries(TEXTS).map(([k, t]) => [k, linesAt6(a, t, fontsOf(entry("A", 2))) <= 11]))).toEqual({ "e-agent-ha4065-sa84121ab": true, "g-cobrand-80w": true });
+    expect(Object.fromEntries(Object.entries(TEXTS).map(([k, t]) => [k, linesAt6(a, t, fontsOf(entry("A", 2))) <= 11]))).toEqual({
+      [E_OVERFLOW]: true, [E_OVERFLOW + WITHOUT]: true, [E_LICENSE]: true, [E_LICENSE + WITHOUT]: true, "g-cobrand-80w": true,
+    });
     expect(linesAt6(a, TEXTS["g-cobrand-80w"]!, fontsOf(entry("A", 2)))).toBe(11);  // the full co-brand takes all of it
   });
 
@@ -62,6 +73,53 @@ describe("AUDIT 162 HA-4193/4196: E@2-J@2's legal box holds what A@2's holds", (
       expect([id, capacity(l) >= want, l.maxLines >= want]).toEqual([id, true, true]);
       for (const [k, t] of Object.entries(TEXTS)) expect([id, k, linesAt6(l, t, fontsOf(entry(id, 2))) <= capacity(l)]).toEqual([id, k, true]);
     }
+  });
+
+  it("HA-4209: the fixture says where each text came from (Report-Engine commit, functions, command, request) and how many it holds", () => {
+    const keys = Object.keys(TEXTS).sort();
+    expect([FIXTURE.count, keys.length]).toEqual([5, 5]);
+    expect(Object.keys(FIXTURE.entries).sort()).toEqual(keys);
+    expect(FIXTURE.provenance.reCommit).toMatch(/^[0-9a-f]{40}$/);
+    expect(FIXTURE.provenance.command).toContain("tests/fixtures/audit162/regen-legal-texts.py");
+    expect(FIXTURE.provenance.reFunctions).toContain("_legal_text_without_licence");
+    expect(existsSync(join(ROOT, "tests/fixtures/audit162/regen-legal-texts.py"))).toBe(true);
+    for (const k of keys) {
+      const e = FIXTURE.entries[k]!;
+      expect([k, ["E-overflow.json", "E-license.json", "G-overflow.json"].includes(e.request), ["complete", "without licence"].includes(e.sentence)]).toEqual([k, true, true]);
+      expect([k, Number.isInteger(e.linesAt6), Number.isInteger(e.rePrints.lines), typeof e.rePrints.filledToLineEnds]).toEqual([k, true, true, "boolean"]);
+    }
+    // each text's own request (the old fixture gave E-overflow's sentence to E-license too), and each shorter sentence is its own
+    // request's complete sentence with the licence clause taken out, as Report-Engine's shorter try builds it
+    expect(Object.fromEntries(keys.map((k) => [k, [FIXTURE.entries[k]!.request, FIXTURE.entries[k]!.sentence]]))).toEqual({
+      [E_OVERFLOW]: ["E-overflow.json", "complete"], [E_OVERFLOW + WITHOUT]: ["E-overflow.json", "without licence"],
+      [E_LICENSE]: ["E-license.json", "complete"], [E_LICENSE + WITHOUT]: ["E-license.json", "without licence"],
+      "g-cobrand-80w": ["G-overflow.json", "complete"],
+    });
+    for (const k of [E_OVERFLOW, E_LICENSE]) {
+      expect([k, TEXTS[k]!.split(" License #SA-84121-AB.").length]).toEqual([k, 2]);
+      expect([k, TEXTS[k]!.replace(" License #SA-84121-AB.", "")]).toEqual([k, TEXTS[k + WITHOUT]]);
+    }
+  });
+
+  it("HA-4209: each text's lines at 6 pt in A@2's measure are the ones Report-Engine's wrap gave (linesAt6), and the auditor's counts", () => {
+    const a = layer(entry("A", 2), "legal"), f = fontsOf(entry("A", 2));
+    expect(Object.fromEntries(Object.keys(TEXTS).map((k) => [k, linesAt6(a, TEXTS[k]!, f)]))).toEqual(Object.fromEntries(Object.keys(TEXTS).map((k) => [k, FIXTURE.entries[k]!.linesAt6])));
+    expect(Object.fromEntries(Object.entries(FIXTURE.entries).map(([k, e]) => [k, e.linesAt6]))).toEqual({
+      [E_OVERFLOW]: 10, [E_OVERFLOW + WITHOUT]: 10, [E_LICENSE]: 10, [E_LICENSE + WITHOUT]: 9, "g-cobrand-80w": 11,
+    });
+  });
+
+  it("HA-4209, the licence-loss input: on E@1 (9 lines) E-license fits only without its licence, E-overflow not even so (it needed HA-4224's fill)", () => {
+    const l = layer(entry("E", 1), "legal"), f = fontsOf(entry("E", 1));
+    expect(capacity(l)).toBe(9);
+    expect([linesAt6(l, TEXTS[E_LICENSE]!, f) > 9, linesAt6(l, TEXTS[E_LICENSE + WITHOUT]!, f) <= 9]).toEqual([true, true]);
+    expect([linesAt6(l, TEXTS[E_OVERFLOW]!, f) > 9, linesAt6(l, TEXTS[E_OVERFLOW + WITHOUT]!, f) > 9]).toEqual([true, true]);
+    // what Report-Engine drew on E@1, recorded by the generator: the licence left out for one, the lines filled to their width for the other
+    expect([FIXTURE.entries[E_LICENSE]!.rePrints.sentence, FIXTURE.entries[E_LICENSE]!.rePrints.filledToLineEnds]).toEqual(["without licence", false]);
+    expect([FIXTURE.entries[E_OVERFLOW]!.rePrints.sentence, FIXTURE.entries[E_OVERFLOW]!.rePrints.filledToLineEnds]).toEqual(["complete", true]);
+    // and on E@2 both fit with the licence (the box loop above holds every text to every E@2-J@2 box)
+    const l2 = layer(entry("E", 2), "legal");
+    expect([linesAt6(l2, TEXTS[E_LICENSE]!, fontsOf(entry("E", 2))) <= capacity(l2), linesAt6(l2, TEXTS[E_OVERFLOW]!, fontsOf(entry("E", 2))) <= capacity(l2)]).toEqual([true, true]);
   });
 
   it("the defect it fixes: at E@1-J@1's height the full co-brand does not fit (9 or 10 lines)", () => {
@@ -111,6 +169,27 @@ describe("AUDIT 162 HA-4193/4196: E@2-J@2's legal box holds what A@2's holds", (
         expect([id, v, bottom(rectOf(m)) <= g.trimH - g.safeInset, rectOf(m).x + rectOf(m).w < l.rect.x]).toEqual([id, v, true, true]);
         for (const z of disk().tokenSets[3]!.noArtZones.back) expect([id, v, z.name, intersects(rectOf(m), z.rect)]).toEqual([id, v, z.name, false]);
       }
+    }
+  });
+
+  it("HA-4210: the README gives the mark's top and bottom as the catalogue has them (and the bottom is the legal box's)", () => {
+    const readme = readFileSync(join(ROOT, "README.md"), "utf8").replace(/\s+/g, " ");
+    const said = new Map<string, [number, number]>();
+    for (const m of readme.matchAll(/\b[Oo]n ([A-J]@2(?:(?:-| and |, )[A-J]@2)*) its top is y ([\d.]+) and its bottom y ([\d.]+)/g)) {
+      for (const part of m[1]!.split(/, | and /)) {
+        const [from, to] = part.split("-").map((d) => d[0]!);
+        for (let c = from!.charCodeAt(0); c <= (to ?? from!).charCodeAt(0); c++) {
+          const id = String.fromCharCode(c);
+          expect(said.has(id)).toBe(false);
+          said.set(id, [Number(m[2]), Number(m[3])]);
+        }
+      }
+    }
+    expect([...said.keys()].sort()).toEqual(V2);
+    for (const id of V2) {
+      const e = entry(id, 2), m = rectOf(e.back.layers.find((l) => l.id === "equalHousing")!);
+      expect([id, ...said.get(id)!]).toEqual([id, m.y, bottom(m)]);
+      expect([id, bottom(m)]).toEqual([id, bottom(layer(e, "legal").rect)]);
     }
   });
 
